@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+
+# Resultados y estado de trader: solo se versiona la configuración (modo simulación)
+trader/*
+!trader/config.json
+
+# Secretos y configuración local: nunca al repositorio
+.env
+.env.*
+*.key
+*.pem
+.claude/settings.local.json
+claude_desktop_config.json
