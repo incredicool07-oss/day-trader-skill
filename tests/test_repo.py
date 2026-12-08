@@ -15,6 +15,10 @@ ABOUT = ("11 Claude skills for day trading: scan thousands of charts, track brea
 ORDER_PATH = ["trader-scanner", "trader-entry", "trader-exit", "trader-timemachine", "trader-budget",
               "trader-pelosi", "trader-risk", "trader-broker", "trader-alerts"]
 V1_ONLY = ["trader-copycat", "trader-screener", "trader-tax", "trader-rebalance"]
+# This fork's extensions (docs/PLAN-FUTUROS.md). Listed one by one, so anything
+# else that appears at the root still fails these tests.
+EXTENSION_SKILLS = ["trader-contracts", "trader-prop"]
+EXTENSION_ROOT = [".claude", "docs", "trader", "trader-core"]
 
 
 def frontmatter(path):
@@ -36,11 +40,12 @@ class Repo(unittest.TestCase):
     def test_eleven_skill_folders_at_the_root(self):
         found = sorted(d for d in os.listdir(ROOT)
                        if os.path.isfile(os.path.join(ROOT, d, "SKILL.md")))
-        self.assertEqual(found, sorted(SKILLS))
+        self.assertEqual(found, sorted(SKILLS + EXTENSION_SKILLS))
 
     def test_root_matches_the_reel(self):
         root = sorted(d for d in os.listdir(ROOT) if not d.startswith(".git"))
-        self.assertEqual(root, sorted([".claude-plugin", "LICENSE", "README.md", "tests"] + SKILLS))
+        self.assertEqual(root, sorted([".claude-plugin", "LICENSE", "README.md", "tests"] + SKILLS
+                                      + EXTENSION_SKILLS + EXTENSION_ROOT))
 
     def test_frontmatter_name_and_description(self):
         for s in SKILLS:

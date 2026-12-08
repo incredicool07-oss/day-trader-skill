@@ -5,6 +5,7 @@ __pycache__/
 # Resultados y estado de trader: solo se versiona la configuración (modo simulación)
 trader/*
 !trader/config.json
+!trader/accounts.json
 
 # Secretos y configuración local: nunca al repositorio
 .env

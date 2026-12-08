@@ -1,0 +1,93 @@
+---
+name: trader-contracts
+description: >-
+  Futures Contract Desk. Exact facts for the micro and mini equity-index
+  futures this pack trades, MNQ and MES first (then NQ and ES): tick size,
+  tick value, point value, the contract months, the third-Friday expiry, the
+  roll date and which contract is the front one on any day. Says whether CME
+  Globex is open, in the daily halt or closed for the weekend, which trade
+  date a time belongs to, and refuses US holidays until their CME hours are
+  verified. Turns an entry and a stop into ticks and dollars per contract
+  with exact decimals, refusing prices off the tick grid. Simulation only;
+  it never places anything. Use when the user says "what is a tick worth on
+  MNQ", "which MES contract do I trade", "when does it roll", "is the
+  futures market open", "how much is 20 points on MES", or before sizing a
+  futures trade with /trader-prop.
+argument-hint: "[MNQ | MES | NQ | ES]"
+---
+
+# trader-contracts
+
+The contract desk is the foundation for futures in this pack. Every other
+futures calculation (sizing, risk, alerts, backtests) takes its numbers from
+here, so they are exact and the same everywhere.
+
+`${CLAUDE_SKILL_DIR}` below is this skill's folder (where this SKILL.md lives).
+It needs the shared library in `../trader-core`, installed next to it.
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/contracts.py" spec                          # MNQ, MES, ES, NQ
+python3 "${CLAUDE_SKILL_DIR}/contracts.py" spec MNQ --json
+python3 "${CLAUDE_SKILL_DIR}/contracts.py" front MES --date 2026-12-08   # MESZ26
+python3 "${CLAUDE_SKILL_DIR}/contracts.py" session --now "2026-12-08 10:00"
+python3 "${CLAUDE_SKILL_DIR}/contracts.py" risk MNQ --side buy --entry 21000.25 --stop 20980.25 --qty 2
+```
+
+## The contracts
+
+| root | name | tick | tick value | 1 point |
+| --- | --- | --- | --- | --- |
+| MNQ | Micro E-mini Nasdaq-100 | 0.25 | $0.50 | $2 |
+| MES | Micro E-mini S&P 500 | 0.25 | $1.25 | $5 |
+| NQ | E-mini Nasdaq-100 | 0.25 | $5.00 | $20 |
+| ES | E-mini S&P 500 | 0.25 | $12.50 | $50 |
+
+MNQ and MES come first: a micro is one tenth of the mini, so a small funded
+account can size in steps small enough to respect its drawdown.
+
+Months are March, June, September and December (H, M, U, Z). The last
+trading day is the third Friday. The front contract changes on the roll
+date, the second Thursday of the contract month (eight days before expiry).
+Codes look like `MESZ26`; `MESZ6` and `MESZ2026` are read the same way.
+
+## The session (New York time)
+
+- Open Sunday 18:00 to Friday 17:00, with a halt every day from 17:00 to 18:00.
+- A session that opens at 18:00 belongs to the next weekday's trade date.
+- 9:30 to 16:00 is labelled `rth` (regular hours); the rest is `eth`.
+- NYSE holidays and early-close days are marked `holiday_unverified` and are
+  NOT tradable: CME's hours on those days change every year and this tool does
+  not guess them. `--allow-unverified-holidays` only after checking CME's
+  holiday calendar. Years without a calendar (after 2027) are not tradable.
+
+## Steps
+
+1. Asked about a contract: run `spec` and answer with the table values.
+2. Asked which contract to trade: run `front` with the date. Near a roll,
+   say both contracts and the roll date.
+3. Before any futures plan: run `session` with the time. If it says NOT
+   tradable, say why and stop.
+4. Asked what a stop costs: run `risk`. It refuses a price off the tick grid
+   and a stop on the wrong side of the entry. Explain that commissions and
+   slippage are added by `/trader-prop`.
+5. Hand sizing to `/trader-prop`, which sizes on the drawdown left in each
+   simulated account.
+
+## Rules
+
+- Prices are exact decimals. A price off the 0.25 grid is an error, never
+  rounded quietly. When rounding is needed it is explicit, and stops round
+  away from the entry (risk can only look larger).
+- Never invent a contract spec or a holiday schedule. If it is not in the
+  table, say so.
+- Dates and times are New York time. Say which time zone you mean.
+
+## Safety
+
+- Simulation only. Nothing in this skill places, sends or simulates an order.
+- Education and tooling, not financial advice. Futures are leveraged: a small
+  move can cost more than expected, and a stop can fill worse than its price.
+- No order ever goes out without the user's explicit yes for that one order,
+  and in this phase no order goes out at all.
+- Check contract specs and holiday hours against CME before relying on them
+  with real money.
