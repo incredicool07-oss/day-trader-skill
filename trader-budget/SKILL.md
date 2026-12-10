@@ -154,6 +154,12 @@ It never places, approves or schedules an order, never raises a limit on its
 own, never shrinks a stop to fit more shares, and never sizes options,
 margin or short positions.
 
+## Futures and shorts (simulation)
+
+- A futures plan is sized on each of the three simulated funded accounts in `trader/accounts.json` (see /trader-prop): contracts from the drawdown LEFT, the daily loss limit and max contracts, with slippage and commission in the cost per contract.
+- The three orders together must also fit the portfolio limits (`portfolio_limits`: combined risk, correlated risk, micro-equivalent contracts per index, open positions, accounts on the same index). If they do not, one contract comes off the largest order, again and again, until they fit; the report says which.
+- Each futures order says `"asset": "future"`, its account and `"simulation": true`. `--limit` is for stocks only. Nothing is placed.
+
 ## Safety
 
 - Education and tooling, not financial advice. A PASS is a rules check, not a recommendation.

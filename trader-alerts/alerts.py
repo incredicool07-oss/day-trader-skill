@@ -53,6 +53,11 @@ import json
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "trader-core"))
+from tradercore import contracts as TC  # noqa: E402
+from tradercore import instrument as TI  # noqa: E402
+from tradercore import session as TS  # noqa: E402
 import time
 import urllib.error
 import urllib.request
@@ -438,7 +443,10 @@ def evaluate(rules, quotes, status, state, now_utc):
         rid = r.get("id") or "%s-%s" % (r.get("symbol", "market"), r["type"])
         if not active(r, today):
             continue
-        typ = {"stop": "below", "target": "above"}.get(r["type"], r["type"])
+        if str(r.get("side", "buy")).lower() == "sell":   # a short: the stop is above, the target below
+            typ = {"stop": "above", "target": "below"}.get(r["type"], r["type"])
+        else:
+            typ = {"stop": "below", "target": "above"}.get(r["type"], r["type"])
         if typ == "opening_bell":
             if status["open"] and not _rang_today(rung.get(rid), today):
                 rings.append({"id": rid, "symbol": "", "message": "Opening bell: the NYSE is open (%s New York)%s."
@@ -502,14 +510,32 @@ def rules_from_plan(plan, cfg_flat_by=None):
     if not isinstance(plan, dict) or not plan.get("symbol"):
         raise AlertError("the plan has no symbol (run trader-exit first)")
     sym = str(plan["symbol"]).upper()
+    side = str(plan.get("side") or "buy").lower()
+    if side not in ("buy", "sell"):
+        raise AlertError("the plan's side must be buy or sell, not %r" % plan.get("side"))
+    future = plan.get("asset") == "future"
+    if future:
+        # quotes for a future come from the continuous symbol (MNQ=F), delayed
+        sym = str(plan.get("data_symbol") or TI.resolve(sym, "future", _plan_day(plan)).data_symbol).upper()
     out = []
     for key, typ, word in (("stop", "stop", "plan stop"), ("target", "target", "plan target")):
         v = plan.get(key)
-        if not isinstance(v, (int, float)) or v <= 0:
+        if isinstance(v, str) and not isinstance(v, bool):
+            try:
+                v = float(v)
+            except ValueError:
+                v = None
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or v <= 0:
             raise AlertError("the plan has no %s (run trader-exit)" % key)
         label = plan.get("%s_label" % key)
-        out.append({"id": "%s-plan-%s" % (sym.lower(), key), "symbol": sym, "type": typ, "price": float(v),
-                    "note": word + (": " + label if label else "")})
+        rule = {"id": "%s-plan-%s" % (sym.lower(), key), "symbol": sym, "type": typ, "price": float(v),
+                "note": word + (": " + label if label else "")}
+        if side == "sell":
+            rule["side"] = "sell"
+        if future:
+            rule["asset"] = "future"
+            rule["note"] += " (%s, delayed continuous quote %s)" % (plan.get("symbol"), sym)
+        out.append(rule)
     flat = plan.get("flat_by") or cfg_flat_by or "15:55"
     if _hhmm(flat) is None:
         raise AlertError("the plan's flat_by %r is not a time like 15:55" % flat)
@@ -523,6 +549,30 @@ def rules_from_plan(plan, cfg_flat_by=None):
 
 # ---------------------------------------------------------------- commands
 
+def _plan_day(plan):
+    try:
+        return datetime.date.fromisoformat(str(plan.get("date")))
+    except ValueError:
+        raise AlertError("the futures plan needs a date (YYYY-MM-DD) to name its contract")
+
+
+def quote_symbol(sym, asset):
+    """The symbol to quote: a futures root or contract (MNQ, MNQZ26) becomes its
+    continuous Yahoo symbol (MNQ=F); a stock stays as it is."""
+    if asset != "future":
+        return sym.upper()
+    try:
+        return TC.get_spec(sym.strip().upper().lstrip("/").replace("=F", "")).root + "=F"
+    except (TC.ContractError, ValueError) as e:
+        raise AlertError(str(e))
+
+
+def cme_clock(now_utc):
+    st = TS.session_info(now_utc)
+    st["market"] = "CME Globex (simulation)"
+    return st
+
+
 def holdings(a):
     syms = []
     pf = _read(a.portfolio, {})
@@ -530,7 +580,10 @@ def holdings(a):
         syms.append(str(p.get("ticker") or p.get("symbol") or "").upper())
     plan = _read(a.plan, {})
     if isinstance(plan, dict) and plan.get("symbol"):
-        syms.append(str(plan["symbol"]).upper())
+        if plan.get("asset") == "future":
+            syms.append(quote_symbol(str(plan.get("data_symbol") or plan["symbol"]), "future"))
+        else:
+            syms.append(str(plan["symbol"]).upper())
     return [s for s in syms if s]
 
 
@@ -543,6 +596,16 @@ def _dedupe(items):
 
 
 def cmd_clock(a):
+    if getattr(a, "asset", "stock") == "future":
+        st = cme_clock(parse_now(a.now))
+        if a.json:
+            print(json.dumps(st, indent=2))
+        else:
+            print("New York %s (%s): CME Globex %s, %s. Trade date %s." % (
+                st["et"], st["weekday"], "OPEN" if st["open"] else "closed", st["reason"], st["trade_date"]))
+            if st["open"] and not st["tradable"]:
+                print("Not tradable here: %s. Check the CME holiday calendar first." % st["holiday_flag"])
+        return 0 if st["tradable"] else 1
     st = market_status(parse_now(a.now))
     if a.json:
         print(json.dumps(st, indent=2))
@@ -560,7 +623,8 @@ def cmd_clock(a):
 
 
 def cmd_quote(a):
-    syms = _dedupe([s.upper() for s in a.symbols] + (holdings(a) if a.holdings else []))
+    syms = _dedupe([quote_symbol(s, getattr(a, "asset", "stock")) for s in a.symbols] +
+                   (holdings(a) if a.holdings else []))
     if not syms:
         raise AlertError("which tickers? alerts.py quote TSLA KO, or --holdings")
     now = parse_now(a.now)
@@ -673,6 +737,8 @@ def cmd_add(a):
                 rule["direction"] = a.direction
         else:
             raise AlertError("give one of --above, --below, --stop, --target or --pct")
+        if a.side == "sell" and rule["type"] in ("stop", "target"):
+            rule["side"] = "sell"
         val = rule.get("price", rule.get("pct"))
         rule = dict({"id": a.id or ("%s-%s-%s" % (sym.lower(), rule["type"], _n(val)))}, symbol=sym, **rule)
         if a.rearm:
@@ -725,13 +791,16 @@ def main(argv=None):
         p.add_argument("--now", help="pretend it is this time (no offset = New York time)")
         p.add_argument("--json", action="store_true")
 
-    p = sub.add_parser("clock", help="is the NYSE open?")
+    p = sub.add_parser("clock", help="is the NYSE open? (--asset future: CME Globex)")
+    p.add_argument("--asset", default="stock", choices=["stock", "future"])
     p.add_argument("--now")
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("quote", help="latest delayed quotes")
     net(p)
     p.add_argument("symbols", nargs="*")
     p.add_argument("--holdings", action="store_true", help="add tickers from your portfolio and plan")
+    p.add_argument("--asset", default="stock", choices=["stock", "future"],
+                   help="future: MNQ or MNQZ26 is quoted as its delayed continuous symbol MNQ=F")
     p.add_argument("--portfolio", default="trader/portfolio.json")
     p.add_argument("--plan", default="trader/plan.json")
     p.add_argument("--write", nargs="?", const="trader/prices.json", metavar="PATH",
@@ -762,6 +831,8 @@ def main(argv=None):
                    help="a time alert that moves 3 hours earlier on a 1:00 p.m. early close")
     p.add_argument("--date", help="watch this rule on this New York date only (YYYY-MM-DD)")
     p.add_argument("--direction", choices=["up", "down"])
+    p.add_argument("--side", default="buy", choices=["buy", "sell"],
+                   help="sell = a short: its stop rings at or ABOVE the price, its target at or below")
     p.add_argument("--rearm", action="store_true")
     p.add_argument("--note")
     p.add_argument("--id")

@@ -191,6 +191,10 @@ oversold bounce).
 It never places, sizes or checks an order, never says which stock to buy,
 never calls data real time, and never promises that a setup works.
 
+## Futures and shorts (simulation)
+
+`scan.py futures` scans MNQ and MES (or `--roots NQ,ES`) for an opening-range breakout in either direction: the first completed 5-minute bar that closes above the range high (long) or below the range low (short). Each series is validated first; a series with errors gives no signal, only the reason. The watchlist says `"asset": "future"`, the exact front contract, the side and the data kind (historical with `--offline`, delayed from Yahoo). Simulation only.
+
 ## Safety
 
 - Education and tooling, not financial advice. A PASS is a rules check, not a recommendation.

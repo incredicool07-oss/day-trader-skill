@@ -50,6 +50,11 @@ import urllib.error
 import urllib.request
 from decimal import Decimal, InvalidOperation, ROUND_FLOOR, ROUND_HALF_UP
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "trader-core"))
+from tradercore import contracts as TC    # noqa: E402
+from tradercore import exits as TX        # noqa: E402
+from tradercore import instrument as TI   # noqa: E402
+
 UA = "Mozilla/5.0 (compatible; day-trader-skill/2.0; +https://github.com/Jakeschincariol/day-trader-skill)"
 BACKOFF = 5.0
 HOSTS = ("query2", "query1")
@@ -562,7 +567,158 @@ def gather(a):
     return info
 
 
+def _raw_config(path):
+    if path and os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8") as fh:
+                doc = json.load(fh)
+            return doc if isinstance(doc, dict) else {}
+        except ValueError:
+            return {}
+    return {}
+
+
+def _entry_doc(a):
+    if a.symbol:
+        return None
+    path = a.from_path or "trader/entry.json"
+    return read_json(path, "entry (run /trader-entry first, or give --symbol and --entry)") if os.path.exists(path) else None
+
+
+def route(a):
+    """(side, asset). Futures and shorts go to the tick-grid planner in
+    trader-core; a stock long keeps the original planner untouched. A stock
+    short needs "allow_short": true in the config."""
+    doc = _entry_doc(a) or {}
+    side = "sell" if (a.side in ("sell", "short") or str(doc.get("side") or "").lower() in ("sell", "short")) else "buy"
+    asset = getattr(a, "asset", None) or doc.get("asset") or "stock"
+    if side == "sell" and asset == "stock" and not _raw_config(a.config).get("allow_short") is True:
+        raise PlanError("v2 plans longs only: no stops above a short entry. Plan a buy instead. "
+                        "(Shorts: futures with --asset future; stocks only with \"allow_short\": true.)")
+    return side, asset
+
+
+def _accounts_costs(path, root):
+    """Costs per unit for this root from the simulated accounts (the first that has them)."""
+    if not path or not os.path.exists(path):
+        return {}
+    try:
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except ValueError:
+        raise PlanError("%s is not valid JSON" % path)
+    for acc in doc.get("accounts", []):
+        c = (acc.get("costs") or {}).get(root)
+        if c:
+            return c
+    return {}
+
+
+def build_core_plan(a, now_utc, side, asset):
+    """Futures (long or short) and stock shorts: exact ticks, costs, net reward:risk."""
+    doc = _entry_doc(a)
+    if doc is not None:
+        if doc.get("status") != "triggered" and a.entry is None:
+            raise PlanError("%s says %s is %s, not triggered: plan once it triggers, or give --entry PRICE"
+                            % (a.from_path or "trader/entry.json", doc.get("symbol"), doc.get("status") or "unknown"))
+        orr = doc.get("opening_range") or {}
+        info = {"symbol": (doc.get("contract") or {}).get("code") or doc.get("symbol"),
+                "entry": a.entry if a.entry is not None else doc.get("price"),
+                "setup": a.setup or doc.get("setup") or "orb", "date": a.date or doc.get("date"),
+                "entry_time": a.time or (doc.get("time") if a.entry is None else None),
+                "entry_bar": a.entry_bar if a.entry_bar is not None else (doc.get("bar_index") if a.entry is None else None),
+                "interval": a.interval or doc.get("interval") or "5m",
+                "or_high": a.or_high if a.or_high is not None else orr.get("high"),
+                "or_low": a.or_low if a.or_low is not None else orr.get("low"),
+                "or_minutes": orr.get("minutes") or a.or_minutes, "data": doc.get("data")}
+    else:
+        if not a.symbol or a.entry is None:
+            raise PlanError("give --symbol and --entry, or plan from trader/entry.json")
+        info = {"symbol": a.symbol, "entry": a.entry, "setup": a.setup or ("orb" if a.or_high is not None else "level"),
+                "date": a.date, "entry_time": a.time, "entry_bar": a.entry_bar, "interval": a.interval or "5m",
+                "or_high": a.or_high, "or_low": a.or_low, "or_minutes": a.or_minutes, "data": None}
+    try:
+        day = datetime.date.fromisoformat(str(info["date"])) if info["date"] else to_eastern(now_utc).date()
+    except ValueError:
+        raise PlanError("date wants YYYY-MM-DD, not %r" % info["date"])
+    try:
+        inst = TI.resolve(str(info["symbol"]), asset, day)
+        costs = _accounts_costs(getattr(a, "accounts", None), inst.root) if asset == "future" else {}
+        stop_text = (a.stop or ("or-mid" if info["setup"] == "orb" else "")).lower()
+        if not stop_text:
+            raise PlanError("a %s setup has no opening-range stop to default to: give --stop ticks:N, points:X "
+                            "or price:X" % info["setup"])
+        if stop_text in ("or-low", "or-high"):
+            want = "or-low" if side == "buy" else "or-high"
+            if stop_text != want:
+                raise PlanError("a %s's stop is beyond the range %s, not %s" % (
+                    "long" if side == "buy" else "short", want[3:], stop_text[3:]))
+            stop_text = "or-opposite"
+        if stop_text.startswith(("pct:", "atr:")):
+            raise PlanError("pct and atr stops are for stock longs; use ticks:N, points:X or price:X")
+        entry = TC.round_to_tick(TC.dec(str(info["entry"]), "entry"), inst.spec, "nearest")
+        if entry != TC.dec(str(info["entry"]), "entry"):
+            raise PlanError("entry %s is not on the %s tick grid (%s)" % (info["entry"], inst.root, inst.tick_size))
+        orh = str(info["or_high"]) if info["or_high"] is not None else None
+        orl = str(info["or_low"]) if info["or_low"] is not None else None
+        p = TX.plan(inst, side, entry, stop_text, a.target or "2R", orh, orl, costs)
+    except (TC.ContractError, TX.ExitError, TI.InstrumentError) as e:
+        raise PlanError(str(e))
+    cfg = read_config(a.config)
+    entry_time = parse_clock(info["entry_time"], "the entry time") if info["entry_time"] else None
+    flat_by, flat_note = resolve_flat_by(day, a.flat_by, cfg, entry_time)
+    orr = None
+    if orh is not None and orl is not None:
+        orr = {"high": float(orh), "low": float(orl), "minutes": int(info["or_minutes"] or 15)}
+    e, s, tg = D(p["entry"]), D(p["stop"]), D(p["target"])
+    plan = {"created_by": "trader-exit", "symbol": inst.symbol, "asset": asset, "side": side,
+            "date": day.isoformat(), "setup": info["setup"], "entry": float(e),
+            "entry_time": ampm(entry_time) if entry_time else None, "entry_bar": info["entry_bar"],
+            "interval": info["interval"], "opening_range": orr,
+            "stop": float(s), "stop_rule": stop_text, "stop_label": p["stop_label"],
+            "target": float(tg), "target_r": float((abs(tg - e) / abs(e - s)).quantize(CENT, rounding=ROUND_FLOOR)),
+            "target_label": p["target_label"], "risk_per_share": float(abs(e - s)),
+            "reward_risk": float(D(p["reward_risk_gross"])), "reward_risk_net": p["reward_risk_net"],
+            "risk_ticks": p["risk_ticks"], "reward_ticks": p["reward_ticks"], "per_unit": p["per_unit"],
+            "costs": {k: v for k, v in costs.items() if not str(k).startswith("_")},
+            "instrument": p["instrument"], "data_symbol": inst.data_symbol, "data": info["data"],
+            "flat_by": flat_by, "created_at": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"), "note": NOTE}
+    warnings = []
+    if flat_note:
+        warnings.append("Flat-by %s: %s." % (flat_by, flat_note))
+    mrr = cfg.get("min_reward_risk")
+    if mrr is not None and p["reward_risk_net"] is not None and D(p["reward_risk_net"]) < D(str(mrr)):
+        warnings.append("Net reward:risk %s (after costs) is under your min_reward_risk %s: trader-risk blocks it."
+                        % (p["reward_risk_net"], mrr))
+    if day != to_eastern(now_utc).date():
+        warnings.append("This plan is for %s, not today (%s)." % (day.isoformat(), to_eastern(now_utc).date().isoformat()))
+    return plan, warnings
+
+
+def describe_core(plan):
+    long = plan["side"] == "buy"
+    inst = plan.get("instrument") or {}
+    unit = "contract" if plan.get("asset") == "future" else "share"
+    pu = plan.get("per_unit") or {}
+    out = ["Exit plan: %s %s (%s), %s, entry %s" % (
+        plan["symbol"], "long" if long else "short", plan.get("asset", "stock"), plan["date"], plan["entry"])]
+    out.append("  Stop          %s  %s, %d ticks" % (plan["stop"], plan["stop_label"], plan["risk_ticks"]))
+    out.append("  Target        %s  %s, %d ticks" % (plan["target"], plan["target_label"], plan["reward_ticks"]))
+    out.append("  Per %s     risk $%s + costs $%s = $%s; reward $%s - costs = $%s" % (
+        unit, pu.get("gross_risk"), pu.get("costs"), pu.get("net_risk"), pu.get("gross_reward"), pu.get("net_reward")))
+    out.append("  Reward:risk   %s gross, %s after costs" % (plan["reward_risk"], plan.get("reward_risk_net")))
+    if inst.get("tick_size"):
+        out.append("  Tick          %s = $%s" % (inst["tick_size"], inst["tick_value"]))
+    out.append("  Flat by       %s ET, win or lose: no overnight hold" % plan["flat_by"])
+    out.append("Set before the entry. If price hits the stop, you are out; never move it further away.")
+    out.append(NOTE)
+    return out
+
+
 def build_plan(a, now_utc):
+    side, asset = route(a)
+    if asset == "future" or side == "sell":
+        return build_core_plan(a, now_utc, side, asset)
     info = gather(a)
     cfg = read_config(a.config)
     stop_text = a.stop
@@ -662,7 +818,7 @@ def cmd_plan(a):
     if a.json:
         print(json.dumps(dict(plan, warnings=warnings), indent=2))
         return 0
-    for line in describe(plan):
+    for line in (describe_core(plan) if (plan.get("asset") == "future" or plan["side"] == "sell") else describe(plan)):
         print(line)
     for w in warnings:
         print("Note: " + w)
@@ -683,7 +839,11 @@ def cmd_show(a):
     if a.json:
         print(json.dumps(plan, indent=2))
         return 0
-    for line in describe(dict({"setup": "orb", "interval": "5m", "stop_label": "", "target_label": ""}, **plan)):
+    if plan.get("asset") == "future" or plan.get("side") == "sell":
+        lines = describe_core(plan)
+    else:
+        lines = describe(dict({"setup": "orb", "interval": "5m", "stop_label": "", "target_label": ""}, **plan))
+    for line in lines:
         print(line)
     today = to_eastern(parse_now(a.now)).date().isoformat()
     if plan["date"] != today:
@@ -706,8 +866,12 @@ def main(argv=None):
     p.add_argument("--time", help="entry time, e.g. 10:15 AM")
     p.add_argument("--entry-bar", type=int)
     p.add_argument("--interval", choices=["5m", "1m"])
-    p.add_argument("--side", default="buy", choices=["buy", "long", "sell", "short"], help="v2: buy only")
-    p.add_argument("--stop", help="or-mid (orb default), or-low, price:X, pct:X, atr:K")
+    p.add_argument("--side", default="buy", choices=["buy", "long", "sell", "short"],
+                   help="sell/short: futures, or stocks with \"allow_short\": true")
+    p.add_argument("--asset", choices=["stock", "future"], help="default: the entry's, else stock")
+    p.add_argument("--accounts", default="trader/accounts.json", help="costs per contract for futures")
+    p.add_argument("--stop", help="or-mid (orb default), or-low / or-high, price:X, pct:X, atr:K; "
+                                  "futures and shorts: ticks:N, points:X")
     p.add_argument("--target", help="2R (default), 1R, 1.5R, price:X")
     p.add_argument("--flat-by", help="HH:MM New York (default: config flat_by, 15:55)")
     p.add_argument("--config", default="trader/config.json")

@@ -156,6 +156,12 @@ and never calls a result a sure thing. It never prints a P&L or a profit.
 It never uses a bar that has not closed yet, and never mixes today's bars
 into the pool.
 
+## Futures and shorts (simulation)
+
+- A futures plan is replayed on its continuous series (`MNQ=F`). The report adds a line per contract: the dollars lost at the stop, the costs, and the average result per contract before and after costs.
+- A sell plan is replayed the other way: the stop is above, the target below.
+- A replay is a study of the past, never evidence that a rule will make money. Synthetic data is refused.
+
 ## Safety
 
 - Education and tooling, not financial advice. A PASS is a rules check, not a recommendation.

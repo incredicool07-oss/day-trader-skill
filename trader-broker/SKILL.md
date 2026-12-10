@@ -200,6 +200,10 @@ buttons: Allow once, Deny. Allow once sends it to the paper account. The
 - Never calls `close_all_positions`, `cancel_all_orders`, option or crypto order tools on its own.
 - Never promises a fill price: a market order and a stop fill at whatever the market gives.
 
+## Futures and shorts (simulation)
+
+A futures ticket says SIMULATED funded account and shows no broker JSON: no broker is connected in this phase. Your yes is still required, one order at a time; it also writes the order to the hash-chained order ledger, which refuses the same order twice, an account with an order still waiting for an answer, the kill switch and a tripped circuit breaker. A yes that names another account is refused. `result` is refused for futures: there is no broker to answer. Nothing is ever sent.
+
 ## Safety
 
 - Education and tooling, not financial advice. A PASS is a rules check, not a recommendation.

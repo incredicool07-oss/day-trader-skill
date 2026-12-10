@@ -58,6 +58,11 @@ import math
 import os
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "trader-core"))
+from tradercore import contracts as TC   # noqa: E402
+from tradercore import propctx as TP     # noqa: E402
+from tradercore import risk as TR        # noqa: E402
+
 # v2 defaults: the contract's config.example.json. Missing keys fall back to these.
 DEFAULTS = {
     "budget": None,
@@ -776,6 +781,10 @@ def run_plan(a, cfg):
     now = parse_now(a.now)
     today = to_eastern(now).date().isoformat()
     plan = read_json(a.plan, "plan (run trader-exit first, or use --weights for a split)")
+    if isinstance(plan, dict) and plan.get("asset") == "future":
+        if a.limit is not None:
+            raise SizeError("--limit is for stock plans; futures orders here are bracket market orders")
+        return run_futures(a, cfg, plan, now)
     limit = None
     if a.limit is not None:
         if a.limit == "plan":
@@ -818,6 +827,82 @@ def run_plan(a, cfg):
     return 0 if order else 1
 
 
+def futures_orders(plan, ctx, today=None):
+    """One bracket order per simulated account, sized on its drawdown left and
+    fitted to the portfolio limits (tradercore.propctx.allocate)."""
+    import datetime as _dt
+    if plan.get("asset") != "future":
+        raise SizeError("not a futures plan")
+    side = str(plan.get("side") or "buy").lower()
+    if side not in ("buy", "sell"):
+        raise SizeError("side must be buy or sell, the plan says %r" % side)
+    if today and plan.get("date") and str(plan["date"]) != today:
+        raise SizeError("the plan is for %s, not today (%s): make a new plan with /trader-exit" % (plan["date"], today))
+    try:
+        day = _dt.date.fromisoformat(str(plan["date"]))
+        inst = TP.resolve_future(plan["symbol"], day)
+        entry = TC.require_on_tick(str(plan["entry"]), inst.spec, "entry")
+        stop = TC.require_on_tick(str(plan["stop"]), inst.spec, "stop")
+        target = TC.require_on_tick(str(plan["target"]), inst.spec, "target")
+    except (KeyError, ValueError, TC.ContractError) as e:
+        raise SizeError("the futures plan is not usable: %s" % e)
+    alloc = TP.allocate(ctx, inst, side, entry, stop, day.isoformat())
+    intent = "%s-%s-%s-%s" % (plan.get("date"), plan.get("setup", "plan"), plan.get("entry_time") or "", side)
+    orders = []
+    for aid, d in sorted(alloc["decisions"].items()):
+        if d["verdict"] != "OK" or d["qty"] < 1:
+            continue
+        orders.append({
+            "asset": "future", "account": aid, "symbol": inst.symbol, "side": side, "qty": str(d["qty"]),
+            "type": "market", "time_in_force": "day", "order_class": "bracket",
+            "stop_loss_stop_price": str(stop), "take_profit_limit_price": str(target),
+            "simulation": True,
+            "plan": {"entry": str(entry), "stop": str(stop), "target": str(target), "date": plan.get("date"),
+                     "max_loss": d["max_loss_usd"], "risk_per_unit": d["risk_per_unit"],
+                     "reward_risk_net": plan.get("reward_risk_net"), "data": plan.get("data"),
+                     "flat_by": plan.get("flat_by"), "intent": intent, "sizing_sha256": d["inputs_sha256"]},
+            "why": "%s %s on %s: %d contracts, bound by %s; $%s at the stop = %s %% of the drawdown left"
+                   % ("long" if side == "buy" else "short", inst.symbol, aid, d["qty"], d["bound_by"],
+                      d["max_loss_usd"], d["pct_of_drawdown_left"]),
+        })
+    return orders, alloc
+
+
+def futures_report(alloc, orders):
+    lines = ["SIMULATION. Futures sized on each account's drawdown left, then fitted to the portfolio limits."]
+    for aid, d in sorted(alloc["decisions"].items()):
+        lines.append("  %s  %s  %d %s%s  max loss $%s%s" % (
+            aid, d["verdict"], d["qty"], d.get("unit", "contracts"),
+            (" (was %d)" % d["qty_before_portfolio"]) if "qty_before_portfolio" in d else "",
+            d.get("max_loss_usd", "0"), ("  " + "; ".join(d["reasons"])) if d["reasons"] else ""))
+    ex = alloc["exposure"]
+    lines.append("  together: risk $%s (correlated $%s), %s" % (
+        ex["combined_risk"], ex["correlated_risk"],
+        ", ".join("%s %+d micros" % (g, x["net_micros"]) for g, x in ex["groups"].items()) or "no positions"))
+    for r in alloc["reductions"]:
+        lines.append("  reduced %s to %d: %s" % (r["account"], r["to"], r["because"]))
+    lines.append("%d order(s). Nothing was placed: trader-risk checks each, then you say yes to each." % len(orders))
+    return "\n".join(lines)
+
+
+def run_futures(a, cfg, plan, now):
+    try:
+        ctx = TP.load(a.accounts)
+    except (TP.PropContextError, ValueError) as e:
+        raise SizeError(str(e))
+    today = to_eastern(now).date().isoformat()
+    orders, alloc = futures_orders(plan, ctx, today)
+    if orders and a.write:
+        write_orders(a.write, orders, cfg, "trader/plan.json (%s %s %s)" % (plan["symbol"], plan.get("side"), plan["date"]), now)
+    if a.json:
+        print(json.dumps({"allocation": alloc, "orders": orders}, indent=2, default=str))
+    else:
+        print(futures_report(alloc, orders))
+        if orders and a.write:
+            print("Wrote %d proposed order(s) to %s" % (len(orders), a.write))
+    return 0 if orders else 1
+
+
 def run_weights(a, cfg):
     source = ""
     if a.weights:
@@ -858,6 +943,8 @@ def main(argv=None):
     ap.add_argument("--write", nargs="?", const="trader/orders.json", metavar="PATH",
                     help="write the proposed order (default trader/orders.json)")
     ap.add_argument("--json", action="store_true", help="print JSON instead of the report")
+    ap.add_argument("--accounts", default="trader/accounts.json",
+                    help="simulated funded accounts, for a futures plan (default trader/accounts.json)")
     g = ap.add_argument_group("weights mode (split a budget across a list)")
     g.add_argument("--weights", help="inline weights: AAPL=22.04,AXP=17.14")
     g.add_argument("--targets", help="a weights file: {\"weights\": [{\"ticker\", \"weight\"}]}")

@@ -21,6 +21,14 @@ work around the one moment that matters, your yes:
             flat_by. It still goes through trader-risk and your yes.
   log       prints today's decisions.
 
+Futures (simulation only). An order with "asset": "future" is for one of the
+three simulated funded accounts. Its ticket says SIMULATION and shows no
+broker JSON: no broker is connected in this phase. Its yes also writes the
+order to the hash-chained order ledger (trader/state/orders.ledger.jsonl),
+which refuses the same order twice and any order on an account that has an
+order without a final answer; the kill switch and the circuit breaker refuse
+it too. "result" is refused for futures: the simulated executor comes later.
+
     python3 ticket.py show                    # every order, READY or not
     python3 ticket.py show --index 1 --json   # one ticket as JSON
     python3 ticket.py approve --index 1 --reply "yes"
@@ -40,6 +48,11 @@ import json
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "trader-core"))
+from tradercore import futcheck as FC  # noqa: E402
+from tradercore import propctx as PC  # noqa: E402
+from tradercore import safety as SF  # noqa: E402
 
 ALPACA_FIELDS = ("symbol", "side", "qty", "notional", "type", "time_in_force", "limit_price",
                  "stop_price", "trail_price", "trail_percent", "extended_hours", "client_order_id",
@@ -145,6 +158,9 @@ def rec_day(rec):
 def fingerprint(order):
     """Same function as trader-risk/check.py: identifies the exact order."""
     core = {k: order[k] for k in ALPACA_FIELDS if k in order and order[k] is not None}
+    if order.get("asset") == "future":
+        core["asset"] = "future"
+        core["account"] = order.get("account")
     blob = json.dumps(core, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
 
@@ -211,10 +227,16 @@ def max_loss(order):
     return round(q * int(round(risk * 100)) / 100.0, 2), stop
 
 
+def is_future(order):
+    return order.get("asset") == "future"
+
+
 def plain_parts(order):
     """The ticket in plain words, one part per line."""
     side = str(order.get("side", "")).upper()
     sym = order.get("symbol", "?")
+    if is_future(order):
+        sym = "%s contracts (SIMULATED future, account %s)" % (sym, order.get("account"))
     typ = str(order.get("type", "market"))
     tif = TIF_WORDS.get(str(order.get("time_in_force", "day")), order.get("time_in_force"))
     if is_bracket(order):
@@ -268,9 +290,16 @@ def amount_numbers(order):
     return nums
 
 
-def parse_yes(reply, order, batch_symbols=()):
+def parse_yes(reply, order, batch_symbols=(), batch_accounts=()):
     """Is this reply an explicit yes for THIS one order? Returns (ok, why)."""
     raw = (reply or "").strip()
+    if is_future(order):
+        acct = str(order.get("account") or "")
+        for other in sorted(set(batch_accounts) - {acct}):
+            if other and re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(other), raw, re.I):
+                return False, "the reply names account %s, but this order is for %s" % (other, acct)
+        if acct:
+            raw = re.sub(r"(?<![\w-])%s(?![\w-])" % re.escape(acct), " ", raw, flags=re.I).strip()
     if not raw:
         return False, "the reply is empty"
     if "?" in raw:
@@ -334,6 +363,8 @@ def status_of(order, risk, state, today):
     rec = latest(state, fp, today)
     if rec:
         st = rec.get("status")
+        if st == "approved" and is_future(order):
+            return False, "APPROVED by you at %s, recorded in the order ledger (simulation)" % rec.get("at"), rv
         if st == "approved":
             return False, "APPROVED by you at %s, waiting for the place_stock_order call" % rec.get("at"), rv
         return False, "DONE: %s at %s" % (st, rec.get("at")), rv
@@ -355,6 +386,8 @@ def render(order, idx, total, cfg, risk, state, today):
     paper = cfg.get("paper", True)
     acct = "PAPER account" if paper else "LIVE ACCOUNT, REAL MONEY"
     lines = ["ORDER %d of %d, %s, %s" % (idx, total, acct, "Interactive Brokers" if broker == "ibkr" else "Alpaca")]
+    if is_future(order):
+        lines = ["ORDER %d of %d, SIMULATED funded account %s, no broker" % (idx, total, order.get("account"))]
     for part in plain_parts(order):
         lines.append("  " + part)
     if order.get("why"):
@@ -362,7 +395,10 @@ def render(order, idx, total, cfg, risk, state, today):
     lines.append("  " + label)
     for w in (rv or {}).get("warnings", []):
         lines.append("  note: " + w)
-    if broker == "ibkr":
+    if is_future(order):
+        lines.append("  SIMULATION: no broker is connected in this phase. A yes records the order in the")
+        lines.append("  order ledger for the simulated account; nothing is sent anywhere.")
+    elif broker == "ibkr":
         lines.append("  Claude drafts this with the Interactive Brokers connector. IBKR sends it to your")
         lines.append("  IBKR account, and it only goes to the market after you approve it there.")
     else:
@@ -374,7 +410,7 @@ def render(order, idx, total, cfg, risk, state, today):
             lines.append("  that cancel each other: when one fills, the other is canceled.")
     if ready:
         lines.append("  Reply \"yes\" to place this one order, or \"no\" to skip it.")
-        if broker != "ibkr":
+        if broker != "ibkr" and not is_future(order):
             lines.append("  Claude's own card then asks again: Allow once places it, Deny stops it.")
     return "\n".join(lines), ready
 
@@ -382,6 +418,11 @@ def render(order, idx, total, cfg, risk, state, today):
 def ticket_json(order, idx, cfg, risk, state, today):
     ready, label, rv = status_of(order, risk, state, today)
     loss, stop = max_loss(order)
+    if is_future(order):
+        return {"index": idx, "ready": ready, "status": label, "plain": plain(order),
+                "fingerprint": fingerprint(order), "asset": "future", "account": order.get("account"),
+                "simulation": True, "tool": None, "tool_input": None, "why": order.get("why", ""),
+                "bracket": is_bracket(order), "max_loss": loss, "stop": stop}
     return {"index": idx, "ready": ready, "status": label, "plain": plain(order),
             "fingerprint": fingerprint(order), "paper": bool(cfg.get("paper", True)),
             "broker": cfg.get("broker", "alpaca"), "tool": "place_stock_order",
@@ -503,20 +544,30 @@ def cmd_approve(a):
     ready, label, rv = status_of(order, risk, state, today)
     if not ready:
         raise TicketError("order %d is not ready: %s" % (a.index, label))
-    ok, why = parse_yes(a.reply, order, [o.get("symbol", "") for o in orders])
+    ok, why = parse_yes(a.reply, order, [o.get("symbol", "") for o in orders],
+                        [o.get("account") for o in orders if is_future(o)])
     if not ok:
         print("Not recorded: %s. Ask the user again with the ticket for order %d." % (why, a.index))
         return 1
     loss, stop = max_loss(order)
+    oid = None
+    if is_future(order):
+        oid = ledger_propose(a, order, rv, now)
     rec = {"at": ny_iso(now), "date": today, "index": a.index, "fingerprint": fingerprint(order),
            "symbol": str(order.get("symbol", "")).upper(), "side": order.get("side"),
            "qty": order.get("qty"), "kind": kind_of(order, rv), "max_loss": loss, "stop": stop,
            "plain": plain(order), "status": "approved", "reply": a.reply,
            "paper": bool(cfg.get("paper", True)), "broker": cfg.get("broker", "alpaca")}
+    if oid:
+        rec.update({"asset": "future", "account": order.get("account"), "order_id": oid, "simulation": True,
+                    "broker": None})
     state.setdefault("orders", []).append(rec)
     write_json(a.state, state)
     print("Recorded your yes for order %d: %s." % (a.index, plain(order)))
-    if str(cfg.get("broker", "alpaca")).lower() == "ibkr":
+    if oid:
+        print("SIMULATION: order %s is in the order ledger for %s. Nothing was sent to any broker."
+              % (oid, order.get("account")))
+    elif str(cfg.get("broker", "alpaca")).lower() == "ibkr":
         print("Now draft it with the Interactive Brokers connector; approve it in your IBKR account.")
     else:
         print("Now call place_stock_order with exactly:")
@@ -524,6 +575,26 @@ def cmd_approve(a):
         print("Claude's card shows Allow once / Deny. Then: ticket.py result --index %d --status "
               "placed|denied|failed" % a.index)
     return 0
+
+
+def ledger_propose(a, order, rv, now):
+    """Write a futures order to the ledger. Refuses a duplicate, a frozen
+    account, the kill switch and a tripped breaker. Returns the order id."""
+    try:
+        ctx = PC.load(a.accounts)
+    except Exception as e:  # damaged or missing state: refuse, never guess
+        raise TicketError("cannot load the simulated accounts (%s: %s)" % (type(e).__name__, e))
+    if ctx["guards"]:
+        raise TicketError("not recorded: %s" % "; ".join(ctx["guards"]))
+    trade_date = (rv or {}).get("trade_date")
+    if not trade_date:
+        raise TicketError("the risk check has no CME trade date for this order; run check.py again")
+    epoch = int((now - datetime.datetime(1970, 1, 1)).total_seconds())
+    try:
+        row = ctx["ledger"].propose(FC.ledger_order(order, trade_date), epoch)
+    except (SF.DuplicateOrder, SF.FrozenAccount, SF.SafetyError) as e:
+        raise TicketError("not recorded: %s" % e)
+    return row["id"]
 
 
 def cmd_decline(a):
@@ -541,6 +612,9 @@ def cmd_decline(a):
 def cmd_result(a):
     orders, cfg, risk, state, today, now = _load(a)
     order = _pick(orders, a.index)
+    if is_future(order):
+        raise TicketError("order %d is a SIMULATED future: no broker is connected, so there is no broker "
+                          "result to record. The simulated executor comes in a later phase." % a.index)
     fp = fingerprint(order)
     rec = latest(state, fp, today)
     if not rec or rec.get("status") != "approved":
@@ -659,6 +733,8 @@ def main(argv=None):
         p.add_argument("--config", default="trader/config.json")
         p.add_argument("--risk", default="trader/state/risk.json")
         p.add_argument("--state", default="trader/state/broker.json")
+        p.add_argument("--accounts", default="trader/accounts.json",
+                       help="the simulated funded accounts, for futures orders")
         clock(p)
 
     p = sub.add_parser("show", help="render the tickets")

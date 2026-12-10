@@ -8,7 +8,7 @@ description: >-
   cent, and sets the target at 2R (or 1R, or your price). Refuses a stop at or
   above the entry, a target at or below it, or a stop too tight to survive the
   spread, and says why. Writes trader/plan.json for the Time Machine, the
-  Budget Manager and Price Alerts. Long side only. Use when the user says
+  Budget Manager and Price Alerts. Stocks: long side only; futures (simulation): both sides. Use when the user says
   "where's my stop", "set my stop and target", "plan the exit", "when do I get
   out", "stop loss", "what's my R", "risk reward", or right after
   /trader-entry triggers, before /trader-timemachine.
@@ -113,12 +113,18 @@ sizes it: a $50 max loss per trade buys floor(50 / 5.86) = 8 shares.
   never prints a P&L or a return.
 - Nothing here promises winning trades or money. A 1R target is not a
   prediction that the price gets there.
-- Long side only. v2 plans longs only.
+- Stocks: long side only. v2 plans longs only for stocks, unless "allow_short": true is set. Futures (simulation) take both sides.
 
 ## What it never does
 
 It never places an order, never sizes a position, never widens a stop to
 make a plan pass, and never calls a stop a guarantee.
+
+## Futures and shorts (simulation)
+
+- A futures entry (`--asset future`, or an entry file that says so) gets its stop and target on the contract's tick grid, rounded so the risk is never understated: `or-mid`, `or-opposite` (the range low for a long, the range high for a short), `ticks:N`, `points:X` or `price:X`; the target is a multiple of R. Percent and ATR stops are for stocks only.
+- The plan shows the risk per contract in dollars: ticks to the stop times the tick value, plus slippage ticks and the round-turn commission from `trader/accounts.json`, and reward:risk before and after those costs.
+- A sell plan puts the stop ABOVE the entry and the target below. Stocks stay longs only unless `"allow_short": true`.
 
 ## Safety
 

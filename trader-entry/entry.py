@@ -61,6 +61,11 @@ import time
 import urllib.error
 import urllib.request
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "trader-core"))
+from tradercore import contracts as TC   # noqa: E402
+from tradercore import instrument as TI  # noqa: E402
+from tradercore import validate as TV    # noqa: E402
+
 UA = "Mozilla/5.0 (compatible; day-trader-skill/2.0; +https://github.com/Jakeschincariol/day-trader-skill)"
 PAUSE = 0.5      # seconds between requests to the free endpoint
 BACKOFF = 5.0    # seconds before the one retry after an HTTP 429
@@ -385,6 +390,7 @@ def read_config(path):
         for k in DEFAULTS:
             if doc.get(k):
                 cfg[k] = doc[k]
+        cfg["allow_short"] = doc.get("allow_short") is True
     for k in DEFAULTS:
         parse_hhmm(cfg[k], k)
     return cfg
@@ -406,9 +412,20 @@ def early_cutoff(day, t, close_dt):
 
 
 def evaluate(chart, now_utc, setup="orb", or_minutes=15, interval="5m", level=None,
-             min_volume_x=None, cfg=None):
-    """Pure function: the setup's status at now_utc from one session's bars."""
+             min_volume_x=None, cfg=None, side="buy", tick_size=None, check_data=False):
+    """Pure function: the setup's status at now_utc from one session's bars.
+    side buy: the first close ABOVE the range high (or the level).
+    side sell: the first close BELOW the range low (or the level).
+    With check_data (every command sets it), the session's closed bars are
+    checked (tradercore.validate) before any signal: bad data gives status
+    "invalid-data", never a trigger."""
     cfg = cfg or dict(DEFAULTS)
+    if side not in ("buy", "sell"):
+        raise EntryError("side is buy or sell")
+    long = side == "buy"
+
+    def beyond(c, lvl):
+        return c > lvl if long else c < lvl
     if interval not in INTERVALS:
         raise EntryError("--interval is 5m or 1m")
     step = INTERVALS[interval]
@@ -421,7 +438,7 @@ def evaluate(chart, now_utc, setup="orb", or_minutes=15, interval="5m", level=No
     n_or = or_minutes * 60 // step
     local = to_eastern(now_utc)
     day = local.date()
-    res = {"symbol": chart["symbol"], "setup": setup, "side": "buy", "date": day.isoformat(),
+    res = {"symbol": chart["symbol"], "setup": setup, "side": side, "date": day.isoformat(),
            "interval": interval, "or_minutes": or_minutes, "now": local.strftime("%Y-%m-%d %H:%M:%S"), "status": "waiting",
            "phase": "", "reason": "", "opening_range": None, "level": None, "trigger": None,
            "last": None, "forming": None, "min_volume_x": min_volume_x,
@@ -473,6 +490,15 @@ def evaluate(chart, now_utc, setup="orb", or_minutes=15, interval="5m", level=No
             res["forming"] = {"bar_start": hm(b["et"]), "closes": ampm(b["end"]), "price": r2(b["c"])}
     res["_bars"] = bars
     res["bars_closed"] = len(bars)
+    if bars and check_data:
+        rep = TV.check_bars([{k: b[k] for k in ("t", "o", "h", "l", "c", "v")} for b in bars], step,
+                            now_epoch=now_ts, tick_size=tick_size)
+        res["data_check"] = {"ok": rep["ok"], "errors": rep["errors"], "warnings": rep["warnings"],
+                             "bars": rep["stats"]["bars"]}
+        if not rep["ok"]:
+            res.update(status="invalid-data", phase="open" if local < close_dt else "after-close",
+                       reason=TV.summary(rep) + ": no signal from these bars")
+            return res
 
     if local < open_dt:
         res.update(phase="pre-open", reason="the NYSE opens at 9:30%s" % (
@@ -493,7 +519,7 @@ def evaluate(chart, now_utc, setup="orb", or_minutes=15, interval="5m", level=No
         if not or_bars:
             res.update(status="no-data", phase="open", reason="Yahoo sent no bars for the opening range")
             return res
-        lvl = max(b["h"] for b in or_bars)
+        lvl = max(b["h"] for b in or_bars) if long else min(b["l"] for b in or_bars)
     else:
         lvl = float(level)
     res["level"] = r2(lvl)
@@ -503,7 +529,7 @@ def evaluate(chart, now_utc, setup="orb", or_minutes=15, interval="5m", level=No
     for b in bars:
         if b["slot"] < first_slot or b["end"] < before or b["end"] > cutoff:
             continue
-        if b["c"] > lvl:
+        if beyond(b["c"], lvl):
             vx = (b["v"] / avg_vol) if avg_vol else None
             if min_volume_x and (vx is None or vx < min_volume_x):
                 thin.append(b)
@@ -518,7 +544,9 @@ def evaluate(chart, now_utc, setup="orb", or_minutes=15, interval="5m", level=No
     if trig:
         vx = (trig["v"] / avg_vol) if avg_vol else None
         res.update(status="triggered", phase="open" if local < close_dt else "after-close",
-                   reason="the %s bar closed above %s" % (short(trig["et"]), "the range high" if setup == "orb" else "the level"))
+                   reason="the %s bar closed %s %s" % (short(trig["et"]), "above" if long else "below",
+                                                       ("the range high" if long else "the range low")
+                                                       if setup == "orb" else "the level"))
         res["trigger"] = {"time": ampm(trig["end"]), "close_time": hm(trig["end"]), "bar_start": hm(trig["et"]),
                           "bar_index": trig["slot"], "price": r2(trig["c"]), "close": trig["c"],
                           "volume": trig["v"], "volume_x": r2(vx), "pct_over": r2(100.0 * (trig["c"] / lvl - 1))}
@@ -530,24 +558,29 @@ def evaluate(chart, now_utc, setup="orb", or_minutes=15, interval="5m", level=No
     if not bars:
         res.update(status="no-data", phase="open", reason="Yahoo sent no bars for %s yet" % day.isoformat())
         return res
-    what = "close above the range high $%.2f" % lvl if setup == "orb" else "close above $%.2f" % lvl
+    if long:
+        what = "close above the range high $%.2f" % lvl if setup == "orb" else "close above $%.2f" % lvl
+    else:
+        what = "close below the range low $%.2f" % lvl if setup == "orb" else "close below $%.2f" % lvl
     if local >= cutoff and not (pending and pending["end"] <= cutoff):
         res.update(status="expired", phase="after-close" if local >= close_dt else "after-cutoff",
                    reason="no %s by %s, the last time for a new entry%s" % (
                        what, short(cutoff), " (1:00 p.m. early close today)" if early else ""))
         return res
     res["phase"] = "open"
-    if last["c"] > lvl and last in thin:
-        res["reason"] = "the %s bar closed above at $%.2f but on %.2fx the range's volume, under your %.2fx" % (
-            short(last["et"]), last["c"], last["v"] / avg_vol if avg_vol else 0, min_volume_x)
-    elif last["c"] > lvl and last["end"] < before:
-        res["reason"] = "the %s bar closed above at $%.2f, but no entries before %s (config)" % (
-            short(last["et"]), last["c"], short(before))
+    word = "above" if long else "below"
+    if beyond(last["c"], lvl) and last in thin:
+        res["reason"] = "the %s bar closed %s at $%.2f but on %.2fx the range's volume, under your %.2fx" % (
+            short(last["et"]), word, last["c"], last["v"] / avg_vol if avg_vol else 0, min_volume_x)
+    elif beyond(last["c"], lvl) and last["end"] < before:
+        res["reason"] = "the %s bar closed %s at $%.2f, but no entries before %s (config)" % (
+            short(last["et"]), word, last["c"], short(before))
     else:
         gap = lvl - last["c"]
+        side_name = ("the range high $%.2f" if long else "the range low $%.2f") % lvl if setup == "orb" \
+            else "the level $%.2f" % lvl
         res["reason"] = "last close $%.2f (%s bar), $%.2f %s %s (%+.2f%%)" % (
-            last["c"], short(last["et"]), abs(gap), "under" if gap >= 0 else "over",
-            "the range high $%.2f" % lvl if setup == "orb" else "the level $%.2f" % lvl,
+            last["c"], short(last["et"]), abs(gap), "under" if gap >= 0 else "over", side_name,
             100.0 * (last["c"] / lvl - 1))
     return res
 
@@ -561,12 +594,18 @@ def entry_doc(res, now_utc):
     """trader/entry.json, the contract shape (plus a plain-words reason)."""
     t = res.get("trigger") or {}
     orr = res.get("opening_range")
-    return {"created_by": "trader-entry", "symbol": res["symbol"], "setup": res["setup"], "side": "buy",
+    doc = {"created_by": "trader-entry", "symbol": res["symbol"], "setup": res["setup"], "side": res.get("side", "buy"),
             "date": res["date"], "status": res["status"], "time": t.get("time"), "bar_start": t.get("bar_start"),
             "bar_index": t.get("bar_index"), "price": t.get("price"), "level": res.get("level"),
             "interval": res["interval"],
             "opening_range": {"high": orr["high"], "low": orr["low"], "minutes": orr["minutes"]} if orr else None,
             "source": "yahoo", "checked_at": iso(now_utc), "reason": res.get("reason")}
+    doc["asset"] = res.get("asset", "stock")
+    doc["data"] = {"kind": res.get("data_kind", "delayed"), "symbol": res.get("data_symbol", res["symbol"]),
+                   "check": res.get("data_check"), "as_of": iso(now_utc)}
+    if res.get("asset") == "future":
+        doc["contract"] = res.get("contract")
+    return doc
 
 
 def write_json(path, doc):
@@ -580,7 +619,8 @@ def write_json(path, doc):
 
 # ---------------------------------------------------------------- words
 
-LABEL = {"triggered": "TRIGGERED", "waiting": "WAITING", "expired": "EXPIRED", "no-data": "NO DATA"}
+LABEL = {"triggered": "TRIGGERED", "waiting": "WAITING", "expired": "EXPIRED", "no-data": "NO DATA",
+         "invalid-data": "INVALID DATA"}
 PHASE_LABEL = {"pre-open": "NOT OPEN YET", "forming": "RANGE FORMING", "closed": "MARKET CLOSED"}
 SHORT = {"pre-open": "not open", "forming": "forming", "closed": "closed"}
 
@@ -610,9 +650,12 @@ def describe(res):
     label = PHASE_LABEL.get(res["phase"]) or LABEL.get(res["status"], res["status"].upper())
     t = res.get("trigger")
     if t:
-        out.append("TRIGGERED %s at $%.2f: the %s bar (bar %d) closed above %s $%.2f (%+.2f%%%s)." % (
+        sell = res.get("side") == "sell"
+        out.append("TRIGGERED %s at $%.2f: the %s bar (bar %d) closed %s %s $%.2f (%+.2f%%%s)." % (
             t["time"], t["price"], short(datetime.datetime.strptime(t["bar_start"], "%H:%M")), t["bar_index"],
-            "the range high" if res["setup"] == "orb" else "the level", res["level"], t["pct_over"],
+            "below" if sell else "above",
+            ("the range low" if sell else "the range high") if res["setup"] == "orb" else "the level",
+            res["level"], t["pct_over"],
             (", %.2fx the range's volume" % t["volume_x"]) if res.get("min_volume_x") and t.get("volume_x") else ""))
         step = INTERVALS[res["interval"]] // 60
         if res.get("minutes_since", 0) > step and res.get("last"):
@@ -625,7 +668,7 @@ def describe(res):
             out.append("Nothing was placed.")
         else:
             out.append("This is the moment to get in, if you take the trade. Nothing was placed.")
-        out.append("Next: set the stop and target BEFORE you buy: /trader-exit "
+        out.append("Next: set the stop and target BEFORE you %s: /trader-exit " % ("sell short" if sell else "buy") +
                    "(exit.py plan --from trader/entry.json).")
     else:
         out.append("%s  %s." % (label, res["reason"]))
@@ -660,8 +703,8 @@ def bar_line(b, res):
         if b["slot"] == n_or - 1:
             note = "opening range set: high $%.2f, low $%.2f" % (orr["high"], orr["low"])
     elif t and t["bar_index"] == b["slot"]:
-        note = "TRIGGERED: closed above $%.2f (%+.2f%%). Get in now if you take it: %s, $%.2f" % (
-            lvl, t["pct_over"], t["time"], t["price"])
+        note = "TRIGGERED: closed %s $%.2f (%+.2f%%). Get in now if you take it: %s, $%.2f" % (
+            "below" if res.get("side") == "sell" else "above", lvl, t["pct_over"], t["time"], t["price"])
     elif lvl is None:
         note = ""
     elif b["c"] > lvl:
@@ -757,6 +800,9 @@ def watch_loop(provider, clock, sleep, emit, opts, every=30, until=None, max_err
             if on_trigger:
                 on_trigger(res, now)
             return 0, res
+        if res["status"] == "invalid-data":
+            emit("STOPPED  %s." % res["reason"])
+            return 1, res
         if res["status"] == "expired" or local >= close_dt:
             emit("EXPIRED  %s." % (res["reason"] or "the market closed without a trigger"))
             return 1, res
@@ -782,16 +828,45 @@ def watch_loop(provider, clock, sleep, emit, opts, every=30, until=None, max_err
 # ---------------------------------------------------------------- commands
 
 def _opts(a, cfg):
-    if a.side in ("sell", "short"):
-        raise EntryError("v2 plans longs only: no short entries. Watch for a buy (--side buy) instead.")
+    side = "sell" if a.side in ("sell", "short") else "buy"
+    asset = getattr(a, "asset", "stock") or "stock"
+    if side == "sell" and asset == "stock" and not cfg.get("allow_short"):
+        raise EntryError("v2 plans longs only: no short entries. Watch for a buy (--side buy) instead. "
+                         "(Shorts: futures with --asset future; stocks only with \"allow_short\": true.)")
     if a.setup == "orb" and a.level is not None:
         raise EntryError("--level is for --setup level (an orb's level is its range high)")
     if a.min_volume_x is not None and a.min_volume_x <= 0:
         raise EntryError("--min-volume-x must be above 0")
     if a.level is not None and a.level <= 0:
         raise EntryError("--level must be a price above 0")
+    tick = None
+    if asset == "future":
+        try:
+            tick = TC.get_spec(a.symbol if getattr(a, "symbol", None) else "").tick_size
+        except TC.ContractError as e:
+            raise EntryError(str(e))
     return {"setup": a.setup, "or_minutes": a.or_minutes, "interval": a.interval, "level": a.level,
-            "min_volume_x": a.min_volume_x, "cfg": cfg}
+            "min_volume_x": a.min_volume_x, "cfg": cfg, "side": side, "tick_size": tick, "check_data": True}
+
+
+def _data_symbol(a, sym):
+    """What to ask Yahoo for: a stock as is; a future as its continuous front month (MNQ=F)."""
+    if getattr(a, "asset", "stock") == "future":
+        try:
+            return TC.get_spec(sym).root + "=F"
+        except TC.ContractError as e:
+            raise EntryError(str(e))
+    return sym
+
+
+def _tag_future(res, a, now):
+    """Name the exact contract for a futures result, and keep the data symbol."""
+    res["asset"] = "future"
+    res["data_symbol"] = res["symbol"]
+    inst = TI.resolve(a.symbol, "future", to_eastern(now).date())
+    res["symbol"] = inst.symbol
+    res["contract"] = inst.contract.as_dict()
+    return res
 
 
 def _load(a, sym, now):
@@ -807,9 +882,12 @@ def _load(a, sym, now):
 def cmd_check(a):
     cfg = read_config(a.config)
     opts = _opts(a, cfg)
-    sym = a.symbol.upper()
+    sym = _data_symbol(a, a.symbol.upper())
     chart, now = _load(a, sym, parse_now(a.now) if a.now else None)
     res = evaluate(chart, now, **opts)
+    res["data_kind"] = "historical" if a.offline else "delayed"
+    if getattr(a, "asset", "stock") == "future":
+        _tag_future(res, a, now)
     if a.write:
         write_json(a.write, entry_doc(res, now))
     if a.json:
@@ -825,7 +903,7 @@ def cmd_check(a):
 def cmd_watch(a):
     cfg = read_config(a.config)
     opts = _opts(a, cfg)
-    sym = a.symbol.upper()
+    sym = _data_symbol(a, a.symbol.upper())
     if a.every <= 0:
         raise EntryError("--every must be above 0 seconds")
     start = parse_now(a.now) if a.now else None
@@ -847,6 +925,9 @@ def cmd_watch(a):
         until = datetime.datetime.combine(to_eastern(now_fn()).date(), t)
 
     def on_trigger(res, now):
+        res["data_kind"] = "historical" if a.offline else "delayed"
+        if getattr(a, "asset", "stock") == "future":
+            _tag_future(res, a, now)
         write_json(a.out, entry_doc(res, now))
         print("Wrote %s." % a.out, flush=True)
 
@@ -921,7 +1002,10 @@ def main(argv=None):
         p.add_argument("--interval", choices=["5m", "1m"], default="5m")
         p.add_argument("--level", type=float, help="the price to close above (--setup level)")
         p.add_argument("--min-volume-x", type=float, help="trigger bar volume vs the range bars' average")
-        p.add_argument("--side", default="buy", choices=["buy", "long", "sell", "short"], help="v2: buy only")
+        p.add_argument("--side", default="buy", choices=["buy", "long", "sell", "short"],
+                       help="sell/short: futures, or stocks with \"allow_short\": true")
+        p.add_argument("--asset", default="stock", choices=["stock", "future"],
+                       help="future: MNQ, MES, NQ, ES (Yahoo's continuous front month, delayed)")
         p.add_argument("--now", help='pretend it is this New York time, e.g. "2026-10-19 10:15"')
         p.add_argument("--offline", metavar="PATH", help="saved Yahoo chart JSON (.json/.json.gz) or a folder")
         p.add_argument("--config", default="trader/config.json")

@@ -148,6 +148,12 @@ watched; with `add --opening-bell`, the bell rings at 9:30.
 It never places, cancels or changes an order, never claims a quote is
 live, and never predicts where a price is going.
 
+## Futures and shorts (simulation)
+
+- `clock --asset future` shows the CME Globex session: open, the 17:00 to 18:00 daily halt, the weekend, the trade date, and holidays that are not verified.
+- `quote --asset future MNQ` quotes the delayed continuous symbol `MNQ=F`. `add --from-plan` on a futures plan watches that symbol.
+- For a short (`--side sell`, or a sell plan) the stop rings at or ABOVE its price and the target at or below.
+
 ## Safety
 
 - Education and tooling, not financial advice. A PASS is a rules check, not a recommendation.

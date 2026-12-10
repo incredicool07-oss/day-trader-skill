@@ -7,57 +7,149 @@
       "label": "Simulated 1: direct funding, template",
       "model": "direct",
       "starting_balance": "50000",
-      "drawdown": {"type": "trailing_eod", "amount": "2000", "lock_at": "50100"},
+      "drawdown": {
+        "type": "trailing_eod",
+        "amount": "2000",
+        "lock_at": "50100"
+      },
       "daily_loss_limit": "1000",
-      "allowed_assets": ["future"],
-      "max_contracts": {"MNQ": 20, "MES": 20, "NQ": 2, "ES": 2},
-      "risk_policy": {"max_risk_pct_of_buffer": "10", "max_risk_usd_per_trade": "200"},
+      "allowed_assets": [
+        "future"
+      ],
+      "max_contracts": {
+        "MNQ": 20,
+        "MES": 20,
+        "NQ": 2,
+        "ES": 2
+      },
+      "risk_policy": {
+        "max_risk_pct_of_buffer": "10",
+        "max_risk_usd_per_trade": "200"
+      },
       "costs": {
         "_assumption": "placeholder costs per contract, round turn; replace with the real ones",
-        "MNQ": {"commission_round_turn": "1.00", "slippage_ticks": 2},
-        "MES": {"commission_round_turn": "1.00", "slippage_ticks": 2},
-        "NQ": {"commission_round_turn": "5.00", "slippage_ticks": 2},
-        "ES": {"commission_round_turn": "5.00", "slippage_ticks": 2}
+        "MNQ": {
+          "commission_round_turn": "1.00",
+          "slippage_ticks": 2
+        },
+        "MES": {
+          "commission_round_turn": "1.00",
+          "slippage_ticks": 2
+        },
+        "NQ": {
+          "commission_round_turn": "5.00",
+          "slippage_ticks": 2
+        },
+        "ES": {
+          "commission_round_turn": "5.00",
+          "slippage_ticks": 2
+        }
       },
-      "payout": {"profit_split_pct": "90"}
+      "payout": {
+        "profit_split_pct": "90"
+      }
     },
     {
       "id": "sim-2",
       "label": "Simulated 2: direct funding, template",
       "model": "direct",
       "starting_balance": "50000",
-      "drawdown": {"type": "trailing_eod", "amount": "2000", "lock_at": "50100"},
+      "drawdown": {
+        "type": "trailing_eod",
+        "amount": "2000",
+        "lock_at": "50100"
+      },
       "daily_loss_limit": "1000",
-      "allowed_assets": ["future"],
-      "max_contracts": {"MNQ": 20, "MES": 20, "NQ": 2, "ES": 2},
-      "risk_policy": {"max_risk_pct_of_buffer": "10", "max_risk_usd_per_trade": "200"},
+      "allowed_assets": [
+        "future"
+      ],
+      "max_contracts": {
+        "MNQ": 20,
+        "MES": 20,
+        "NQ": 2,
+        "ES": 2
+      },
+      "risk_policy": {
+        "max_risk_pct_of_buffer": "10",
+        "max_risk_usd_per_trade": "200"
+      },
       "costs": {
         "_assumption": "placeholder costs per contract, round turn; replace with the real ones",
-        "MNQ": {"commission_round_turn": "1.00", "slippage_ticks": 2},
-        "MES": {"commission_round_turn": "1.00", "slippage_ticks": 2},
-        "NQ": {"commission_round_turn": "5.00", "slippage_ticks": 2},
-        "ES": {"commission_round_turn": "5.00", "slippage_ticks": 2}
+        "MNQ": {
+          "commission_round_turn": "1.00",
+          "slippage_ticks": 2
+        },
+        "MES": {
+          "commission_round_turn": "1.00",
+          "slippage_ticks": 2
+        },
+        "NQ": {
+          "commission_round_turn": "5.00",
+          "slippage_ticks": 2
+        },
+        "ES": {
+          "commission_round_turn": "5.00",
+          "slippage_ticks": 2
+        }
       },
-      "payout": {"profit_split_pct": "90"}
+      "payout": {
+        "profit_split_pct": "90"
+      }
     },
     {
       "id": "sim-3",
       "label": "Simulated 3: direct funding, template",
       "model": "direct",
       "starting_balance": "50000",
-      "drawdown": {"type": "trailing_eod", "amount": "2000", "lock_at": "50100"},
+      "drawdown": {
+        "type": "trailing_eod",
+        "amount": "2000",
+        "lock_at": "50100"
+      },
       "daily_loss_limit": "1000",
-      "allowed_assets": ["future"],
-      "max_contracts": {"MNQ": 20, "MES": 20, "NQ": 2, "ES": 2},
-      "risk_policy": {"max_risk_pct_of_buffer": "10", "max_risk_usd_per_trade": "200"},
+      "allowed_assets": [
+        "future"
+      ],
+      "max_contracts": {
+        "MNQ": 20,
+        "MES": 20,
+        "NQ": 2,
+        "ES": 2
+      },
+      "risk_policy": {
+        "max_risk_pct_of_buffer": "10",
+        "max_risk_usd_per_trade": "200"
+      },
       "costs": {
         "_assumption": "placeholder costs per contract, round turn; replace with the real ones",
-        "MNQ": {"commission_round_turn": "1.00", "slippage_ticks": 2},
-        "MES": {"commission_round_turn": "1.00", "slippage_ticks": 2},
-        "NQ": {"commission_round_turn": "5.00", "slippage_ticks": 2},
-        "ES": {"commission_round_turn": "5.00", "slippage_ticks": 2}
+        "MNQ": {
+          "commission_round_turn": "1.00",
+          "slippage_ticks": 2
+        },
+        "MES": {
+          "commission_round_turn": "1.00",
+          "slippage_ticks": 2
+        },
+        "NQ": {
+          "commission_round_turn": "5.00",
+          "slippage_ticks": 2
+        },
+        "ES": {
+          "commission_round_turn": "5.00",
+          "slippage_ticks": 2
+        }
       },
-      "payout": {"profit_split_pct": "90"}
+      "payout": {
+        "profit_split_pct": "90"
+      }
     }
-  ]
+  ],
+  "portfolio_limits": {
+    "_read_me": "limits on the three accounts TOGETHER (placeholders; adjust)",
+    "max_combined_risk_usd": "300",
+    "max_correlated_risk_usd": "300",
+    "max_group_gross_micros": 30,
+    "max_open_positions": 6,
+    "max_accounts_same_group": 3
+  }
 }

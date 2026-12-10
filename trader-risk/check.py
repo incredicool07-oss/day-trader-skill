@@ -54,6 +54,15 @@ What blocks an entry (on top):
   pdt           only with "pdt_guard": true: 3 day trades already in the last
                 5 business days (a 4th would trip the old pattern-day-trader rule)
 
+Futures (simulation only). An order with "asset": "future" (written by
+trader-budget for the three simulated funded accounts) is checked by
+tradercore.futcheck instead: CME session, entry window, data checked and
+labelled (synthetic refused), net reward:risk, the size the account's
+drawdown left allows, kill switch, circuit breaker, frozen orders, trades
+per day, the portfolio limits across the three accounts and the order
+ledger for duplicates. Its accounts come from --accounts
+(trader/accounts.json). Its fingerprint includes the asset and the account.
+
 Exit code 0 when every order passes, 1 when any order is blocked.
 The verdicts go to trader/state/risk.json with a fingerprint of each order,
 so trader-broker only shows an order as ready if THIS exact order passed today.
@@ -66,6 +75,10 @@ import json
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "trader-core"))
+from tradercore import futcheck as FC  # noqa: E402
+from tradercore import propctx as PC  # noqa: E402
 
 DEFAULTS = {
     "budget": None, "cash_buffer_pct": 10, "max_position_pct": 75, "max_order_usd": 4000,
@@ -271,6 +284,9 @@ def read_json(path, what, required=True):
 def fingerprint(order):
     """Same function in trader-broker/ticket.py: the exact order that was checked."""
     core = {k: order[k] for k in ALPACA_FIELDS if k in order and order[k] is not None}
+    if order.get("asset") == "future":
+        core["asset"] = "future"
+        core["account"] = order.get("account")
     blob = json.dumps(core, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
 
@@ -370,18 +386,27 @@ def day_trades(state, today):
 
 # ---------------------------------------------------------------- the check
 
-def check(orders, cfg, portfolio=None, prices=None, state=None, today=None, now=None, price_times=None):
+def check(orders, cfg, portfolio=None, prices=None, state=None, today=None, now=None, price_times=None,
+          prop_ctx=None, prop_error=None):
     """Pure function. Returns {"results": [...], "pass": n, "block": n, "warnings": [...]}.
 
     now          naive UTC (default: the real clock); its New York date is "today"
-    price_times  {SYM: naive UTC time of that price}; None = every price counts as fresh"""
+    price_times  {SYM: naive UTC time of that price}; None = every price counts as fresh
+    prop_ctx     tradercore.propctx.load() result, for "asset": "future" orders
+    prop_error   why prop_ctx could not be loaded (every futures order is blocked)"""
     c = dict(DEFAULTS)
     c.update(cfg or {})
     prices = {str(k).upper(): float(v) for k, v in (prices or {}).items() if _f(v)}
     now_utc = now or parse_now(None)
     now_et = to_eastern(now_utc)
     today = today or now_et.date().isoformat()
-    acct, top_warn = account(c, portfolio, prices)
+    try:
+        acct, top_warn = account(c, portfolio, prices)
+    except RiskError:
+        # a batch of simulated futures only needs the accounts, not a stock budget
+        if not (orders and all(isinstance(o, dict) and o.get("asset") == "future" for o in orders)):
+            raise
+        acct, top_warn = {"cash": 0.0, "shares": {}, "values": {}}, []
     blocked = {str(b).upper() for b in c.get("blocked") or []}
     done_today = placed_today(state, today)
     count_today = len(done_today)
@@ -415,7 +440,36 @@ def check(orders, cfg, portfolio=None, prices=None, state=None, today=None, now=
         age = (now_utc - t).total_seconds()
         return prices[sym] if -60 <= age <= FRESH_MINUTES * 60 else None
 
+    fut = [(i, o) for i, o in enumerate(orders, 1) if isinstance(o, dict) and o.get("asset") == "future"]
+    fut_res = {}
+    if fut:
+        if prop_ctx is None:
+            why = prop_error or "no simulated accounts loaded (trader/accounts.json)"
+            for i, o in fut:
+                fut_res[i] = {"index": i, "asset": "future", "account": o.get("account"),
+                              "symbol": str(o.get("symbol", "")).upper(), "side": o.get("side"), "kind": "entry",
+                              "amount": "%s contracts" % o.get("qty"), "value_usd": None, "entry_ref": None,
+                              "entry_ref_from": None, "stop": None, "target": None, "risk_per_share": None,
+                              "max_loss": None, "reward_risk": None, "verdict": "BLOCK",
+                              "reasons": ["accounts: %s" % why], "warnings": [], "info": [], "gate": None}
+        else:
+            try:
+                for r in FC.check_orders(fut, prop_ctx, c, now_utc):
+                    fut_res[r["index"]] = r
+            except (FC.FutCheckError, ValueError) as e:
+                for i, o in fut:
+                    fut_res[i] = {"index": i, "asset": "future", "account": o.get("account"),
+                                  "symbol": str(o.get("symbol", "")).upper(), "side": o.get("side"),
+                                  "kind": "entry", "amount": "%s contracts" % o.get("qty"), "verdict": "BLOCK",
+                                  "reasons": ["futures check failed: %s" % e], "warnings": [], "info": [],
+                                  "gate": None, "max_loss": None}
+        for i, o in fut:
+            fut_res[i]["fingerprint"] = fingerprint(o)
+
     for i, o in enumerate(orders, 1):
+        if i in fut_res:
+            results.append(fut_res[i])
+            continue
         reasons, warns, info = [], [], []
         later = []                       # entry-only reasons, turned into warnings for an exit
         sym = str(o.get("symbol", "")).strip().upper()
@@ -648,7 +702,7 @@ def check(orders, cfg, portfolio=None, prices=None, state=None, today=None, now=
             later.append("duplicate: a second %s %s in this batch" % (side, sym))
         if key in placed_keys:
             later.append("duplicate: a %s %s was already placed today" % (side, sym))
-        passed_so_far = sum(1 for r in results if r["verdict"] == "PASS")
+        passed_so_far = sum(1 for r in results if r["verdict"] == "PASS" and r.get("asset") != "future")
         cap_n = int(c.get("max_orders_per_day") or 0)
         if cap_n and count_today + passed_so_far >= cap_n:
             later.append("daily limit: %d placed today plus %d passed earlier in this batch, "
@@ -722,8 +776,9 @@ def report(res):
     if res["warnings"]:
         lines.append("")
     for r in res["results"]:
-        lines.append("%-5s #%d %s %s %s, %s" % (r["verdict"], r["index"], r["side"], r["symbol"], r["amount"],
-                                                r["kind"]))
+        lines.append("%-5s #%d %s %s %s, %s%s" % (r["verdict"], r["index"], r["side"], r["symbol"], r["amount"],
+                                                  r["kind"], (", SIMULATED future on %s" % r.get("account"))
+                                                  if r.get("asset") == "future" else ""))
         for x in r.get("info", []):
             lines.append("          " + x)
         for x in r["reasons"]:
@@ -777,6 +832,8 @@ def main(argv=None):
     ap.add_argument("--today", help="YYYY-MM-DD (default: today in New York)")
     ap.add_argument("--out", default="trader/state/risk.json", help="where the verdicts are recorded")
     ap.add_argument("--no-write", action="store_true", help="do not record the verdicts")
+    ap.add_argument("--accounts", default="trader/accounts.json",
+                    help="the simulated funded accounts, for futures orders")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     try:
@@ -792,7 +849,13 @@ def main(argv=None):
         pdoc = read_json(a.prices, "prices", required=False) or {}
         prices, times = load_prices(pdoc)
         state = read_json(a.state, "broker state", required=False)
-        res = check(orders, cfg, portfolio, prices, state, a.today, now, times)
+        ctx, perr = None, None
+        if any(isinstance(o, dict) and o.get("asset") == "future" for o in orders):
+            try:
+                ctx = PC.load(a.accounts)
+            except Exception as e:  # a damaged state file blocks, never crashes
+                perr = "%s: %s" % (type(e).__name__, e)
+        res = check(orders, cfg, portfolio, prices, state, a.today, now, times, ctx, perr)
         if pdoc.get("as_of"):
             res["prices_as_of"] = pdoc["as_of"]
         if not a.no_write:

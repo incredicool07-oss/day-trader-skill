@@ -588,6 +588,8 @@ def normalize_plan(raw, src="flags"):
         "opening_range": dict(orng, minutes=or_min) if isinstance(orng, dict) else {"minutes": or_min},
         "stop_rule": str(raw.get("stop_rule") or "auto"), "interval": "5m",
         "flat_by": raw.get("flat_by"), "from": src,
+        "asset": str(raw.get("asset") or "stock"), "data_symbol": raw.get("data_symbol"),
+        "per_unit": raw.get("per_unit"),
     }
 
 
@@ -686,8 +688,9 @@ def time_machine(text, plan, now_utc, replays=10000, seed=19, window=2, until=No
     result = chart_result(text, sym)
     meta, bars, dropped = parse_bars(result, now_utc)
     msym = str(meta.get("symbol") or "").upper()
-    if msym and msym != sym.replace(".", "-"):
-        raise TMError("the data is for %s but the plan is for %s" % (msym, sym))
+    want = str(plan.get("data_symbol") or sym).upper()
+    if msym and msym != want.replace(".", "-"):
+        raise TMError("the data is for %s but the plan is for %s" % (msym, want))
     gran = meta.get("dataGranularity")
     if gran and gran != "5m":
         raise TMError("the data has %s bars; the time machine needs 5-minute bars" % gran)
@@ -735,6 +738,15 @@ def time_machine(text, plan, now_utc, replays=10000, seed=19, window=2, until=No
                    "note": "skipped: the history replay knows the opening-range breakout (orb) only, "
                            "this plan's setup is %r" % plan["setup"]}
     last_bar = bars[-1]
+    per_unit_usd = None
+    if plan.get("per_unit"):
+        # dollars per contract (or share): average R x the gross risk, minus the round-turn costs
+        gross = float(plan["per_unit"]["gross_risk"])
+        costs = float(plan["per_unit"]["costs"])
+        per_unit_usd = {"gross_risk": gross, "costs": costs,
+                        "avg_gross": round(mc["avg_R"] * gross, 2),
+                        "avg_after_costs": round(mc["avg_R"] * gross - costs, 2),
+                        "note": "average over the replays, per unit, after round-turn costs; not a forecast"}
     return {
         "created_by": "trader-timemachine",
         "created_at": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -745,6 +757,7 @@ def time_machine(text, plan, now_utc, replays=10000, seed=19, window=2, until=No
         "plan": plan_out,
         "mc": mc,
         "history": history,
+        "per_unit_usd": per_unit_usd,
         "verdict": verdict(mc),
         "verdict_notes": verdict_notes(mc),
         "warnings": warn,
@@ -786,6 +799,11 @@ def report(doc):
         % (m["avg_R"], p["risk_per_share"], ("+%g" % m["r_at_target"]), ),
         "",
     ]
+    if doc.get("per_unit_usd"):
+        u = doc["per_unit_usd"]
+        lines[-1:-1] = ["  Per %s: average %+.2f before costs, %+.2f after $%.2f of round-turn costs."
+                        % ("contract" if p.get("asset") == "future" else "share", u["avg_gross"],
+                           u["avg_after_costs"], u["costs"])]
     if h.get("rule"):
         ru = h["rule"]
         stop_words = {"or_mid": "opening-range midpoint", "or_low": "opening-range low",
@@ -870,10 +888,11 @@ def _write(path, doc):
 def compute(a):
     now = parse_now(a.now)
     plan = load_plan(a, now)
+    dsym = plan.get("data_symbol") or plan["symbol"]
     if a.offline:
-        text, source = read_offline(a.offline, plan["symbol"]), "offline"
+        text, source = read_offline(a.offline, dsym), "offline"
     else:
-        text, source = fetch_chart(plan["symbol"]), "yahoo"
+        text, source = fetch_chart(dsym), "yahoo"
     return time_machine(text, plan, now, a.replays, a.seed, a.window, a.until, source)
 
 

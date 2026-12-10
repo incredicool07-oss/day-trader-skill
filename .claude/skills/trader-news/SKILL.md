@@ -97,6 +97,10 @@ ticker has no news, say so rather than padding the brief.
 - Never hammers a server: one request per feed per ticker, a pause between
   calls, and SEC's 10 requests a second limit stays far away.
 
+## Futures and shorts (simulation)
+
+`--asset future --tickers MNQ MES` watches headlines and the move from the previous close for `MNQ=F` and `MES=F`. Futures hits in the watchlist and a futures plan are picked up the same way. A futures contract files nothing with the SEC, so no filings are looked up for it.
+
 ## Safety
 
 Education and tooling, not financial advice. This skill only reads and

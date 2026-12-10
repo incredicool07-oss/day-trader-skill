@@ -28,6 +28,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "trader-core"))
 
 from tradercore import contracts as C  # noqa: E402
+from tradercore import futcheck as FC  # noqa: E402
+from tradercore import portfolio as P  # noqa: E402
+from tradercore import propctx as PC  # noqa: E402
 from tradercore import risk as R       # noqa: E402
 from tradercore import safety as F     # noqa: E402
 from tradercore import session as S    # noqa: E402
@@ -227,6 +230,81 @@ def cmd_kill(a, p):
     return 0
 
 
+def _positions(a, p, ctx, td):
+    """Today's ledger orders, plus (with --orders) every order in a budget file
+    as if it had filled at its entry."""
+    states = ctx["ledger"].states()
+    pos = FC.ledger_positions(states, td)
+    if getattr(a, "orders", None):
+        doc = F.read_json(a.orders)
+        orders = doc.get("orders", doc) if isinstance(doc, dict) else doc
+        for o in orders or []:
+            if not isinstance(o, dict) or o.get("asset") != "future":
+                continue
+            if F.order_id(FC.ledger_order(o, td)) in states:
+                continue        # already counted from the ledger
+            inst = PC.resolve_future(o["symbol"], datetime.date.fromisoformat(td))
+            plan = o.get("plan") or {}
+            rpu = plan.get("risk_per_unit") or {}
+            extra = C.dec(rpu.get("total", "0"), "total") - C.dec(rpu.get("stop", "0"), "stop")
+            pos.append(PC.position_of(inst, o["account"], o["side"], o["qty"], plan["entry"],
+                                      o["stop_loss_stop_price"], extra))
+    return pos
+
+
+def cmd_stress(a, p):
+    """Extreme moves against the open and proposed futures, per account and together."""
+    ctx = PC.load(p["config"])
+    utc = now_utc(a)
+    td = a.trade_date or S.session_info(utc)["trade_date"]
+    pos = _positions(a, p, ctx, td)
+    accounts = {aid: {"rules": ctx["rules"][aid], "state": R.for_trade_date(ctx["states"][aid], td)}
+                for aid in ctx["rules"]}
+    rep, viol = P.check_limits(pos, ctx["limits"])
+    runs = [P.stress(pos, accounts, sc) for sc in P.DEFAULT_SCENARIOS]
+    if a.json:
+        print(json.dumps({"trade_date": td, "positions": pos, "exposure": rep, "violations": viol,
+                          "scenarios": runs, "simulation": True}, indent=2))
+        return 1 if any(r["breached"] for r in runs) or viol else 0
+    print("SIMULATION stress test, trade date %s: %d position(s) across the accounts." % (td, len(pos)))
+    print("  together: risk $%s at the stops (correlated $%s)%s" % (
+        rep["combined_risk"], rep["correlated_risk"], ("; LIMITS BROKEN: " + "; ".join(viol)) if viol else ""))
+    for r in runs:
+        print("  %s" % r["scenario"])
+        for aid, x in sorted(r["accounts"].items()):
+            print("    %s  P&L $%s  balance $%s  liquidation $%s%s" % (
+                aid, x["pnl"], x["balance"], x["liquidation_level"], "  BREACHED" if x["breached"] else ""))
+    bad = sorted({aid for r in runs for aid in r["breached"]})
+    print("Accounts that would be breached in at least one scenario: %s." % (", ".join(bad) or "none"))
+    print("A gap through the stop is what a stop cannot protect against. Simulation only.")
+    return 1 if bad or viol else 0
+
+
+def cmd_ledger(a, p):
+    """List the order ledger; --expire N marks orders sent N seconds ago with no
+    answer as unknown (a lost connection), which freezes their account."""
+    led = F.OrderLedger(p["ledger"])
+    utc = now_utc(a)
+    if a.expire is not None:
+        with F.FileLock(p["lock"], epoch(utc)):
+            changed = led.expire_submitted(epoch(utc), a.expire)
+        for oid in changed:
+            print("%s: no answer within %d s -> unknown. Its account is frozen until reconciled." % (oid, a.expire))
+    rows = led.states()
+    if not rows:
+        print("The order ledger is empty.")
+        return 0
+    for oid, r in sorted(rows.items()):
+        o = r["order"]
+        print("%s  %-8s %-6s %s %s %s x%s  stop %s  target %s" % (
+            oid, r["state"], r["account"], o.get("trade_date"), o.get("side"), o.get("symbol"), o.get("qty"),
+            o.get("stop"), o.get("target")))
+    frozen = sorted({r["account"] for r in rows.values() if r["state"] in F.FREEZING})
+    if frozen:
+        print("FROZEN: %s (orders without a final answer)." % ", ".join(frozen))
+    return 1 if frozen else 0
+
+
 def build():
     ap = argparse.ArgumentParser(description="Simulated funded accounts, sized on drawdown (simulation only).")
     ap.add_argument("--root", default="trader", help="state folder (default trader)")
@@ -254,6 +332,12 @@ def build():
     p = sub.add_parser("close-day")
     p.add_argument("--account", default="all")
     p.add_argument("--date")
+    p = sub.add_parser("stress", help="extreme moves and gaps against today's futures orders")
+    p.add_argument("--orders", help="also count every futures order in this budget file as filled")
+    p.add_argument("--trade-date")
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("ledger", help="the order ledger; --expire N marks lost orders unknown")
+    p.add_argument("--expire", type=int, metavar="SECONDS")
     p = sub.add_parser("kill")
     p.add_argument("action", choices=["on", "off", "status"])
     p.add_argument("--reason", default="")
@@ -268,10 +352,11 @@ def main(argv=None):
         return 2
     p = paths(a.root)
     fn = {"init": cmd_init, "status": cmd_status, "size": cmd_size, "record": cmd_record,
-          "close-day": cmd_close_day, "kill": cmd_kill}[a.cmd]
+          "close-day": cmd_close_day, "kill": cmd_kill, "stress": cmd_stress, "ledger": cmd_ledger}[a.cmd]
     try:
         return fn(a, p)
-    except (PropError, R.RiskError, C.ContractError, S.SessionError, F.SafetyError, ValueError) as exc:
+    except (PropError, R.RiskError, C.ContractError, S.SessionError, F.SafetyError, PC.PropContextError,
+            FC.FutCheckError, KeyError, ValueError) as exc:
         print("prop.py: %s" % exc, file=sys.stderr)
         return 1
 

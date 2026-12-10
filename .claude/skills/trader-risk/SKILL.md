@@ -160,6 +160,10 @@ It never places an order, never edits an order to make it pass, never
 loosens a limit, never blocks a sell that only gets the user out, and never
 treats a PASS as the user's yes.
 
+## Futures and shorts (simulation)
+
+An order with `"asset": "future"` is checked against objective criteria, and every one must pass: the CME session is open and tradable (not the daily halt, the weekend or an unverified holiday), the entry window, the bars were checked and are labelled (synthetic data is always blocked; a live signal must be fresh), the stop and target are on the tick grid and on the right side, net reward:risk meets your minimum, the contract count fits what the account's drawdown left allows today, no kill switch, tripped circuit breaker or order without an answer on the account, trades per day, the portfolio limits across the three accounts, and the order ledger (the same order is never sent twice). The contract must be the front one. The verdict lists each failed criterion. Exits are never blocked by a day limit.
+
 ## Safety
 
 - Education and tooling, not financial advice. A PASS is a rules check, not a recommendation.

@@ -52,6 +52,9 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "trader-core"))
+from tradercore import contracts as TC  # noqa: E402
+
 YAHOO = "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%s&region=US&lang=en-US"
 CHART = "https://%s.finance.yahoo.com/v8/finance/chart/%s?range=1d&interval=5m"
 SEC_FEED = ("https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=%s&type=%s"
@@ -131,11 +134,16 @@ def watch_from_files(portfolio="trader/portfolio.json", watchlist="trader/watchl
     out = {}
     wl = load_json(watchlist) or {}
     for h in wl.get("hits", []):
+        if h.get("asset") == "future" or wl.get("asset") == "future":
+            out.setdefault(future_symbol(h.get("data_symbol") or h.get("symbol")), None)
+            continue
         sym = h.get("symbol") or h.get("ticker")
         if sym:
             out[sym.upper()] = h.get("name")
     pl = load_json(plan) or {}
-    if pl.get("symbol"):
+    if pl.get("symbol") and pl.get("asset") == "future":
+        out.setdefault(future_symbol(pl.get("data_symbol") or pl["symbol"]), None)
+    elif pl.get("symbol"):
         out.setdefault(pl["symbol"].upper(), pl.get("name"))
     pf = load_json(portfolio) or {}
     for p in pf.get("positions", []):
@@ -189,6 +197,18 @@ class Fetcher(object):
             raise NewsError("HTTP %s for %s" % (exc.code, url))
         except urllib.error.URLError as exc:
             raise NewsError("could not reach %s: %s" % (url, exc.reason))
+
+
+def future_symbol(sym):
+    """MNQ, MNQH27 or MNQ=F -> MNQ=F (Yahoo's delayed continuous contract)."""
+    try:
+        return TC.get_spec(str(sym or "").strip().upper().lstrip("/").replace("=F", "")).root + "=F"
+    except (TC.ContractError, ValueError) as e:
+        raise NewsError(str(e))
+
+
+def is_future(ticker):
+    return ticker.endswith("=F")
 
 
 def yahoo_symbol(ticker):
@@ -386,6 +406,8 @@ def collect(fetcher, watch, state, sec=True, forms=("8-K",), count=10, errors=No
             items += parse_rss(fetcher.get(YAHOO % yahoo_symbol(t), "yahoo-%s.xml" % t), t)
         except NewsError as exc:
             errors.append("headlines for %s: %s" % (t, exc))
+    if sec and all(is_future(t) for t in watch):
+        sec = False
     if sec:
         try:
             ciks = cik_map(fetcher, state)
@@ -393,6 +415,8 @@ def collect(fetcher, watch, state, sec=True, forms=("8-K",), count=10, errors=No
             errors.append("SEC ticker list: %s" % exc)
             ciks = {}
         for t in sorted(watch):
+            if is_future(t):
+                continue        # a futures contract files nothing with the SEC
             cik = ciks.get(t)
             if not cik:
                 if ciks:
@@ -489,6 +513,8 @@ def main(argv=None):
     ap.add_argument("--all", action="store_true", help="show seen items too")
     ap.add_argument("--forms", default="8-K", help="SEC forms to watch, comma separated")
     ap.add_argument("--no-sec", action="store_true", help="headlines only")
+    ap.add_argument("--asset", default="stock", choices=["stock", "future"],
+                    help="future: --tickers MNQ MES are read as MNQ=F MES=F (no SEC filings)")
     ap.add_argument("--no-moves", action="store_true", help="skip the price line per ticker")
     ap.add_argument("--move-pct", type=float, default=MOVE_PCT, help="flag a move this big (percent)")
     ap.add_argument("--user-agent", help="SEC User-Agent: \"Your Name you@example.com\"")
@@ -499,7 +525,13 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
 
-    if args.tickers:
+    if args.tickers and args.asset == "future":
+        try:
+            watch = {future_symbol(t): None for t in args.tickers}
+        except NewsError as e:
+            print("news: %s" % e, file=sys.stderr)
+            return 2
+    elif args.tickers:
         watch = {t.upper(): None for t in args.tickers}
         known = watch_from_files(args.portfolio, args.watchlist, args.plan)
         watch.update({t: known[t] for t in watch if known.get(t)})

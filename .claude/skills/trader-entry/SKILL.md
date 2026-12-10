@@ -7,7 +7,7 @@ description: >-
   that CLOSES above the range high, or above a level you give it (like a
   20-day high from the scanner), with an optional volume check. Says waiting
   and how far, triggered with the time and the price, expired, or not open
-  yet, and writes trader/entry.json for /trader-exit. Long side only. It never
+  yet, and writes trader/entry.json for /trader-exit. Stocks: long side only; futures (simulation): both sides. It never
   places an order. Use when the user says "tell me when to get in", "watch
   TSLA", "has it broken out", "did it break the opening range", "entry
   signal", "time my entry", "check my watchlist", or after /trader-scanner
@@ -120,7 +120,7 @@ and the trigger moves to 10:35 AM at 365.75 (the 10:30 bar, 7.98x).
   and can lag. Say so when a minute matters.
 - A signal is information, not an order, and not a promise. Nothing here
   promises winning trades or money.
-- Long side only. v2 plans longs only. If the user wants a short, say that.
+- Stocks: long side only. v2 plans longs only for stocks, unless "allow_short": true is set. Futures (simulation) take both sides. If the user wants a stock short without that setting, say that.
 - One trigger per setup per day: the first close above. Later closes do not
   reset it.
 - Never call an entry early because a bar looks like it will close above.
@@ -131,6 +131,12 @@ It never places an order, never sizes a position, never sets the stop (that
 is `/trader-exit`), never moves the level after the fact, and never counts a
 bar that has not closed. It never runs `/trader-broker` from a background
 watch: nobody is there to say yes.
+
+## Futures and shorts (simulation)
+
+- `--asset future` with a root (`MNQ`, `MES`, also `NQ`, `ES`) reads Yahoo's delayed continuous series (`MNQ=F`) and names the exact front contract in `trader/entry.json` (for example `MNQH27`). Futures are simulation only: no broker is connected.
+- `--side sell` watches the other way: the first completed bar that CLOSES below the opening-range low (or below your level). Futures take both sides. Stocks stay longs only unless `"allow_short": true` is in `trader/config.json`.
+- `check`, `watch` and `watchlist` validate the bars before any signal (prices, high and low, order, the 5-minute grid, timestamps from the future, the tick grid, volume, outlier bars). Bad data gives the status INVALID DATA and no signal. The entry file records the data kind (historical when read offline, delayed from Yahoo) and when it was checked.
 
 ## Safety
 

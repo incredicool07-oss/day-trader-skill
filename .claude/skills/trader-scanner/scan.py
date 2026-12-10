@@ -79,6 +79,11 @@ import time
 import urllib.error
 import urllib.request
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "trader-core"))
+from tradercore import contracts as TC  # noqa: E402
+from tradercore import instrument as TI  # noqa: E402
+from tradercore import validate as TV  # noqa: E402
+
 UA = "Mozilla/5.0 (compatible; day-trader-skill/2.0; +https://github.com/Jakeschincariol/day-trader-skill)"
 YAHOO_HOSTS = ("https://query2.finance.yahoo.com", "https://query1.finance.yahoo.com")
 NASDAQ_FILES = ("nasdaqlisted.txt", "otherlisted.txt")
@@ -92,6 +97,8 @@ MAX_CONFIRM = 200   # stage-2 v8 charts per orb scan, most traded first
 MIN_DAILY_BARS = 30
 DEFAULT_UNIVERSE = "trader/universe.txt"
 NOTE = "A scan is a list of charts that match a rule, not a list of stocks to buy."
+FUT_NOTE = ("SIMULATION only: a futures scan is a list of charts that match a rule, not a trade. Yahoo's "
+            "ROOT=F series is a delayed continuous contract, not the exchange feed.")
 
 NYSE_HOLIDAYS = {
     "2026-01-01": "New Year's Day",
@@ -1022,6 +1029,144 @@ def cmd_orb(a):
     print(NOTE + " Next: pick one chart, then /trader-news TICKER and /trader-entry TICKER.")
     return 0 if hits else 1
 
+# ---------------------------------------------------------------- futures (simulation)
+
+FUTURES_ROOTS = ("MNQ", "MES")
+
+
+def futures_bars(series, day, cutoff):
+    """The regular-session 5-minute bars of a futures series as the validator
+    wants them ({t, o, h, l, c, v}), complete at the cutoff."""
+    s = session(day)
+    close_t = s[1] if s else CLOSE
+    out = []
+    for i, ts in enumerate(series["t"]):
+        et = ts_to_eastern(ts)
+        if et.date() != day or et.time() < OPEN or et.time() >= close_t:
+            continue
+        if et + datetime.timedelta(minutes=BAR_MIN) > cutoff:
+            continue
+
+        def col(k):
+            v = series.get(k)
+            return None if not v or v[i] is None else v[i]
+        out.append({"t": int(ts), "o": col("o"), "h": col("h"), "l": col("l"), "c": col("c"),
+                    "v": col("v") or 0, "start": et})
+    return out
+
+
+def orb_both(bars, n_range, spec):
+    """The first completed bar after the range to CLOSE above the range high
+    (long) or below the range low (short). Prices are exact decimals."""
+    rng = bars[:n_range]
+    q = spec.tick_size
+    oh = max(TC.dec(str(b["h"]), "high") for b in rng).quantize(q)
+    ol = min(TC.dec(str(b["l"]), "low") for b in rng).quantize(q)
+    for k in range(n_range, len(bars)):
+        b = bars[k]
+        c = TC.dec(str(b["c"]), "close").quantize(q)
+        side = "buy" if c > oh else ("sell" if c < ol else None)
+        if side:
+            closes_at = b["start"] + datetime.timedelta(minutes=BAR_MIN)
+            return {"side": side, "price": str(c), "at": clock_label(closes_at),
+                    "bar_start": b["start"].strftime("%H:%M"), "bar_index": k,
+                    "or_high": str(oh), "or_low": str(ol),
+                    "ticks_beyond": TC.ticks_between(c, oh if side == "buy" else ol, spec)}
+    return None
+
+
+def scan_futures(data, roots, day, cutoff, or_minutes, now_epoch=None):
+    """data = {ROOT=F: series}. Every series is validated first (tradercore.
+    validate): a series with errors gives no signal, only the reason.
+    Returns (hits, checks {root: report summary})."""
+    n_range = or_minutes // BAR_MIN
+    hits, checks = [], {}
+    for root in roots:
+        inst = TI.resolve(root, "future", day)
+        series = data.get(inst.data_symbol)
+        if not series:
+            checks[root] = {"ok": False, "errors": ["no data for %s" % inst.data_symbol], "warnings": []}
+            continue
+        bars = futures_bars(series, day, cutoff)
+        rep = TV.check_bars([{k: b[k] for k in ("t", "o", "h", "l", "c", "v")} for b in bars], BAR_MIN * 60,
+                            now_epoch, inst.spec.tick_size)
+        if rep["ok"] and len(bars) <= n_range:
+            rep = dict(rep, ok=False, errors=["only %d bars: the opening range is not complete" % len(bars)])
+        checks[root] = {"ok": rep["ok"], "errors": rep["errors"], "warnings": rep["warnings"],
+                        "bars": len(bars)}
+        if not rep["ok"]:
+            continue
+        h = orb_both(bars, n_range, inst.spec)
+        if h:
+            hits.append(dict({"symbol": inst.symbol, "root": root, "asset": "future", "data_symbol": inst.data_symbol,
+                              "setups": ["orb-long" if h["side"] == "buy" else "orb-short"]}, **h))
+    hits.sort(key=lambda x: (x["bar_index"], x["symbol"]))
+    return hits, checks
+
+
+def cmd_futures(a):
+    now = parse_now(a.now)
+    at = parse_hhmm(a.at) if a.at else None
+    cfg = read_config(a.config)
+    until = parse_hhmm(a.until or cfg.get("no_entries_after") or "15:30", "--until")
+    roots = [r.strip().upper() for r in (a.roots or ",".join(FUTURES_ROOTS)).split(",") if r.strip()]
+    for r in roots:
+        if r not in TC.SPECS:
+            raise ScanError("%s is not a supported futures root (%s)" % (r, ", ".join(sorted(TC.SPECS))))
+    explicit_day = None
+    if a.offline:
+        data, failed = load_offline(a.offline)
+        kind = "historical"
+        if not a.now:
+            days = [ts_to_eastern(s["t"][-1]).date() for s in data.values() if s["t"]]
+            if days:
+                explicit_day = max(days)
+                if at is None:
+                    raise ScanError("offline replay: give --at HH:MM or --now \"YYYY-MM-DD HH:MM\"")
+    else:
+        data, failed, kind = {}, {}, "delayed"
+    day, cutoff = orb_window(now, at, a.or_minutes, until, explicit_day)
+    if not a.offline:
+        for r in roots:
+            sym = r + "=F"
+            try:
+                data[sym] = parse_chart(yahoo_get(chart_path(sym, "1d", "%dm" % BAR_MIN)), sym)
+            except ScanError as e:
+                failed[sym] = str(e)
+    now_epoch = None if a.offline else int((now - datetime.datetime(1970, 1, 1)).total_seconds())
+    hits, checks = scan_futures(data, roots, day, cutoff, a.or_minutes, now_epoch)
+    as_of = "%s %s ET" % (day.isoformat(), cutoff.strftime("%H:%M"))
+    doc = {"created_by": "trader-scanner", "created_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "mode": "futures-orb",
+           "asset": "future", "simulation": True, "as_of": as_of, "source": "yahoo", "data_kind": kind,
+           "or_minutes": a.or_minutes, "interval": "%dm" % BAR_MIN, "roots": roots, "checks": checks,
+           "failed": failed, "note": FUT_NOTE, "hits": hits}
+    if a.offline:
+        doc["offline"] = os.path.basename(a.offline.rstrip("/"))
+    if not a.no_write:
+        write_json(a.out, doc)
+    if a.json:
+        print(json.dumps(doc, indent=2))
+        return 0 if hits else 1
+    print("Futures opening-range scan (SIMULATION), %s %s ET: %d-minute range, 5-minute bars, %s data (%s)."
+          % (day_label(day), clock_label(cutoff), a.or_minutes, kind, "continuous ROOT=F, delayed"))
+    for r in roots:
+        c = checks.get(r, {})
+        print("  %-4s data %s%s" % (r, "OK" if c.get("ok") else "REFUSED",
+                                    (": " + "; ".join(c.get("errors", [])[:2])) if not c.get("ok") else
+                                    (" (%d bars%s)" % (c.get("bars", 0), ("; " + "; ".join(c["warnings"][:2]))
+                                                         if c.get("warnings") else ""))))
+    for h in hits:
+        print("  %8s  %-7s %-5s %s  range %s to %s  %d tick(s) beyond" % (
+            h["at"], h["symbol"], "LONG" if h["side"] == "buy" else "SHORT", h["price"], h["or_low"], h["or_high"],
+            h["ticks_beyond"]))
+    if not hits:
+        print("No futures chart closed outside its opening range by %s." % clock_label(cutoff))
+    if not a.no_write:
+        print("Wrote %s (mode futures-orb, %d hit%s)." % (a.out, len(hits), "" if len(hits) == 1 else "s"))
+    print(FUT_NOTE)
+    return 0 if hits else 1
+
+
 
 def _p(x):
     return "{:,.2f}".format(x)
@@ -1065,12 +1210,23 @@ def main(argv=None):
     p.add_argument("--at", help="cut the clock at this New York time, HH:MM")
     p.add_argument("--until", help="no new entries after HH:MM (default: config no_entries_after, 15:30)")
     p.add_argument("--config", default="trader/config.json")
+    p = sub.add_parser("futures", help="SIMULATION: opening-range breakouts on MNQ / MES, long or short")
+    p.add_argument("--roots", help="comma-separated futures roots (default MNQ,MES; NQ and ES also work)")
+    p.add_argument("--or-minutes", type=int, default=15)
+    p.add_argument("--at", help="cut the clock at this New York time, HH:MM")
+    p.add_argument("--until", help="no new entries after HH:MM (default: config no_entries_after, 15:30)")
+    p.add_argument("--config", default="trader/config.json")
+    p.add_argument("--offline", metavar="PATH", help="fixture folder or file instead of the network")
+    p.add_argument("--now", help='pretend it is this time ("2026-10-19 10:15" New York, or ...Z)')
+    p.add_argument("--out", default="trader/watchlist.json")
+    p.add_argument("--no-write", action="store_true")
+    p.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     if not a.cmd:
         ap.print_help()
         return 1
     try:
-        return {"universe": cmd_universe, "daily": cmd_daily, "orb": cmd_orb}[a.cmd](a)
+        return {"universe": cmd_universe, "daily": cmd_daily, "orb": cmd_orb, "futures": cmd_futures}[a.cmd](a)
     except ScanError as e:
         print("scan.py: %s" % e, file=sys.stderr)
         return 1

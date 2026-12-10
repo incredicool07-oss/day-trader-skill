@@ -217,6 +217,9 @@ de seguir.
 | 7. Simulación en directo | `trader-journal` + `trader-session`; operar en papel con datos retrasados | Ver criterios de la sección 6 |
 | 8. Decisiones con dinero (fuera de este plan) | Feed de datos, firma de fondeo, plataforma | Solo con tu permiso expreso |
 
+Estado: fase 0 completada el 8 de diciembre de 2026 (`docs/FASE-0.md`); fase 1 completada el
+10 de diciembre de 2026 (`docs/FASE-1.md`), con el corto de MES de escáner a ticket como prueba automática.
+
 ---
 
 ## 6. Criterios antes de gastar dinero en una evaluación
