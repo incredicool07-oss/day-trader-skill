@@ -17,6 +17,7 @@ import os
 
 from . import instrument as TI
 from . import portfolio as P
+from . import positions as POS
 from . import risk as R
 from . import safety as F
 
@@ -26,6 +27,7 @@ DEFAULT_LIMITS = {
     "max_group_gross_micros": 30,
     "max_open_positions": 6,
     "max_accounts_same_group": 3,
+    "max_joint_day_loss_usd": "1500",
 }
 
 
@@ -38,7 +40,8 @@ def paths(accounts_path):
     st = os.path.join(root, "state")
     return {"config": accounts_path, "state_dir": os.path.join(st, "prop"),
             "kill": os.path.join(st, "killswitch.json"), "breaker": os.path.join(st, "breaker.json"),
-            "ledger": os.path.join(st, "orders.ledger.jsonl")}
+            "ledger": os.path.join(st, "orders.ledger.jsonl"),
+            "positions": os.path.join(st, "positions.journal.jsonl")}
 
 
 def load(accounts_path):
@@ -71,13 +74,32 @@ def load(accounts_path):
     ledger = F.OrderLedger(p["ledger"])
     frozen = {aid: ledger.frozen(aid) for aid in rules}
     limits = dict(DEFAULT_LIMITS)
-    limits.update(cfg.get("portfolio_limits") or {})
+    limits.update({k: v for k, v in (cfg.get("portfolio_limits") or {}).items() if not str(k).startswith("_")})
+    pbook = POS.Book(p["positions"])
+    book, marks = pbook.state()                      # a damaged journal is an error, never ignored
     return {"paths": p, "config": cfg, "rules": rules, "states": states, "guards": guards,
-            "ledger": ledger, "frozen": frozen, "limits": limits}
+            "ledger": ledger, "frozen": frozen, "limits": limits, "positions": pbook, "book": book,
+            "marks": marks}
 
 
-def account_guards(ctx, aid):
+def joint_day_pnl(ctx, trade_date):
+    """The three accounts' P&L today, realized plus open (when marked)."""
+    total = R._d("0", "x")
+    for aid, st in ctx["states"].items():
+        if st.get("trade_date") == trade_date:
+            total += R._d(st.get("day_pnl", "0"), "day_pnl")
+        total += R._d(st.get("open_pnl", "0"), "open_pnl")
+    return total
+
+
+def account_guards(ctx, aid, trade_date=None):
     g = list(ctx["guards"])
+    lim = ctx["limits"].get("max_joint_day_loss_usd")
+    if trade_date and lim not in (None, ""):
+        pnl = joint_day_pnl(ctx, trade_date)
+        if pnl <= -R._d(lim, "max_joint_day_loss_usd"):
+            g.append("the three accounts together are down $%s today, at or over the joint limit $%s"
+                     % (-pnl, lim))
     if ctx["frozen"].get(aid):
         g.append("orders without a final answer on %s (%s): reconcile first" % (aid, ", ".join(ctx["frozen"][aid])))
     return g
@@ -95,15 +117,17 @@ def allocate(ctx, inst, side, entry, stop, trade_date, extra_positions=()):
     decisions = {}
     for aid in sorted(ctx["rules"]):
         d = R.size(ctx["rules"][aid], ctx["states"][aid], inst.symbol, side, entry, stop,
-                   blocked_by=account_guards(ctx, aid), trade_date=trade_date)
+                   blocked_by=account_guards(ctx, aid, trade_date), trade_date=trade_date)
         decisions[aid] = d
     qty = {aid: (d["qty"] if d["verdict"] == "OK" else 0) for aid, d in decisions.items()}
     cost = {aid: (d.get("risk_per_unit") or {}).get("total", "0") for aid, d in decisions.items()}
     stop_cost = {aid: (d.get("risk_per_unit") or {}).get("stop", "0") for aid, d in decisions.items()}
     reductions = []
 
+    held = book_positions(ctx, trade_date)
+
     def positions():
-        out = list(extra_positions)
+        out = list(extra_positions) + held
         for aid in sorted(qty):
             if qty[aid] > 0:
                 c = str(R._d(cost[aid], "c") - R._d(stop_cost[aid], "s"))
@@ -127,6 +151,16 @@ def allocate(ctx, inst, side, entry, stop, trade_date, extra_positions=()):
                 d["reasons"].append("portfolio limits leave no room on this account")
     return {"decisions": decisions, "exposure": rep, "violations": viol, "reductions": reductions,
             "instrument": inst.as_dict()}
+
+
+def book_positions(ctx, trade_date):
+    """Open simulated positions as exposure (their stop risk)."""
+    import datetime as _dt
+    out = []
+    for p in POS.open_positions(ctx.get("book") or {}):
+        inst = TI.resolve(p["symbol"], "future", _dt.date.fromisoformat(trade_date))
+        out.append(position_of(inst, p["account"], p["side"], p["qty"], p["avg_price"], p["stop"] or p["avg_price"], "0"))
+    return out
 
 
 def resolve_future(symbol, on_date):

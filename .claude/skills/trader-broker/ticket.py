@@ -53,6 +53,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from tradercore import futcheck as FC  # noqa: E402
 from tradercore import propctx as PC  # noqa: E402
 from tradercore import safety as SF  # noqa: E402
+from tradercore import execsim as XS  # noqa: E402
+from tradercore import simrun as SR  # noqa: E402
 
 ALPACA_FIELDS = ("symbol", "side", "qty", "notional", "type", "time_in_force", "limit_price",
                  "stop_price", "trail_price", "trail_percent", "extended_hours", "client_order_id",
@@ -540,6 +542,9 @@ def cmd_show(a):
 
 def cmd_approve(a):
     orders, cfg, risk, state, today, now = _load(a)
+    live = SF.live_refusal(cfg)
+    if live:
+        raise TicketError("not recorded: %s" % live)
     order = _pick(orders, a.index)
     ready, label, rv = status_of(order, risk, state, today)
     if not ready:
@@ -586,7 +591,15 @@ def ledger_propose(a, order, rv, now):
         raise TicketError("cannot load the simulated accounts (%s: %s)" % (type(e).__name__, e))
     if ctx["guards"]:
         raise TicketError("not recorded: %s" % "; ".join(ctx["guards"]))
-    trade_date = (rv or {}).get("trade_date")
+    cfg = read_json(a.config, "config", required=False) or {}
+    try:                       # Phase 1.1: the risk manager decides again NOW; a file saying PASS is not enough
+        again = FC.check_orders([(a.index, order)], ctx, cfg, now)[0]
+    except (FC.FutCheckError, ValueError) as e:
+        raise TicketError("not recorded: the risk re-check failed (%s)" % e)
+    if again["verdict"] != "PASS" or again.get("fingerprint", fingerprint(order)) != fingerprint(order):
+        raise TicketError("not recorded: the risk manager re-checked order %d now and blocks it: %s"
+                          % (a.index, "; ".join(again.get("reasons") or ["no PASS"])))
+    trade_date = again.get("trade_date") or (rv or {}).get("trade_date")
     if not trade_date:
         raise TicketError("the risk check has no CME trade date for this order; run check.py again")
     epoch = int((now - datetime.datetime(1970, 1, 1)).total_seconds())
@@ -614,7 +627,7 @@ def cmd_result(a):
     order = _pick(orders, a.index)
     if is_future(order):
         raise TicketError("order %d is a SIMULATED future: no broker is connected, so there is no broker "
-                          "result to record. The simulated executor comes in a later phase." % a.index)
+                          "result to record. Use ticket.py simulate --index %d --price P." % (a.index, a.index))
     fp = fingerprint(order)
     rec = latest(state, fp, today)
     if not rec or rec.get("status") != "approved":
@@ -640,6 +653,41 @@ def cmd_result(a):
               % (rec["symbol"], rec["side"]))
         if rec.get("kind") == "entry" and is_bracket(order):
             print("When the stop-loss or the take-profit fills later, record that sell the same way.")
+    return 0
+
+
+def cmd_simulate(a):
+    """Phase 1.1: fill an APPROVED futures order in the simulated executor.
+    Nothing goes to any broker. The order must have passed trader-risk and have
+    your yes recorded (which wrote it to the order ledger)."""
+    orders, cfg, risk, state, today, now = _load(a)
+    live = SF.live_refusal(cfg)
+    if live:
+        raise TicketError(live)
+    order = _pick(orders, a.index)
+    if not is_future(order):
+        raise TicketError("order %d is a stock order: the simulated executor is for futures in simulation" % a.index)
+    rec = latest(state, fingerprint(order), today)
+    if not rec or rec.get("status") != "approved" or not rec.get("order_id"):
+        raise TicketError("order %d has no yes recorded today: approve it first (after a trader-risk PASS)" % a.index)
+    if a.scenario not in XS.EXTREME:
+        raise TicketError("unknown scenario %r; use one of: %s" % (a.scenario, ", ".join(sorted(XS.EXTREME))))
+    epoch = int((now - datetime.datetime(1970, 1, 1)).total_seconds())
+    effect = "close" if rec.get("kind") == "exit" else "open"
+    try:
+        rep = SR.simulate(a.accounts, rec["order_id"], a.price, XS.EXTREME[a.scenario], epoch, effect)
+    except (SR.SimError, SF.SafetyError, ValueError) as e:
+        raise TicketError("not simulated: %s" % e)
+    print("SIMULATION (%s): order %s on %s -> %s." % (a.scenario, rep["order_id"], rep["account"], rep["status"]))
+    for f in rep["fills"]:
+        print("  filled %s at %s, commission $%s, fees $%s, realized $%s" % (
+            f["qty"], f["price"], f["commission_usd"], f["fees_usd"], f["realized_usd"]))
+    if rep.get("frozen"):
+        print("  No answer: the order stays submitted and %s is FROZEN. Run prop.py recover, then decide "
+              "(prop.py cancel-lost) before anything else." % rep["account"])
+    if rep["costs_unverified"]:
+        print("  Costs NOT verified: %s." % ", ".join(rep["costs_unverified"]))
+    print("Nothing was sent to any broker.")
     return 0
 
 
@@ -758,6 +806,11 @@ def main(argv=None):
     p.add_argument("--filled-qty")
     p.add_argument("--filled-price")
     p.add_argument("--portfolio", default="trader/portfolio.json")
+    p = sub.add_parser("simulate", help="fill an approved futures order in the simulated executor")
+    common(p)
+    p.add_argument("--index", type=int, required=True)
+    p.add_argument("--price", required=True, help="the reference price (the next bar's open)")
+    p.add_argument("--scenario", default="normal")
     p = sub.add_parser("fill", help="record a fill in trader/portfolio.json")
     p.add_argument("--symbol", required=True)
     p.add_argument("--side", required=True, choices=["buy", "sell"])
@@ -786,7 +839,7 @@ def main(argv=None):
         return 1
     try:
         return {"show": cmd_show, "approve": cmd_approve, "decline": cmd_decline, "result": cmd_result,
-                "fill": cmd_fill, "flatten": cmd_flatten, "log": cmd_log}[a.cmd](a)
+                "fill": cmd_fill, "flatten": cmd_flatten, "log": cmd_log, "simulate": cmd_simulate}[a.cmd](a)
     except TicketError as e:
         print("ticket.py: %s" % e, file=sys.stderr)
         return 1

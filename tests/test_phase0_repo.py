@@ -71,6 +71,12 @@ class NewSkills(unittest.TestCase):
                     src = fh.read()
                 rel = os.path.relpath(path, ROOT)
                 for bad in ("urllib", "http.client", "socket", "requests", "subprocess", "alpaca"):
+                    if bad == "alpaca" and rel == os.path.join("trader-core", "tradercore", "feeds.py"):
+                        # Phase 1.1: the market-DATA adapter names its provider. It may never
+                        # name a broker endpoint or an order route (checked right here).
+                        for broker in ("paper-api", "api.alpaca.markets", "/orders", "place_", "submit_order"):
+                            self.assertNotIn(broker, src, rel)
+                        continue
                     self.assertNotIn(bad, src.lower() if bad == "alpaca" else src, rel)
 
 

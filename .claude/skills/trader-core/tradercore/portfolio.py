@@ -13,13 +13,17 @@ Measures (exact decimals):
                   offsets, no diversification. The hard limit.
   correlated risk sqrt(sum_i sum_j rho_ij d_i d_j r_i r_j), d = +1 long / -1
                   short. Shows how much of the combined risk is really one
-                  bet. rho comes from CORRELATION or the caller; unknown pairs
-                  use DEFAULT_RHO.
+                  bet. rho comes ONLY from a matrix estimated with
+                  correlation_from_history() on verifiable historical data.
+                  A pair with no estimate is treated as one bet with no
+                  offset at all (|r_i r_j|): long NQ against short ES gets
+                  no credit until the data says so. (Phase 1.1: the earlier
+                  assumed 0.90 / 0.50 values were removed: invented.)
   group exposure  micro-equivalent contracts per group (1 ES = 10 MES), long
                   minus short (net) and long plus short (gross)
 
-The correlations are ASSUMPTIONS until estimated from recorded data with
-estimate_correlation(); every report says which were used.
+Every report says which pairs were estimated (with the source) and which
+were unknown and treated conservatively.
 
 stress() replays price shocks on the open positions: with stops honoured, or
 gapping through them (a halt, a limit move, a flash crash), and says which
@@ -30,9 +34,11 @@ from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, localcontext
 
 from . import contracts as C
 
-CORRELATION = {("NDX", "SPX"): Decimal("0.90")}
-DEFAULT_RHO = Decimal("0.50")
+CORRELATION = {}               # Phase 1.1: no assumed values. Estimates only, with provenance.
+DEFAULT_RHO = None             # unknown -> no offset (see exposure())
 CENT = Decimal("0.01")
+MIN_POINTS = 60                # fewer aligned returns than this is not an estimate
+ACCEPTED_KINDS = ("historical", "recorded")
 
 
 class PortfolioError(ValueError):
@@ -44,11 +50,16 @@ def _d(v, what):
 
 
 def rho(a, b, matrix=None):
+    """The estimated correlation, or None when there is no estimate."""
     if a == b:
         return Decimal(1)
     m = matrix if matrix is not None else CORRELATION
-    key = tuple(sorted((a, b)))
-    return Decimal(str(m.get(key, DEFAULT_RHO)))
+    v = m.get(tuple(sorted((a, b))))
+    if v is None:
+        return None
+    if isinstance(v, dict):
+        v = v.get("rho")
+    return None if v is None else Decimal(str(v))
 
 
 def position_risk(p):
@@ -67,7 +78,11 @@ def exposure(positions, matrix=None):
     var = Decimal(0)
     for a in rows:
         for b in rows:
-            var += rho(a["group"], b["group"], matrix) * _sign(a) * _sign(b) * a["risk"] * b["risk"]
+            r = rho(a["group"], b["group"], matrix)
+            if r is None:                     # unknown: one bet, no offset
+                var += a["risk"] * b["risk"]
+            else:
+                var += r * _sign(a) * _sign(b) * a["risk"] * b["risk"]
     with localcontext() as ctx:
         ctx.prec = 28
         corr = var.sqrt() if var > 0 else Decimal(0)
@@ -90,9 +105,21 @@ def exposure(positions, matrix=None):
         "by_account": {k: str(v) for k, v in sorted(by_account.items())},
         "groups": {k: {"net_micros": v["net_micros"], "gross_micros": v["gross_micros"], "risk": str(v["risk"]),
                        "accounts": sorted(v["accounts"])} for k, v in sorted(groups.items())},
-        "correlations_used": {"%s|%s" % k: str(rho(k[0], k[1], matrix)) for k in used},
-        "correlation_source": "assumed" if matrix is None else "given",
+        "correlations_used": {"%s|%s" % k: (str(rho(k[0], k[1], matrix)) if rho(k[0], k[1], matrix) is not None
+                                            else "unknown: no offset") for k in used},
+        "correlation_source": _source(used, matrix),
     }
+
+
+def _source(used, matrix):
+    m = matrix if matrix is not None else CORRELATION
+    if not used:
+        return "one group only"
+    known = [k for k in used if m.get(k) is not None]
+    if not known:
+        return "none estimated: unknown pairs counted as one bet (no offset)"
+    srcs = sorted({str((m[k] or {}).get("source")) if isinstance(m[k], dict) else "given" for k in known})
+    return "estimated (%s)%s" % (", ".join(srcs), "" if len(known) == len(used) else "; others unknown, no offset")
 
 
 def check_limits(positions, limits, matrix=None):
@@ -184,3 +211,45 @@ DEFAULT_SCENARIOS = [
     {"name": "squeeze: S&P +5%, Nasdaq +7%, stops not honoured",
      "moves": {"SPX": "0.05", "NDX": "0.07"}, "stops_hold": False},
 ]
+
+
+def returns(closes):
+    """Simple returns of a list of closes (exact decimals)."""
+    c = [_d(v, "close") for v in closes]
+    out = []
+    for a, b in zip(c, c[1:]):
+        if a <= 0:
+            raise PortfolioError("a close at or below zero is not a price")
+        out.append((b - a) / a)
+    return out
+
+
+def correlation_from_history(a, b, min_points=MIN_POINTS):
+    """A correlation estimate from two VERIFIABLE historical close series.
+
+    a, b: {"group": "NDX", "kind": "historical", "source": "databento GLBX.MDP3 ohlcv-1d",
+           "symbol": "NQ", "closes": [[epoch, "21000.25"], ...]}
+    Only timestamps present in both series are used. Refused: synthetic,
+    simulated or unlabeled data, a missing source, fewer than min_points
+    aligned returns. Returns a matrix entry {(g1, g2): {"rho", "n", "source", ...}}.
+    """
+    for s in (a, b):
+        if s.get("kind") not in ACCEPTED_KINDS:
+            raise PortfolioError("%s data is %r: only historical or recorded data can estimate a correlation "
+                                 "(synthetic data never counts)" % (s.get("group"), s.get("kind")))
+        if not s.get("source"):
+            raise PortfolioError("%s data has no source: a correlation must be verifiable" % s.get("group"))
+    if a["group"] == b["group"]:
+        raise PortfolioError("a group is always correlated 1 with itself")
+    ma = dict((int(t), v) for t, v in a["closes"])
+    mb = dict((int(t), v) for t, v in b["closes"])
+    common = sorted(set(ma) & set(mb))
+    ra, rb = returns([ma[t] for t in common]), returns([mb[t] for t in common])
+    if len(ra) < int(min_points):
+        raise PortfolioError("only %d aligned returns, %d needed for an estimate" % (len(ra), int(min_points)))
+    r = estimate_correlation(ra, rb)
+    if r is None:
+        raise PortfolioError("a flat series has no correlation")
+    key = tuple(sorted((a["group"], b["group"])))
+    return {key: {"rho": str(r), "n": len(ra), "from": common[0], "to": common[-1],
+                  "source": "%s / %s" % (a["source"], b["source"]), "kind": "estimated"}}

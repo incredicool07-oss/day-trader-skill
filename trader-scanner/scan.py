@@ -607,7 +607,9 @@ def session_bars(series, day, cutoff):
         if et + datetime.timedelta(minutes=BAR_MIN) > cutoff:
             continue  # still in progress at the cutoff
         v = series.get("v")
-        out[et] = {"start": et, "c": float(c),
+        os_ = series.get("o")
+        out[et] = {"start": et, "t": int(ts), "c": float(c),
+                   "o": None if not os_ or os_[i] is None else float(os_[i]),
                    "h": None if not hs or hs[i] is None else float(hs[i]),
                    "l": None if not ls or ls[i] is None else float(ls[i]),
                    "v": (v[i] or 0) if v else 0}
@@ -649,6 +651,17 @@ def orb_hit(bars, n_range):
                     "or_high": round(oh, 2), "or_low": round(ol, 2),
                     "pct_over": round((b["c"] / oh - 1) * 100, 2), "_t": closes_at}
     return None
+
+
+def data_errors(bars):
+    """Phase 1.1: every chart is checked before it can give a signal
+    (tradercore.validate). Closes-only bars (spark) cannot be checked for
+    highs and lows; they never give a hit by themselves (orb_hit needs both)."""
+    if not bars or any(b.get("h") is None or b.get("l") is None for b in bars):
+        return None
+    rep = TV.check_bars([{"t": b["t"], "o": b["o"] if b.get("o") is not None else b["c"], "h": b["h"],
+                          "l": b["l"], "c": b["c"], "v": b["v"]} for b in bars], BAR_MIN * 60)
+    return None if rep["ok"] else "; ".join(rep["errors"][:2])
 
 
 def orb_window(now_utc, at, or_minutes, until, explicit_day=None):
@@ -733,6 +746,11 @@ def scan_orb(stage1, symbols, day, cutoff, or_minutes, min_price=0.0, min_volume
             if not usable(full, day, cutoff, n_range):
                 failed[sym] = "the v8 chart has a missing bar"
                 continue
+        bad = data_errors(full)
+        if bad:
+            failed[sym] = "invalid data, no signal: " + bad
+            counts["invalid"] = counts.get("invalid", 0) + 1
+            continue
         counts["confirmed"] += 1
         h = orb_hit(full, n_range)
         if h:

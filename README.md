@@ -166,9 +166,12 @@ yes for it in the chat. Set your brokerage tool to "Needs approval" in Claude
 own "Allow once / Deny" card is a second check. No options, margin, short
 selling or leverage unless you turn them on.
 
-**Paper first.** `"paper": true` is the default in `config.example.json`, and
-Alpaca's MCP server defaults to its paper account. Keys live in environment
-variables, never in the chat.
+**Paper only, for now.** `"paper": true` is the default in `config.example.json`, and
+Alpaca's MCP server defaults to its paper account. Since Phase 1.1 real money
+is switched off in code (`tradercore.safety.LIVE_TRADING_ENABLED = False`): a
+config with `"paper": false` makes trader-risk BLOCK every order and
+trader-broker refuse to record a yes. Keys live in environment variables,
+never in the chat. See `docs/FASE-1.1.md`.
 
 **The Time Machine is a simulation, not a prediction.** It is built from the
 stock's own last 60 days of 5-minute bars. The future can do things those 60

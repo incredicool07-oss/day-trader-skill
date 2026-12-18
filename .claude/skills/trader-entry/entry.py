@@ -412,13 +412,26 @@ def early_cutoff(day, t, close_dt):
 
 
 def evaluate(chart, now_utc, setup="orb", or_minutes=15, interval="5m", level=None,
-             min_volume_x=None, cfg=None, side="buy", tick_size=None, check_data=False):
+             min_volume_x=None, cfg=None, side="buy", tick_size=None, check_data=True, data_mode="live",
+             max_data_age=None):
     """Pure function: the setup's status at now_utc from one session's bars.
     side buy: the first close ABOVE the range high (or the level).
     side sell: the first close BELOW the range low (or the level).
-    With check_data (every command sets it), the session's closed bars are
-    checked (tradercore.validate) before any signal: bad data gives status
-    "invalid-data", never a trigger."""
+
+    The data is ALWAYS checked before any signal (it cannot be turned off):
+      invalid-data     a bar is impossible (tradercore.validate: price, high/low,
+                       order, grid, future time, tick, volume, spike)
+      incomplete-data  a 5-minute slot is missing between the open and the
+                       last closed bar, or the opening range lacks a bar
+      stale-data       data_mode "live" only: the feed's last trade is older
+                       than max_data_age seconds (default two bars plus a
+                       minute) while the market is open
+    data_mode "replay" is for recorded sessions (an offline file): there the
+    clock is the file's, so freshness is not checked."""
+    if check_data is not True:
+        raise EntryError("data validation cannot be turned off")
+    if data_mode not in ("live", "replay"):
+        raise EntryError("data_mode is live or replay")
     cfg = cfg or dict(DEFAULTS)
     if side not in ("buy", "sell"):
         raise EntryError("side is buy or sell")
@@ -490,7 +503,7 @@ def evaluate(chart, now_utc, setup="orb", or_minutes=15, interval="5m", level=No
             res["forming"] = {"bar_start": hm(b["et"]), "closes": ampm(b["end"]), "price": r2(b["c"])}
     res["_bars"] = bars
     res["bars_closed"] = len(bars)
-    if bars and check_data:
+    if bars:
         rep = TV.check_bars([{k: b[k] for k in ("t", "o", "h", "l", "c", "v")} for b in bars], step,
                             now_epoch=now_ts, tick_size=tick_size)
         res["data_check"] = {"ok": rep["ok"], "errors": rep["errors"], "warnings": rep["warnings"],
@@ -498,6 +511,31 @@ def evaluate(chart, now_utc, setup="orb", or_minutes=15, interval="5m", level=No
         if not rep["ok"]:
             res.update(status="invalid-data", phase="open" if local < close_dt else "after-close",
                        reason=TV.summary(rep) + ": no signal from these bars")
+            return res
+        # every slot from the open up to the last bar that must have closed by now (60 s grace for
+        # the newest one): a series that simply stops early is as broken as one with a hole
+        upto = min(local - datetime.timedelta(seconds=60), close_dt)
+        due = int((upto - open_dt).total_seconds() // step) - 1 if upto > open_dt else -1
+        last = max(bars[-1]["slot"], due)
+        missing = [k for k in range(last + 1) if k not in {b["slot"] for b in bars}]
+        if missing:
+            res.update(status="incomplete-data", phase="open" if local < close_dt else "after-close",
+                       reason="%d bar(s) missing since the open (first at %s): no signal from a broken series"
+                       % (len(missing), short(open_dt + datetime.timedelta(seconds=step * missing[0]))))
+            res["data_check"]["ok"] = False
+            res["data_check"]["errors"].append("incomplete: %d missing bar(s)" % len(missing))
+            return res
+    if data_mode == "live" and bars and open_dt <= local < close_dt:
+        limit = max_data_age if max_data_age is not None else 2 * step + 60
+        age = None if dt is None else now_ts - int(dt)
+        if age is None or age > limit:
+            res.update(status="stale-data", phase="open",
+                       reason=("the feed sent no trade time" if age is None else
+                               "the last trade is %d s old (limit %d s)" % (age, limit)) +
+                       ": no signal from stale data")
+            res.setdefault("data_check", {"ok": False, "errors": [], "warnings": [], "bars": len(bars)})
+            res["data_check"]["ok"] = False
+            res["data_check"]["errors"].append("stale: " + res["reason"])
             return res
 
     if local < open_dt:
@@ -620,7 +658,7 @@ def write_json(path, doc):
 # ---------------------------------------------------------------- words
 
 LABEL = {"triggered": "TRIGGERED", "waiting": "WAITING", "expired": "EXPIRED", "no-data": "NO DATA",
-         "invalid-data": "INVALID DATA"}
+         "invalid-data": "INVALID DATA", "incomplete-data": "INCOMPLETE DATA", "stale-data": "STALE DATA"}
 PHASE_LABEL = {"pre-open": "NOT OPEN YET", "forming": "RANGE FORMING", "closed": "MARKET CLOSED"}
 SHORT = {"pre-open": "not open", "forming": "forming", "closed": "closed"}
 
@@ -800,7 +838,7 @@ def watch_loop(provider, clock, sleep, emit, opts, every=30, until=None, max_err
             if on_trigger:
                 on_trigger(res, now)
             return 0, res
-        if res["status"] == "invalid-data":
+        if res["status"] in ("invalid-data", "incomplete-data", "stale-data"):
             emit("STOPPED  %s." % res["reason"])
             return 1, res
         if res["status"] == "expired" or local >= close_dt:
@@ -846,7 +884,8 @@ def _opts(a, cfg):
         except TC.ContractError as e:
             raise EntryError(str(e))
     return {"setup": a.setup, "or_minutes": a.or_minutes, "interval": a.interval, "level": a.level,
-            "min_volume_x": a.min_volume_x, "cfg": cfg, "side": side, "tick_size": tick, "check_data": True}
+            "min_volume_x": a.min_volume_x, "cfg": cfg, "side": side, "tick_size": tick, "check_data": True,
+            "data_mode": "replay" if getattr(a, "offline", None) else "live"}
 
 
 def _data_symbol(a, sym):

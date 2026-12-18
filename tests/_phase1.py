@@ -14,6 +14,7 @@ import sys
 import tempfile
 
 from _load import ROOT, load
+from _policy import base_config
 
 sys.path.insert(0, os.path.join(ROOT, "trader-core"))
 from tradercore import propctx as PC  # noqa: E402
@@ -36,14 +37,18 @@ def run(mod, *argv):
 class Root(object):
     """A temporary trader/ folder with the three simulated accounts initialised."""
 
-    def __init__(self, limits=None, cfg=None):
+    def __init__(self, limits=None, cfg=None, template_policy=False):
         self.dir = tempfile.mkdtemp()
         self.trader = os.path.join(self.dir, "trader")
         os.makedirs(self.trader)
         with open(os.path.join(ROOT, "trader-prop", "accounts.example.json")) as fh:
             acc = json.load(fh)
+        if not template_policy:
+            acc = base_config(acc)          # Phase 1.1: Phase 1 numbers use the base formula
         if limits is not None:
-            acc["portfolio_limits"] = limits
+            acc["portfolio_limits"] = dict(limits)
+            if not template_policy:
+                acc["portfolio_limits"].setdefault("max_joint_day_loss_usd", None)
         self.accounts = os.path.join(self.trader, "accounts.json")
         self.write("accounts.json", acc)
         self.write("config.json", dict({"paper": True, "budget": 5000, "min_reward_risk": 1,

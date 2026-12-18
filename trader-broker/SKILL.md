@@ -196,7 +196,7 @@ buttons: Allow once, Deny. Allow once sends it to the paper account. The
 - Never places an order without all three gates, and never two orders on one yes.
 - Never places orders from a scheduled or background task: nobody is there to say yes.
 - Never asks for, reads, stores or repeats API keys or passwords.
-- Never switches `ALPACA_PAPER_TRADE` or `"paper"` to live. The user does that themselves.
+- Never switches `ALPACA_PAPER_TRADE` or `"paper"` to live. In this version real money is switched off in code: a live config only gets BLOCK.
 - Never calls `close_all_positions`, `cancel_all_orders`, option or crypto order tools on its own.
 - Never promises a fill price: a market order and a stop fill at whatever the market gives.
 
@@ -204,10 +204,25 @@ buttons: Allow once, Deny. Allow once sends it to the paper account. The
 
 A futures ticket says SIMULATED funded account and shows no broker JSON: no broker is connected in this phase. Your yes is still required, one order at a time; it also writes the order to the hash-chained order ledger, which refuses the same order twice, an account with an order still waiting for an answer, the kill switch and a tripped circuit breaker. A yes that names another account is refused. `result` is refused for futures: there is no broker to answer. Nothing is ever sent.
 
+## Phase 1.1: the simulated executor
+
+`ticket.py simulate --index N --price P [--scenario NAME]` fills an approved
+futures order in simulation: the ledger moves to submitted, the fill goes to
+the positions journal with its commission and fees, the account state is
+updated, then the ledger says filled, partially filled or rejected. Scenarios:
+normal, fast market, news gap, limit move, rejected, partial, lost
+connection (no answer: the order stays submitted and the account is frozen
+until `prop.py recover` and the user's decision). Only an order with a yes
+recorded today can be simulated, and only once. At approval the risk check
+runs again on the spot, so a risk file edited by hand cannot let an order
+through. A closing order can only reduce a position that exists: it can never
+open or flip one. Nothing is sent to any broker.
+
 ## Safety
 
 - Education and tooling, not financial advice. A PASS is a rules check, not a recommendation.
-- Paper trading by default (`"paper": true`). Going live is the user's own decision, in their own config.
+- Paper and simulation only in this version (`"paper": true`). Real-money trading is switched off in code:
+  `"paper": false` makes every order BLOCK and trader-broker refuses to record a yes.
 - Nothing in this pack places an order except trader-broker, and only when all three hold: trader-risk
   passed that exact order today, the user typed an explicit yes for that one order in the chat, and the
   user clicked Allow once on Claude's own card because the order tool is set to "Needs approval"

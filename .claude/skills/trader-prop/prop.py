@@ -30,10 +30,12 @@ sys.path.insert(0, os.path.join(HERE, "..", "trader-core"))
 from tradercore import contracts as C  # noqa: E402
 from tradercore import futcheck as FC  # noqa: E402
 from tradercore import portfolio as P  # noqa: E402
+from tradercore import positions as POS  # noqa: E402
 from tradercore import propctx as PC  # noqa: E402
 from tradercore import risk as R       # noqa: E402
 from tradercore import safety as F     # noqa: E402
 from tradercore import session as S    # noqa: E402
+from tradercore import simrun as SR    # noqa: E402
 
 EXAMPLE = os.path.join(HERE, "accounts.example.json")
 
@@ -46,7 +48,8 @@ def paths(root):
     st = os.path.join(root, "state")
     return {"config": os.path.join(root, "accounts.json"), "state_dir": os.path.join(st, "prop"),
             "lock": os.path.join(st, "prop.lock"), "kill": os.path.join(st, "killswitch.json"),
-            "breaker": os.path.join(st, "breaker.json"), "ledger": os.path.join(st, "orders.ledger.jsonl")}
+            "breaker": os.path.join(st, "breaker.json"), "ledger": os.path.join(st, "orders.ledger.jsonl"),
+            "positions": os.path.join(st, "positions.journal.jsonl")}
 
 
 def now_utc(a):
@@ -234,7 +237,7 @@ def _positions(a, p, ctx, td):
     """Today's ledger orders, plus (with --orders) every order in a budget file
     as if it had filled at its entry."""
     states = ctx["ledger"].states()
-    pos = FC.ledger_positions(states, td)
+    pos = FC.ledger_positions(states, td) + PC.book_positions(ctx, td)
     if getattr(a, "orders", None):
         doc = F.read_json(a.orders)
         orders = doc.get("orders", doc) if isinstance(doc, dict) else doc
@@ -305,6 +308,55 @@ def cmd_ledger(a, p):
     return 1 if frozen else 0
 
 
+def cmd_positions(a, p):
+    """Open simulated positions, unrealized and realized P&L, costs."""
+    b, marks = POS.Book(p["positions"]).state()
+    summ = POS.summary(b, marks)
+    if a.json:
+        print(json.dumps({"positions": summ, "marks": marks, "simulation": True}, indent=2))
+        return 0
+    if not summ:
+        print("No simulated positions recorded.")
+        return 0
+    for aid, s in sorted(summ.items()):
+        print("%s: unrealized $%s, open risk $%s, realized (closed) $%s, costs (closed) $%s, %d closed trade(s)"
+              % (aid, s["unrealized_usd"], s["open_risk_usd"], s["realized_closed_usd"], s["costs_closed_usd"],
+                 s["closed_trades"]))
+        for r in s["open"]:
+            print("  %s %s %d @ %s  stop %s  mark %s  unrealized %s  realized %s  costs %s" % (
+                r["symbol"], "long" if r["side"] == "buy" else "short", r["qty"], r["avg_price"], r["stop"],
+                r["mark"], r["unrealized_usd"], r["realized_usd"], r["costs_usd"]))
+        if s["unpriced"]:
+            print("  NOT PRICED: %s (mark them: prop.py mark SYMBOL --price P)" % ", ".join(s["unpriced"]))
+    print("Simulation only.")
+    return 0
+
+
+def cmd_mark(a, p):
+    rep = SR.mark(p["config"], a.symbol, a.price, epoch(now_utc(a)))
+    for aid, x in sorted(rep["accounts"].items()):
+        print("%s: equity $%s, peak $%s, open P&L $%s, liquidation $%s%s" % (
+            aid, x["equity"], x["peak_equity"], x["open_pnl"], x["liquidation_level"],
+            "  BREACHED" if x["breached"] else ""))
+    return 1 if any(x["breached"] for x in rep["accounts"].values()) else 0
+
+
+def cmd_recover(a, p):
+    rep = SR.recover(p["config"], epoch(now_utc(a)))
+    print("Recovery: %d fill(s) re-applied to the account states, %d ledger order(s) settled from the journal."
+          % (len(rep["reapplied"]), len(rep["ledger_settled"])))
+    for aid, ids in sorted(rep["still_frozen"].items()):
+        print("  %s still FROZEN by %s: no fill in the journal. Decide with prop.py cancel-lost ORDER_ID "
+              "--reason \"...\"" % (aid, ", ".join(ids)))
+    return 1 if rep["still_frozen"] else 0
+
+
+def cmd_cancel_lost(a, p):
+    SR.cancel_lost(p["config"], a.order_id, epoch(now_utc(a)), a.reason)
+    print("%s cancelled (%s)." % (a.order_id, a.reason))
+    return 0
+
+
 def build():
     ap = argparse.ArgumentParser(description="Simulated funded accounts, sized on drawdown (simulation only).")
     ap.add_argument("--root", default="trader", help="state folder (default trader)")
@@ -338,6 +390,15 @@ def build():
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("ledger", help="the order ledger; --expire N marks lost orders unknown")
     p.add_argument("--expire", type=int, metavar="SECONDS")
+    p = sub.add_parser("positions", help="open simulated positions and their P&L")
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("mark", help="mark a contract's price: open P&L, peak equity, intraday trailing")
+    p.add_argument("symbol")
+    p.add_argument("--price", required=True)
+    p = sub.add_parser("recover", help="after a crash or disconnection: rebuild the accounts from the journal")
+    p = sub.add_parser("cancel-lost", help="cancel a frozen order that never filled")
+    p.add_argument("order_id")
+    p.add_argument("--reason", required=True)
     p = sub.add_parser("kill")
     p.add_argument("action", choices=["on", "off", "status"])
     p.add_argument("--reason", default="")
@@ -352,7 +413,8 @@ def main(argv=None):
         return 2
     p = paths(a.root)
     fn = {"init": cmd_init, "status": cmd_status, "size": cmd_size, "record": cmd_record,
-          "close-day": cmd_close_day, "kill": cmd_kill, "stress": cmd_stress, "ledger": cmd_ledger}[a.cmd]
+          "close-day": cmd_close_day, "kill": cmd_kill, "stress": cmd_stress, "ledger": cmd_ledger,
+          "positions": cmd_positions, "mark": cmd_mark, "recover": cmd_recover, "cancel-lost": cmd_cancel_lost}[a.cmd]
     try:
         return fn(a, p)
     except (PropError, R.RiskError, C.ContractError, S.SessionError, F.SafetyError, PC.PropContextError,

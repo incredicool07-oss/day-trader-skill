@@ -91,6 +91,30 @@ $88 at the stop: 4.4 % of the drawdown left (0.17 % of the nominal balance).
 - The same order on the same day always gets the same id, so a retry cannot
   become a second order.
 
+## Phase 1.1: positions, margins and recovery
+
+- Safety margin: `risk_policy.safety_margin_pct` (template 20) of the drawdown
+  and of the daily limit is never used. The buffer is what is left after it.
+- One trade risks at most `max_trade_share_pct` of that internal budget
+  (template 50, refused above 50 in simulation), and never more contracts
+  than `max_contracts_per_trade` (template 10 micros, 1 mini), whatever the
+  stop distance. A stop closer than `min_stop_ticks` is refused.
+- `portfolio_limits.max_joint_day_loss_usd` stops new entries on all three
+  accounts once their losses today add up to it. Exits stay allowed.
+- Costs are itemised: commission to open, commission to close, exchange and
+  regulatory fees per side, spread and slippage ticks. The template values
+  are placeholders marked `verified: false`, and every size says so.
+- `positions` lists the simulated positions with realized and unrealized
+  P&L and costs, from a hash-chained journal (`state/positions.journal.jsonl`).
+  `mark SYMBOL --price P` updates open P&L, equity, the peak equity and the
+  intraday trailing level. `recover` rebuilds the account states from the
+  journal after a crash and settles ledger orders it shows filled; running it
+  twice changes nothing. `cancel-lost ORDER_ID --reason "..."` is the user's
+  decision for a frozen order that never filled.
+- Firm profiles: `profiles/direct-funding.template.json` has every condition
+  null. Fill it only from a firm's official rules; unknown values are read the
+  safe way (no sizing, news restricted, automation not allowed).
+
 ## Safety
 
 - Simulation only. This skill never talks to a broker and never places an

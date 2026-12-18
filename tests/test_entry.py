@@ -45,7 +45,15 @@ def chart(d=None, sym="TSLA"):
 
 
 def at(text, d=None, **kw):
-    return entry.evaluate(chart(d), ny(text), **kw)
+    # Phase 1.1: these are RECORDED sessions read at a chosen clock, so they are
+    # replays; the live freshness check (stale-data) has its own tests.
+    kw.setdefault("data_mode", "replay")
+    return replay(chart(d), ny(text), **kw)
+
+
+def replay(c, now, **kw):
+    kw.setdefault("data_mode", "replay")
+    return entry.evaluate(c, now, **kw)
 
 
 def shift_to(d, day, edt):
@@ -68,6 +76,38 @@ def no_breakout(d=None):
         q["close"][i] = min(q["close"][i], 362.00)
         q["high"][i] = min(q["high"][i], 362.10)
         q["open"][i] = min(q["open"][i], 362.00)
+        # Phase 1.1: the low is clipped too. Before, a bar could keep a low ABOVE its
+        # clipped high (an impossible bar) and the test only passed because the data
+        # was not checked. The setup under test (no close above 362.18) is unchanged.
+        q["low"][i] = min(q["low"][i], q["open"][i], q["close"][i])
+    return d
+
+
+def full_day(d=None):
+    """Phase 1.1 test-data fix. The TSLA file is a RECORDING that stops at 10:49:45.
+    Read at 15:29 or 16:05 it is missing every bar after 10:50, and the entry timer now
+    refuses such a series (incomplete-data) instead of saying "waiting" or "expired"
+    about hours it never saw. The tests about the clock (cutoff, half day, after the
+    close) get the rest of the session as quiet, made-up bars around the last close
+    (+/- 0.40, so the spike check has a normal median range; no new breakout, so the
+    outcome they check is the one the recording already shows)."""
+    d = copy.deepcopy(d if d is not None else doc())
+    r = d["chart"]["result"][0]
+    q = r["indicators"]["quote"][0]
+    keep = [i for i, t in enumerate(r["timestamp"]) if t % 300 == 0]
+    r["timestamp"] = [r["timestamp"][i] for i in keep]
+    for k in q:
+        q[k] = [q[k][i] for i in keep]
+    first = r["timestamp"][0]
+    last_close = q["close"][-1]
+    t = r["timestamp"][-1] + 300
+    while t < first + 390 * 60:
+        r["timestamp"].append(t)
+        for k, dx in (("open", 0), ("high", 0.40), ("low", -0.40), ("close", 0)):
+            q[k].append(round(last_close + dx, 2))
+        q["volume"].append(1000)
+        t += 300
+    r["meta"]["regularMarketTime"] = r["timestamp"][-1] + 299
     return d
 
 
@@ -135,7 +175,7 @@ class TheReel(unittest.TestCase):
         self.assertTrue(all(b["t"] % 300 == 0 for b in r["_bars"]))
 
     def test_after_the_close_it_stays_triggered_and_says_it_is_late(self):
-        r = at("2026-10-19 16:05")
+        r = at("2026-10-19 16:05", full_day())
         self.assertEqual((r["status"], r["phase"]), ("triggered", "after-close"))
         self.assertEqual(r["trigger"]["time"], "10:15 AM")
         text = "\n".join(entry.describe(r))
@@ -166,7 +206,7 @@ class Rules(unittest.TestCase):
             at("2026-10-19 10:30", setup="level")
 
     def test_no_breakout_waits_then_expires_at_the_cutoff(self):
-        d = no_breakout()
+        d = full_day(no_breakout())
         r = at("2026-10-19 10:49", d)
         self.assertEqual(r["status"], "waiting")
         self.assertEqual(at("2026-10-19 15:29", d)["status"], "waiting")
@@ -219,11 +259,23 @@ class Rules(unittest.TestCase):
 
 
 class OneMinute(unittest.TestCase):
-    def c(self):
-        return entry.parse_chart(json.dumps(doc(DEMO)), "DEMO")
+    def c(self, fill_null=False):
+        d = doc(DEMO)
+        if fill_null:
+            # Phase 1.1: the 9:49 bar of this synthetic file came as nulls. A missing bar now
+            # stops every signal (incomplete-data), so the tests that are about something else
+            # get a flat 9:49 bar at the previous close; the null case has its own test below.
+            q = d["chart"]["result"][0]["indicators"]["quote"][0]
+            for i, x in enumerate(q["close"]):
+                if x is None:
+                    prev = q["close"][i - 1]
+                    for k in ("open", "high", "low", "close"):
+                        q[k][i] = prev
+                    q["volume"][i] = 0
+        return entry.parse_chart(json.dumps(d), "DEMO")
 
     def test_wick_and_close_at_the_high_do_not_trigger(self):
-        c = self.c()
+        c = self.c(fill_null=True)
         r = entry.evaluate(c, entry.utc_of(c["data_time"]), interval="1m")
         self.assertEqual(r["now"], "2026-10-19 10:06:30")
         self.assertEqual(r["opening_range"], {"high": 100.5, "low": 99.0, "minutes": 15, "bars": 15, "of": 15,
@@ -235,12 +287,21 @@ class OneMinute(unittest.TestCase):
         self.assertEqual(r["forming"]["bar_start"], "09:58")
         self.assertEqual(r["last"]["close"], 100.5)             # the 9:57 bar closed AT the high
 
-    def test_null_bar_tick_and_volume(self):
+    def test_null_bar_blocks_every_signal(self):
+        # Phase 1.1: the same file with its null 9:49 bar is incomplete: no trigger at all.
         c = self.c()
+        r = entry.evaluate(c, entry.utc_of(c["data_time"]), interval="1m", min_volume_x=2)
+        self.assertEqual(r["status"], "incomplete-data")
+        self.assertIsNone(r["trigger"])
+        self.assertIn("1 bar(s) missing since the open (first at 9:49", r["reason"])
+
+    def test_null_bar_tick_and_volume(self):
+        c = self.c(fill_null=True)
         r = entry.evaluate(c, entry.utc_of(c["data_time"]), interval="1m", min_volume_x=2)
         self.assertEqual((r["trigger"]["time"], r["trigger"]["bar_index"]), ("10:02 AM", 31))
         slots = [b["slot"] for b in r["_bars"]]
-        self.assertNotIn(19, slots)                               # 9:49 came as nulls
+        self.assertIn(19, slots)                                  # 9:49, filled flat (see c())
+        self.assertEqual(r["_bars"][19]["v"], 0)
         self.assertEqual(slots[-1], 35)                           # 10:06 still forming, 10:06:30 tick dropped
         self.assertEqual(r["forming"]["bar_start"], "10:06")
 
@@ -255,28 +316,28 @@ class Calendar(unittest.TestCase):
         for day, edt in ((datetime.date(2026, 12, 7), False), (datetime.date(2026, 11, 2), False),
                          (datetime.date(2026, 10, 30), True), (datetime.date(2026, 3, 9), True)):
             d = shift_to(doc(), day, edt)
-            r = entry.evaluate(chart(d), ny("%s 10:15" % day))
+            r = replay(chart(d), ny("%s 10:15" % day))
             self.assertEqual(r["status"], "triggered", day)
             self.assertEqual(r["trigger"]["time"], "10:15 AM", day)
             self.assertEqual(r["trigger"]["bar_index"], 8, day)
-            self.assertEqual(entry.evaluate(chart(d), ny("%s 10:12" % day))["status"], "waiting", day)
+            self.assertEqual(replay(chart(d), ny("%s 10:12" % day))["status"], "waiting", day)
         # Dec 7 at 10:15 New York is 15:15 UTC
         self.assertEqual(ny("2026-12-07 10:15"), DT(2026, 12, 7, 15, 15))
 
     def test_half_day_moves_the_cutoff_up(self):
-        d = shift_to(no_breakout(), datetime.date(2026, 11, 27), False)
-        r = entry.evaluate(chart(d), ny("2026-11-27 12:29"))
+        d = shift_to(full_day(no_breakout()), datetime.date(2026, 11, 27), False)
+        r = replay(chart(d), ny("2026-11-27 12:29"))
         self.assertEqual(r["status"], "waiting")
         self.assertEqual((r["closes"], r["no_entries_after"]), ("13:00", "12:30"))
-        r = entry.evaluate(chart(d), ny("2026-11-27 12:30"))
+        r = replay(chart(d), ny("2026-11-27 12:30"))
         self.assertEqual(r["status"], "expired")
         self.assertIn("early close", r["reason"])
-        r = entry.evaluate(chart(shift_to(doc(), datetime.date(2026, 11, 27), False)), ny("2026-11-27 10:15"))
+        r = replay(chart(shift_to(doc(), datetime.date(2026, 11, 27), False)), ny("2026-11-27 10:15"))
         self.assertEqual(r["trigger"]["time"], "10:15 AM")
         self.assertIn("Early close today", "\n".join(entry.describe(r)))
         # a cutoff already before the early close stays put
         cfg = {"no_entries_before": "09:45", "no_entries_after": "12:00"}
-        self.assertEqual(entry.evaluate(chart(d), ny("2026-11-27 11:00"), cfg=cfg)["no_entries_after"], "12:00")
+        self.assertEqual(replay(chart(d), ny("2026-11-27 11:00"), cfg=cfg)["no_entries_after"], "12:00")
 
     def test_weekend_holiday_and_empty_data(self):
         r = at("2026-10-17 10:30")
@@ -350,7 +411,14 @@ class Network(unittest.TestCase):
 
     def test_still_busy_is_one_plain_error(self):
         self.answers(429, 429, 429, 429)
-        code, out, err = run(["check", "TSLA", "--now", "2026-10-19 10:15"])
+        # Phase 1.1: pin "today" too. Without it the test used the real clock and began to fail
+        # once 2026-10-19 fell out of Yahoo's 60-day window, before any request was made.
+        real = entry.utc_now
+        entry.utc_now = lambda: DT(2026, 10, 19, 14, 15)
+        try:
+            code, out, err = run(["check", "TSLA", "--now", "2026-10-19 10:15"])
+        finally:
+            entry.utc_now = real
         self.assertEqual(code, 1)
         self.assertIn("HTTP 429", err)
         self.assertNotIn("Traceback", err)
@@ -462,14 +530,14 @@ class Watch(unittest.TestCase):
         self.assertEqual(res["trigger"]["time"], "10:15 AM")
 
     def test_expires_and_until(self):
-        code, res, lines, fired, clock = self.loop(live_provider(no_breakout()), "2026-10-19 15:00", every=300)
+        code, res, lines, fired, clock = self.loop(live_provider(full_day(no_breakout())), "2026-10-19 15:00", every=300)
         self.assertEqual(code, 1)
         self.assertEqual(res["status"], "expired")
         self.assertEqual(fired, [])
         self.assertEqual(entry.to_eastern(clock.now()).strftime("%H:%M"), "15:30")
         until = DT(2026, 10, 19, 11, 0)
-        code, res, lines, fired, clock = self.loop(live_provider(no_breakout()), "2026-10-19 10:30", every=300,
-                                                   until=until)
+        code, res, lines, fired, clock = self.loop(live_provider(full_day(no_breakout())), "2026-10-19 10:30",
+                                                   every=300, until=until)
         self.assertEqual(code, 1)
         self.assertIn("--until 11:00", lines[-1])
 

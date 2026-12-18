@@ -11,12 +11,21 @@ level the firm sets:
 
   drawdown left  = equity - liquidation
   daily left     = daily loss limit + today's P&L (if the firm has one)
-  buffer         = min(drawdown left, daily left) - risk already open
-  trade budget   = min(buffer x max_risk_pct_of_buffer / 100, max_risk_usd_per_trade)
+  safety margin  = safety_margin_pct of the drawdown allowed (and of the
+                   daily limit) that this system never uses: the internal
+                   limits sit that far inside the firm's
+  buffer         = min(internal drawdown left, internal daily left) - risk already open
+                   (this is the INTERNAL risk budget)
+  trade budget   = min(buffer x max_risk_pct_of_buffer / 100,
+                       buffer x max_trade_share_pct / 100   (at most 50 in simulation),
+                       max_risk_usd_per_trade)
   per contract   = ticks to the stop x tick value
                    + slippage_ticks x tick value      (assumed fill worse than the stop)
                    + commission_round_turn
   contracts      = floor(trade budget / per contract), capped by max_contracts
+                   and by max_contracts_per_trade, whatever the stop distance;
+                   a stop closer than min_stop_ticks is refused (a tight stop
+                   would otherwise buy size)
 
 Every input and output is an exact Decimal written as a string, each decision
 says which limit bound it, and inputs_sha256 lets anyone repeat it by hand.
@@ -26,9 +35,11 @@ No randomness, no clock: the caller passes everything in.
 from decimal import Decimal, ROUND_FLOOR
 
 from . import contracts as C
+from . import costs as CO
 from .safety import sha256_of
 
 CENT = Decimal("0.01")
+SIM_MAX_TRADE_SHARE_PCT = Decimal(50)   # Phase 1.1: provisional ceiling, simulation only
 DD_TYPES = ("static", "trailing_eod", "trailing_intraday")
 MODELS = ("direct", "evaluation")
 
@@ -63,6 +74,19 @@ def validate_rules(rules):
     if not (0 < pct <= 100):
         raise RiskError("max_risk_pct_of_buffer must be in (0, 100]")
     _d(pol.get("max_risk_usd_per_trade"), "max_risk_usd_per_trade")
+    m = _d(pol.get("safety_margin_pct", "0"), "safety_margin_pct")
+    if not (0 <= m < 100):
+        raise RiskError("safety_margin_pct must be in [0, 100)")
+    share = _d(pol.get("max_trade_share_pct", SIM_MAX_TRADE_SHARE_PCT), "max_trade_share_pct")
+    if not (0 < share <= SIM_MAX_TRADE_SHARE_PCT):
+        raise RiskError("max_trade_share_pct must be in (0, %s]: one trade never risks more than half of the "
+                        "internal risk budget" % SIM_MAX_TRADE_SHARE_PCT)
+    for key in ("max_contracts_per_trade", "min_stop_ticks"):
+        for root, n in (rules.get(key) or {}).items():
+            if str(root).startswith("_"):
+                continue
+            if isinstance(n, bool) or not isinstance(n, int) or n < 0:
+                raise RiskError("%s.%s must be a whole number" % (key, root))
     return True
 
 
@@ -87,8 +111,11 @@ def liquidation_level(rules, state):
     return level
 
 
-def buffer(rules, state, open_pnl="0"):
-    """The dollars that can still be lost today without breaking a rule."""
+def buffer(rules, state, open_pnl=None):
+    """The dollars that can still be lost today without breaking a rule.
+    open_pnl defaults to the marked open P&L the state carries (0 when flat)."""
+    if open_pnl is None:
+        open_pnl = state.get("open_pnl", "0")
     equity = _d(state["balance"], "balance") + _d(open_pnl, "open_pnl")
     level = liquidation_level(rules, state)
     dd_left = equity - level
@@ -98,28 +125,48 @@ def buffer(rules, state, open_pnl="0"):
     else:
         daily_left = None
     open_risk = _d(state.get("open_risk", "0"), "open_risk")
-    bound = dd_left if daily_left is None or dd_left <= daily_left else daily_left
+    mpct = _d((rules.get("risk_policy") or {}).get("safety_margin_pct", "0"), "safety_margin_pct")
+    margin = _cents(_d(rules["drawdown"]["amount"], "drawdown.amount") * mpct / Decimal(100)) if mpct else Decimal(0)
+    in_dd = dd_left - margin if margin else dd_left
+    in_daily = None
+    if daily_left is not None:
+        dm = _cents(_d(limit, "daily_loss_limit") * mpct / Decimal(100)) if mpct else Decimal(0)
+        in_daily = daily_left - dm if dm else daily_left
+    bound = in_dd if in_daily is None or in_dd <= in_daily else in_daily
     left = bound - open_risk
     return {
+        "safety_margin_pct": format(mpct.normalize(), "f"),
+        "safety_margin_usd": str(margin),
+        "internal_drawdown_left": str(in_dd),
+        "internal_daily_left": None if in_daily is None else str(in_daily),
         "equity": str(equity),
         "liquidation_level": str(level),
         "drawdown_left": str(dd_left),
         "daily_left": None if daily_left is None else str(daily_left),
         "open_risk": str(open_risk),
         "buffer": str(left if left > 0 else Decimal(0)),
-        "bound_by": "daily loss limit" if (daily_left is not None and daily_left < dd_left) else "drawdown",
+        "bound_by": "daily loss limit" if (in_daily is not None and in_daily < in_dd) else "drawdown",
     }
 
 
-def trade_budget(rules, state, open_pnl="0"):
+def trade_budget(rules, state, open_pnl=None):
     b = buffer(rules, state, open_pnl)
     pol = rules["risk_policy"]
     pct = _d(pol["max_risk_pct_of_buffer"], "max_risk_pct_of_buffer")
     cap = _d(pol["max_risk_usd_per_trade"], "max_risk_usd_per_trade")
-    by_pct = _cents(_d(b["buffer"], "buffer") * pct / Decimal(100))
-    budget = min(by_pct, cap)
+    share = _d(pol.get("max_trade_share_pct", SIM_MAX_TRADE_SHARE_PCT), "max_trade_share_pct")
+    buf = _d(b["buffer"], "buffer")
+    by_pct = _cents(buf * pct / Decimal(100))
+    by_share = _cents(buf * share / Decimal(100))
+    budget = min(by_pct, by_share, cap)
     b["budget"] = str(budget)
-    b["budget_bound_by"] = ("%s %% of the buffer" % format(pct.normalize(), "f")) if by_pct <= cap else "max risk per trade"
+    b["max_trade_share_pct"] = format(share.normalize(), "f")
+    if budget == by_pct and by_pct <= by_share:
+        b["budget_bound_by"] = "%s %% of the buffer" % format(pct.normalize(), "f")
+    elif budget == by_share:
+        b["budget_bound_by"] = "%s %% of the internal risk budget (one trade's ceiling)" % format(share.normalize(), "f")
+    else:
+        b["budget_bound_by"] = "max risk per trade"
     return b
 
 
@@ -142,10 +189,12 @@ def for_trade_date(state, trade_date):
     return s
 
 
-def size(rules, state, symbol, side, entry, stop, open_pnl="0", blocked_by=None, trade_date=None):
+def size(rules, state, symbol, side, entry, stop, open_pnl=None, blocked_by=None, trade_date=None):
     """The decision for ONE account. Returns a dict with verdict OK or BLOCK."""
     validate_rules(rules)
     state = for_trade_date(state, trade_date)
+    if open_pnl is None:
+        open_pnl = state.get("open_pnl", "0")
     side = C.side_of(side)
     spec, asset = _spec_for(symbol)
     root = spec.root if asset == "future" else symbol.upper()
@@ -171,18 +220,32 @@ def size(rules, state, symbol, side, entry, stop, open_pnl="0", blocked_by=None,
     except C.ContractError as exc:
         out["reasons"].append(str(exc))
         return out
-    costs = (rules.get("costs") or {}).get(root) or (rules.get("costs") or {}).get("default") or {}
-    slip_ticks = int(costs.get("slippage_ticks", 0))
-    commission = _d(costs.get("commission_round_turn", "0"), "commission_round_turn")
-    per_contract = per_tick_risk + slip_ticks * spec.tick_value + commission
+    try:
+        cm = CO.model(CO.for_root(rules.get("costs"), root), spec)
+    except (CO.CostError, C.ContractError) as exc:
+        out["reasons"].append("costs: %s" % exc)
+        return out
+    rt = _d(cm["round_turn_usd"], "round_turn")
+    ticks_cost = _d(cm["tick_value"], "tv") * ((cm["spread_ticks"] + cm["slippage_ticks"]) *
+                                               (1 if cm["legacy_form"] else 2))
+    commission = rt - ticks_cost
+    per_contract = per_tick_risk + rt
 
     b = trade_budget(rules, state, open_pnl)
     budget = _d(b["budget"], "budget")
     qty_by_risk = int((budget / per_contract).to_integral_value(rounding=ROUND_FLOOR)) if per_contract > 0 else 0
     cap = int((rules.get("max_contracts") or {}).get(root, 0))
-    qty = min(qty_by_risk, cap)
+    per_trade = (rules.get("max_contracts_per_trade") or {}).get(root)
+    hard = cap if per_trade is None else min(cap, int(per_trade))
+    qty = min(qty_by_risk, hard)
+    min_ticks = (rules.get("min_stop_ticks") or {}).get(root)
+    if min_ticks is not None and ticks < int(min_ticks):
+        out["reasons"].append("the stop is %d tick(s) away, closer than the %d-tick minimum for %s: a tight stop "
+                              "is not allowed to buy size" % (ticks, int(min_ticks), root))
     if qty_by_risk == 0:
         bound = "the stop is too far for the budget (one unit risks $%s, budget $%s)" % (_cents(per_contract), budget)
+    elif qty == hard and per_trade is not None and int(per_trade) < cap:
+        bound = "max contracts per trade for %s (%d), whatever the stop distance" % (root, int(per_trade))
     elif qty == cap:
         bound = "max contracts for %s on this account (%d)" % (root, cap)
     else:
@@ -195,8 +258,9 @@ def size(rules, state, symbol, side, entry, stop, open_pnl="0", blocked_by=None,
         "unit": "contracts" if asset == "future" else "shares",
         "entry": str(C.dec(entry, "entry")), "stop": str(C.dec(stop, "stop")),
         "ticks_to_stop": ticks, "tick_value": str(spec.tick_value),
-        "risk_per_unit": {"stop": str(per_tick_risk), "slippage": str(slip_ticks * spec.tick_value),
+        "risk_per_unit": {"stop": str(per_tick_risk), "slippage": str(ticks_cost),
                           "commission": str(commission), "total": str(per_contract)},
+        "costs": cm, "costs_unverified": cm["unverified"],
         "budget": b, "qty_by_risk": qty_by_risk, "max_contracts": cap, "qty": qty,
         "bound_by": bound,
         "max_loss_usd": str(_cents(total)),

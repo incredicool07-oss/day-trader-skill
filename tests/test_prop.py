@@ -10,6 +10,7 @@ import tempfile
 import unittest
 
 from _load import ROOT, load
+from _policy import base_config
 
 sys.path.insert(0, os.path.join(ROOT, "trader-core"))
 from tradercore import safety as F  # noqa: E402
@@ -29,6 +30,11 @@ def run(mod, *argv):
 class Prop(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp()
+        # Phase 1.1: these tests check the base sizing formula (tests/_policy.py)
+        with open(os.path.join(ROOT, "trader-prop", "accounts.example.json")) as fh:
+            acc = base_config(json.load(fh))
+        with open(os.path.join(self.root, "accounts.json"), "w") as fh:
+            json.dump(acc, fh)
         code, out, _ = self.p("init")
         self.assertEqual(code, 0, out)
 
@@ -130,7 +136,10 @@ class Contracts(unittest.TestCase):
     def test_spec_lists_the_priority_first(self):
         code, out, _ = run(contracts, "spec")
         self.assertEqual(code, 0)
-        self.assertEqual([line.split()[0] for line in out.splitlines()], ["MNQ", "MES", "ES", "NQ"])
+        lines = out.splitlines()
+        self.assertEqual([line.split()[0] for line in lines[:4]], ["MNQ", "MES", "ES", "NQ"])
+        # Phase 1.1: one more line says the specs are not yet checked against CME
+        self.assertEqual(lines[4:], ["PENDING verification against CME's official pages (contracts.py verify)."])
 
     def test_front_and_session(self):
         doc = json.loads(run(contracts, "front", "MES", "--date", "2026-12-10", "--json")[1])

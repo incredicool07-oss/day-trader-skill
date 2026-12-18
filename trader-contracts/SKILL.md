@@ -82,6 +82,15 @@ Codes look like `MESZ26`; `MESZ6` and `MESZ2026` are read the same way.
   table, say so.
 - Dates and times are New York time. Say which time zone you mean.
 
+## Verification status
+
+`contracts.py verify` lists every fact these tools use (the four specs, the
+contract months, the expiry rule, Globex hours, holidays, fees, price limits)
+with its status. All are PENDING: the CME site could not be reached when this
+was built, and nothing was marked verified from memory. The roll date is a
+convention, not an exchange rule. Holidays stay refused until CME's holiday
+calendar is checked.
+
 ## Safety
 
 - Simulation only. Nothing in this skill places, sends or simulates an order.

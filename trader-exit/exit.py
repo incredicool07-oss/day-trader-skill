@@ -681,6 +681,7 @@ def build_core_plan(a, now_utc, side, asset):
             "reward_risk": float(D(p["reward_risk_gross"])), "reward_risk_net": p["reward_risk_net"],
             "risk_ticks": p["risk_ticks"], "reward_ticks": p["reward_ticks"], "per_unit": p["per_unit"],
             "costs": {k: v for k, v in costs.items() if not str(k).startswith("_")},
+            "costs_unverified": p.get("costs_unverified") or [],
             "instrument": p["instrument"], "data_symbol": inst.data_symbol, "data": info["data"],
             "flat_by": flat_by, "created_at": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"), "note": NOTE}
     warnings = []
@@ -707,6 +708,8 @@ def describe_core(plan):
     out.append("  Per %s     risk $%s + costs $%s = $%s; reward $%s - costs = $%s" % (
         unit, pu.get("gross_risk"), pu.get("costs"), pu.get("net_risk"), pu.get("gross_reward"), pu.get("net_reward")))
     out.append("  Reward:risk   %s gross, %s after costs" % (plan["reward_risk"], plan.get("reward_risk_net")))
+    if plan.get("costs_unverified"):
+        out.append("  Costs         NOT VERIFIED (%s): placeholders until checked" % ", ".join(plan["costs_unverified"]))
     if inst.get("tick_size"):
         out.append("  Tick          %s = $%s" % (inst["tick_size"], inst["tick_value"]))
     out.append("  Flat by       %s ET, win or lose: no overnight hold" % plan["flat_by"])

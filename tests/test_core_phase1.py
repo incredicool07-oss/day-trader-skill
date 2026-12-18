@@ -153,9 +153,14 @@ class Portfolio(unittest.TestCase):
         ps = [pos(), pos("sim-2", group="SPX", side="sell", entry="6000", stop="6001.6", pv="5")]
         rep = P.exposure(ps)
         self.assertEqual(rep["combined_risk"], "32.00")
-        self.assertLess(Decimal(rep["correlated_risk"]), Decimal("32"))
-        self.assertEqual(rep["correlations_used"], {"NDX|SPX": "0.90"})
-        self.assertEqual(rep["correlation_source"], "assumed")
+        # Phase 1.1: the assumed NDX/SPX 0.90 was an invented number and is gone. Without an
+        # estimate from historical data the pair is one bet: no offset, correlated = combined.
+        self.assertEqual(rep["correlated_risk"], "32.00")
+        self.assertEqual(rep["correlations_used"], {"NDX|SPX": "unknown: no offset"})
+        self.assertIn("none estimated", rep["correlation_source"])
+        est = {("NDX", "SPX"): {"rho": "0.90", "source": "test series"}}
+        rep = P.exposure(ps, est)
+        self.assertLess(Decimal(rep["correlated_risk"]), Decimal("32"))       # an estimate may offset
 
     def test_limits(self):
         ps = [pos(qty=13), pos("sim-2", qty=13), pos("sim-3", qty=13)]      # 39 x $8 = $312

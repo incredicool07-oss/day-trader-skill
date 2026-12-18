@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "trader-core"))
 
 from tradercore import contracts as C  # noqa: E402
 from tradercore import session as S    # noqa: E402
+from tradercore import verification as V  # noqa: E402
 
 
 def now_utc(text):
@@ -41,7 +42,19 @@ def cmd_spec(a):
         star = "  priority" if s.priority else ""
         print("%-4s %-26s tick %s = $%s   1 point = $%s   months %s%s%s"
               % (s.root, s.name, s.tick_size, s.tick_value, s.point_value, s.months, extra, star))
+    print("PENDING verification against CME's official pages (contracts.py verify).")
     return 0
+
+
+def cmd_verify(a):
+    """What is checked against official documents and what is not."""
+    if a.json:
+        print(json.dumps({"facts": V.FACTS, "pending": V.pending()}, indent=2))
+    else:
+        for row in V.report():
+            print(row)
+        print("%d fact(s) pending. Nothing here was verified from memory." % len(V.pending()))
+    return 1 if V.pending() else 0
 
 
 def cmd_front(a):
@@ -99,6 +112,8 @@ def build():
     p.add_argument("--now", help='New York time, e.g. "2026-12-08 10:00"')
     p.add_argument("--allow-unverified-holidays", action="store_true")
     p.add_argument("--json", action="store_true")
+    p = sub.add_parser("verify", help="which facts are checked against CME and which are pending")
+    p.add_argument("--json", action="store_true")
     p = sub.add_parser("risk", help="ticks and dollars from entry to stop")
     p.add_argument("symbol")
     p.add_argument("--side", required=True)
@@ -116,7 +131,8 @@ def main(argv=None):
         ap.print_help()
         return 2
     try:
-        return {"spec": cmd_spec, "front": cmd_front, "session": cmd_session, "risk": cmd_risk}[a.cmd](a)
+        return {"spec": cmd_spec, "front": cmd_front, "session": cmd_session, "risk": cmd_risk,
+                "verify": cmd_verify}[a.cmd](a)
     except (C.ContractError, S.SessionError, ValueError) as exc:
         print("contracts.py: %s" % exc, file=sys.stderr)
         return 1

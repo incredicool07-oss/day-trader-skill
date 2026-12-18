@@ -164,10 +164,20 @@ treats a PASS as the user's yes.
 
 An order with `"asset": "future"` is checked against objective criteria, and every one must pass: the CME session is open and tradable (not the daily halt, the weekend or an unverified holiday), the entry window, the bars were checked and are labelled (synthetic data is always blocked; a live signal must be fresh), the stop and target are on the tick grid and on the right side, net reward:risk meets your minimum, the contract count fits what the account's drawdown left allows today, no kill switch, tripped circuit breaker or order without an answer on the account, trades per day, the portfolio limits across the three accounts, and the order ledger (the same order is never sent twice). The contract must be the front one. The verdict lists each failed criterion. Exits are never blocked by a day limit.
 
+## Phase 1.1 checks
+
+Futures exits are reduce-only: the account must hold that contract on the
+other side, and the exits in one batch can never add up to more than it
+holds. Open simulated positions count toward the limits across the three
+accounts. The joint daily loss limit blocks new entries on every account.
+A config with `"paper": false` blocks every order: real-money trading is
+switched off in code in this version.
+
 ## Safety
 
 - Education and tooling, not financial advice. A PASS is a rules check, not a recommendation.
-- Paper trading by default (`"paper": true`). Going live is the user's own decision, in their own config.
+- Paper and simulation only in this version (`"paper": true`). Real-money trading is switched off in code:
+  `"paper": false` makes every order BLOCK and trader-broker refuses to record a yes.
 - Nothing in this pack places an order except trader-broker, and only when all three hold: trader-risk
   passed that exact order today, the user typed an explicit yes for that one order in the chat, and the
   user clicked Allow once on Claude's own card because the order tool is set to "Needs approval"

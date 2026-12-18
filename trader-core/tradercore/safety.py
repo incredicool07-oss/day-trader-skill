@@ -25,6 +25,24 @@ import os
 from .contracts import dec
 
 
+# Phase 1.1: real-money trading is switched off in code, not only in the config.
+# Nothing in this repository reads a broker key or sends an order; this flag is
+# what every route checks, and no setting turns it on. Changing it is a code
+# change that needs the user's explicit authorization and its own review.
+LIVE_TRADING_ENABLED = False
+
+
+def live_refusal(cfg):
+    """None when the config is a paper/simulated one, else the reason to refuse."""
+    paper = (cfg or {}).get("paper", True)
+    if paper is True and not LIVE_TRADING_ENABLED:
+        return None
+    if LIVE_TRADING_ENABLED:          # pragma: no cover - the flag is off in this repository
+        return "live trading flag is set in code: refused until the user reviews it"
+    return ("live trading is disabled in this version (\"paper\" must be true): simulation and "
+            "paper only, no order can reach a real-money account")
+
+
 class SafetyError(RuntimeError):
     pass
 

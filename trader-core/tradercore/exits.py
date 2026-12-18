@@ -22,6 +22,7 @@ Exact decimals throughout; same inputs, same plan.
 from decimal import Decimal, ROUND_FLOOR
 
 from . import contracts as C
+from . import costs as CO
 
 
 class ExitError(ValueError):
@@ -102,10 +103,8 @@ def plan(inst, side, entry, stop_rule, target_rule="2R", or_high=None, or_low=No
     t, t_label = target_price(inst, side, e, s, target_rule)
     risk_ticks = C.ticks_between(e, s, inst.spec)
     reward_ticks = C.ticks_between(e, t, inst.spec)
-    costs = costs or {}
-    commission = C.dec(costs.get("commission_round_turn", "0"), "commission_round_turn")
-    slip_ticks = int(costs.get("slippage_ticks", 0))
-    cost = commission + slip_ticks * inst.tick_value
+    cm = CO.model(costs or {}, inst.spec)
+    cost = C.dec(cm["round_turn_usd"], "round_turn")
     gross_risk = risk_ticks * inst.tick_value
     gross_reward = reward_ticks * inst.tick_value
     net_risk = gross_risk + cost
@@ -115,6 +114,7 @@ def plan(inst, side, entry, stop_rule, target_rule="2R", or_high=None, or_low=No
         "instrument": inst.as_dict(), "side": side, "entry": str(e),
         "stop": str(s), "stop_label": s_label, "target": str(t), "target_label": t_label,
         "risk_ticks": risk_ticks, "reward_ticks": reward_ticks,
+        "costs": cm, "costs_unverified": cm["unverified"],
         "per_unit": {"gross_risk": str(gross_risk), "gross_reward": str(gross_reward), "costs": str(cost),
                      "net_risk": str(net_risk), "net_reward": str(net_reward)},
         "reward_risk_gross": str((gross_reward / gross_risk).quantize(q, rounding=ROUND_FLOOR)),

@@ -19,6 +19,7 @@ from tradercore import propctx as PC  # noqa: E402
 from tradercore import safety as F  # noqa: E402
 from tradercore import instrument as TI  # noqa: E402
 from tradercore import session as S  # noqa: E402
+from tradercore import positions as POS  # noqa: E402
 
 risk = load("trader-risk", "check")
 broker = load("trader-broker", "ticket")
@@ -76,6 +77,10 @@ class Market(Base):
         self.assertIn("not the front contract", " ".join(res[0]["reasons"]))
 
     def test_an_exit_is_never_blocked_by_the_halt(self):
+        # Phase 1.1: exits are reduce-only, so the account must hold the short this buy closes.
+        POS.Book(self.r.path("state", "positions.journal.jsonl")).record(POS.fill_event(
+            "sim-1", "tc-earlier", "MNQZ26", "sell", 2, "21000.00", "open", "2026-12-08", epoch(H.NOW_UTC) - 900,
+            stop="21010.00"))
         out = H.order(order_class="simple")
         out["kind"] = "exit"
         res = self.check([out],

@@ -79,6 +79,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "trader-core"))
 from tradercore import futcheck as FC  # noqa: E402
 from tradercore import propctx as PC  # noqa: E402
+from tradercore import safety as SF  # noqa: E402
 
 DEFAULTS = {
     "budget": None, "cash_buffer_pct": 10, "max_position_pct": 75, "max_order_usd": 4000,
@@ -745,6 +746,12 @@ def check(orders, cfg, portfolio=None, prices=None, state=None, today=None, now=
             "reasons": reasons, "warnings": warns, "info": info,
         })
 
+    live = SF.live_refusal(c)
+    if live:                                  # Phase 1.1: real money is off, whatever passed above
+        for r in results:
+            r["verdict"] = "BLOCK"
+            if live not in r["reasons"]:
+                r["reasons"].insert(0, live)
     return {
         "date": today,
         "now_new_york": now_et.strftime("%Y-%m-%d %H:%M"),

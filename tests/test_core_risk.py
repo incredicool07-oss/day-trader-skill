@@ -13,9 +13,11 @@ from _load import ROOT
 sys.path.insert(0, os.path.join(ROOT, "trader-core"))
 from tradercore import risk as R  # noqa: E402
 
+from _policy import base_formula  # noqa: E402
+
 D = Decimal
 with open(os.path.join(ROOT, "trader-prop", "accounts.example.json"), encoding="utf-8") as fh:
-    TEMPLATE = json.load(fh)["accounts"][0]
+    TEMPLATE = base_formula(json.load(fh)["accounts"][0])   # Phase 1.1: see tests/_policy.py
 
 
 def rules(**changes):

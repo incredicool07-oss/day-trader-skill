@@ -1,0 +1,22 @@
+{
+  "_read_me": "TEMPLATE for one direct-funding firm. Every condition is null (unknown) on purpose: nothing here describes a real firm. Copy it, fill each value ONLY from the firm's official rules page, list the pages in sources, set verified true with the date you checked. A null value is treated in the most conservative way (see trader-core/tradercore/profiles.py).",
+  "schema": "tradercore.profile/1",
+  "firm": null,
+  "plan": null,
+  "model": "direct",
+  "verified": false,
+  "verified_on": null,
+  "sources": [],
+  "account_size_usd": null,
+  "drawdown": {"type": null, "amount_usd": null, "stops_trailing_at_usd": null, "_types": "static | trailing_eod | trailing_intraday"},
+  "daily_loss_limit": {"amount_usd": null, "kind": null, "_kinds": "hard (account fails) | soft (trading paused for the day)"},
+  "max_contracts": {"MNQ": null, "MES": null, "NQ": null, "ES": null, "_note": "minis and micros may share one limit (1 mini = 10 micros): say so in counts_minis_as_micros"},
+  "counts_minis_as_micros": null,
+  "consistency": {"max_day_share_pct": null, "applies_to": null, "_note": "largest single day as a % of total profit; applies_to: payout | evaluation | always"},
+  "news": {"restricted": null, "minutes_before": null, "minutes_after": null, "events": [], "_note": "which releases count is the firm's list, not ours"},
+  "automation": {"allowed": null, "conditions": null},
+  "overnight_allowed": null,
+  "flat_by_et": null,
+  "payouts": {"min_trading_days": null, "min_profit_day_usd": null, "min_profitable_days": null, "min_balance_above_start_usd": null, "max_payout_usd": null, "frequency_days": null, "profit_split_pct": null},
+  "fees": {"monthly_usd": null, "activation_usd": null, "reset_usd": null}
+}

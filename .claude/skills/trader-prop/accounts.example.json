@@ -24,29 +24,70 @@
       },
       "risk_policy": {
         "max_risk_pct_of_buffer": "10",
-        "max_risk_usd_per_trade": "200"
+        "max_risk_usd_per_trade": "200",
+        "safety_margin_pct": "20",
+        "max_trade_share_pct": "50",
+        "_read_me": "safety_margin_pct: share of the drawdown and of the daily limit never used. max_trade_share_pct: one trade risks at most this share of the internal budget (ceiling 50, simulation only)."
       },
       "costs": {
-        "_assumption": "placeholder costs per contract, round turn; replace with the real ones",
+        "_read_me": "PLACEHOLDERS, NOT VERIFIED: every number here must be replaced with the broker's commission schedule and the CME fee schedule before any comparison. Per contract; commissions per side, fees per side, spread and slippage in ticks per side.",
         "MNQ": {
-          "commission_round_turn": "1.00",
-          "slippage_ticks": 2
+          "commission_open": "0.50",
+          "commission_close": "0.50",
+          "exchange_fees_per_side": "0.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 1,
+          "verified": false,
+          "source": null
         },
         "MES": {
-          "commission_round_turn": "1.00",
-          "slippage_ticks": 2
+          "commission_open": "0.50",
+          "commission_close": "0.50",
+          "exchange_fees_per_side": "0.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 1,
+          "verified": false,
+          "source": null
         },
         "NQ": {
-          "commission_round_turn": "5.00",
-          "slippage_ticks": 2
+          "commission_open": "2.50",
+          "commission_close": "2.50",
+          "exchange_fees_per_side": "1.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 1,
+          "verified": false,
+          "source": null
         },
         "ES": {
-          "commission_round_turn": "5.00",
-          "slippage_ticks": 2
+          "commission_open": "2.50",
+          "commission_close": "2.50",
+          "exchange_fees_per_side": "1.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 1,
+          "verified": false,
+          "source": null
         }
       },
       "payout": {
         "profit_split_pct": "90"
+      },
+      "max_contracts_per_trade": {
+        "_read_me": "hard cap per order, whatever the stop distance",
+        "MNQ": 10,
+        "MES": 10,
+        "NQ": 1,
+        "ES": 1
+      },
+      "min_stop_ticks": {
+        "_read_me": "a stop closer than this is refused",
+        "MNQ": 8,
+        "MES": 4,
+        "NQ": 8,
+        "ES": 4
       }
     },
     {
@@ -71,29 +112,70 @@
       },
       "risk_policy": {
         "max_risk_pct_of_buffer": "10",
-        "max_risk_usd_per_trade": "200"
+        "max_risk_usd_per_trade": "200",
+        "safety_margin_pct": "20",
+        "max_trade_share_pct": "50",
+        "_read_me": "safety_margin_pct: share of the drawdown and of the daily limit never used. max_trade_share_pct: one trade risks at most this share of the internal budget (ceiling 50, simulation only)."
       },
       "costs": {
-        "_assumption": "placeholder costs per contract, round turn; replace with the real ones",
+        "_read_me": "PLACEHOLDERS, NOT VERIFIED: every number here must be replaced with the broker's commission schedule and the CME fee schedule before any comparison. Per contract; commissions per side, fees per side, spread and slippage in ticks per side.",
         "MNQ": {
-          "commission_round_turn": "1.00",
-          "slippage_ticks": 2
+          "commission_open": "0.50",
+          "commission_close": "0.50",
+          "exchange_fees_per_side": "0.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 1,
+          "verified": false,
+          "source": null
         },
         "MES": {
-          "commission_round_turn": "1.00",
-          "slippage_ticks": 2
+          "commission_open": "0.50",
+          "commission_close": "0.50",
+          "exchange_fees_per_side": "0.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 1,
+          "verified": false,
+          "source": null
         },
         "NQ": {
-          "commission_round_turn": "5.00",
-          "slippage_ticks": 2
+          "commission_open": "2.50",
+          "commission_close": "2.50",
+          "exchange_fees_per_side": "1.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 1,
+          "verified": false,
+          "source": null
         },
         "ES": {
-          "commission_round_turn": "5.00",
-          "slippage_ticks": 2
+          "commission_open": "2.50",
+          "commission_close": "2.50",
+          "exchange_fees_per_side": "1.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 1,
+          "verified": false,
+          "source": null
         }
       },
       "payout": {
         "profit_split_pct": "90"
+      },
+      "max_contracts_per_trade": {
+        "_read_me": "hard cap per order, whatever the stop distance",
+        "MNQ": 10,
+        "MES": 10,
+        "NQ": 1,
+        "ES": 1
+      },
+      "min_stop_ticks": {
+        "_read_me": "a stop closer than this is refused",
+        "MNQ": 8,
+        "MES": 4,
+        "NQ": 8,
+        "ES": 4
       }
     },
     {
@@ -118,29 +200,70 @@
       },
       "risk_policy": {
         "max_risk_pct_of_buffer": "10",
-        "max_risk_usd_per_trade": "200"
+        "max_risk_usd_per_trade": "200",
+        "safety_margin_pct": "20",
+        "max_trade_share_pct": "50",
+        "_read_me": "safety_margin_pct: share of the drawdown and of the daily limit never used. max_trade_share_pct: one trade risks at most this share of the internal budget (ceiling 50, simulation only)."
       },
       "costs": {
-        "_assumption": "placeholder costs per contract, round turn; replace with the real ones",
+        "_read_me": "PLACEHOLDERS, NOT VERIFIED: every number here must be replaced with the broker's commission schedule and the CME fee schedule before any comparison. Per contract; commissions per side, fees per side, spread and slippage in ticks per side.",
         "MNQ": {
-          "commission_round_turn": "1.00",
-          "slippage_ticks": 2
+          "commission_open": "0.50",
+          "commission_close": "0.50",
+          "exchange_fees_per_side": "0.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 1,
+          "verified": false,
+          "source": null
         },
         "MES": {
-          "commission_round_turn": "1.00",
-          "slippage_ticks": 2
+          "commission_open": "0.50",
+          "commission_close": "0.50",
+          "exchange_fees_per_side": "0.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 1,
+          "verified": false,
+          "source": null
         },
         "NQ": {
-          "commission_round_turn": "5.00",
-          "slippage_ticks": 2
+          "commission_open": "2.50",
+          "commission_close": "2.50",
+          "exchange_fees_per_side": "1.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 1,
+          "verified": false,
+          "source": null
         },
         "ES": {
-          "commission_round_turn": "5.00",
-          "slippage_ticks": 2
+          "commission_open": "2.50",
+          "commission_close": "2.50",
+          "exchange_fees_per_side": "1.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 1,
+          "verified": false,
+          "source": null
         }
       },
       "payout": {
         "profit_split_pct": "90"
+      },
+      "max_contracts_per_trade": {
+        "_read_me": "hard cap per order, whatever the stop distance",
+        "MNQ": 10,
+        "MES": 10,
+        "NQ": 1,
+        "ES": 1
+      },
+      "min_stop_ticks": {
+        "_read_me": "a stop closer than this is refused",
+        "MNQ": 8,
+        "MES": 4,
+        "NQ": 8,
+        "ES": 4
       }
     }
   ],
@@ -150,6 +273,8 @@
     "max_correlated_risk_usd": "300",
     "max_group_gross_micros": 30,
     "max_open_positions": 6,
-    "max_accounts_same_group": 3
+    "max_accounts_same_group": 3,
+    "max_joint_day_loss_usd": "1500",
+    "_joint_read_me": "the three accounts' P&L today (realized plus marked open P&L) at or below minus this blocks every new entry; exits stay allowed"
   }
 }

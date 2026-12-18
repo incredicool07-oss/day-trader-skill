@@ -36,6 +36,7 @@ from . import safety as F
 DEFAULTS = {"min_reward_risk_net": "1", "max_trades_per_day": 3, "max_signal_age_seconds": 300,
             "no_entries_before": None, "no_entries_after": None}
 DONE = ("declined", "cancelled", "rejected")
+IN_BOOK = ("filled", "partially_filled", "closed")
 
 
 class FutCheckError(ValueError):
@@ -110,14 +111,32 @@ def ledger_positions(states, trade_date):
     out = []
     for r in sorted(states.values(), key=lambda r: r["id"]):
         o = r["order"]
-        if o.get("trade_date") != trade_date or r["state"] in DONE or r["state"] == "closed":
-            continue
+        if o.get("trade_date") != trade_date or r["state"] in DONE or r["state"] in IN_BOOK:
+            continue                 # filled orders are counted from the position book instead
         try:
             inst = TI.resolve(o["symbol"], "future", datetime.date.fromisoformat(trade_date))
             out.append(PC.position_of(inst, r["account"], o["side"], o["qty"], o["entry"], o["stop"], "0"))
         except (KeyError, TypeError, ValueError, TI.InstrumentError, C.ContractError):
             raise FutCheckError("ledger order %s cannot be read as a position" % r["id"])
     return out
+
+
+def reduce_only(ctx, aid, inst, side, qty, closing):
+    """An exit may only reduce an open simulated position: same account, same
+    contract, the other side, no more than is held (minus exits already passed
+    in this batch). It can never open or flip a position."""
+    pos = (ctx.get("book") or {}).get(aid, {}).get(inst.symbol)
+    if not pos:
+        return ["reduce-only: %s holds no %s, so a closing order would OPEN a position" % (aid, inst.symbol)]
+    if pos["side"] == side:
+        return ["reduce-only: %s is %s %d %s; a close must be the other side, this one would ADD"
+                % (aid, "long" if pos["side"] == "buy" else "short", pos["qty"], inst.symbol)]
+    left = pos["qty"] - closing.get((aid, inst.symbol), 0)
+    if qty > left:
+        return ["reduce-only: %s holds %d %s still to close; %d would open %d the other way"
+                % (aid, left, inst.symbol, qty, qty - left)]
+    closing[(aid, inst.symbol)] = closing.get((aid, inst.symbol), 0) + qty
+    return []
 
 
 def _format(o, ctx, trade_date):
@@ -180,7 +199,8 @@ def check_orders(orders, ctx, cfg, now_utc):
     states = ctx["ledger"].states()
     now_epoch = _epoch(now_utc)
     results, batch_ids, batch_trades = [], set(), {}
-    passed_positions = ledger_positions(states, trade_date)
+    passed_positions = ledger_positions(states, trade_date) + PC.book_positions(ctx, trade_date)
+    closing = {}
 
     for idx, o in orders:
         kind = "exit" if str(o.get("kind", "")).lower() == "exit" else "entry"
@@ -196,12 +216,14 @@ def check_orders(orders, ctx, cfg, now_utc):
         max_loss = None
         oid = None
         if kind == "exit":
+            if not reasons:
+                reasons.extend(reduce_only(ctx, aid, inst, side, qty, closing))
             warns.append("exit: getting out is never blocked by a day limit, a window or the gate")
         elif not reasons:
             if plan.get("date") != trade_date:
                 reasons.append("plan: the plan is for %s, the CME trade date now is %s" % (plan.get("date"), trade_date))
             sizing = R.size(ctx["rules"][aid], ctx["states"][aid], inst.symbol, side, entry, stop,
-                            blocked_by=PC.account_guards(ctx, aid), trade_date=trade_date)
+                            blocked_by=PC.account_guards(ctx, aid, trade_date), trade_date=trade_date)
             if sizing["verdict"] == "OK" and qty > sizing["qty"]:
                 reasons.append("size: %d contracts, but %s allows %d today (%s)"
                                % (qty, aid, sizing["qty"], sizing["bound_by"]))
@@ -230,7 +252,7 @@ def check_orders(orders, ctx, cfg, now_utc):
                               plan={"side": side, "entry": str(entry), "stop": str(stop), "target": str(target),
                                     "reward_risk_net": plan.get("reward_risk_net")},
                               min_reward_risk_net=st["min_reward_risk_net"], sizing=size_view,
-                              guards=PC.account_guards(ctx, aid), trades_today=n_today,
+                              guards=PC.account_guards(ctx, aid, trade_date), trades_today=n_today,
                               max_trades_per_day=st["max_trades_per_day"], portfolio_violations=viol,
                               duplicate=dup)
             for row in gate["criteria"]:

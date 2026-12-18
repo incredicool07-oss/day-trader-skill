@@ -2,6 +2,36 @@
 
 Cambios de este fork respecto al repositorio original. Solo simulación.
 
+## Fase 1.1: corrección, seguridad y fiabilidad (18 de diciembre de 2026)
+
+Añadido:
+
+- `trader-core/tradercore/`: `costs.py`, `positions.py`, `execsim.py`, `simrun.py`, `feeds.py`,
+  `profiles.py`, `verification.py`.
+- `trader-prop`: comandos `positions`, `mark`, `recover`, `cancel-lost`; `profiles/direct-funding.template.json`.
+- `trader-broker`: comando `simulate` (solo futuros aprobados, sin bróker).
+- `trader-contracts`: comando `verify`.
+- Pruebas: `test_phase11_risk` (15), `test_phase11_positions` (22), `test_phase11_portfolio` (10),
+  `test_phase11_simflow` (9), `test_phase11_data` (25), `test_phase11_audit` (14), y una en `test_entry`;
+  auxiliar `tests/_policy.py`.
+- `docs/FASE-1.1.md`.
+
+Modificado:
+
+- Validación de datos obligatoria en `trader-entry` (estados `incomplete-data` y `stale-data`),
+  `trader-scanner` y `trader-timemachine`.
+- `risk.py`: margen de seguridad, máximo del 50 % del colchón interno, contratos por operación,
+  distancia mínima del stop, costes desglosados, P&L abierto marcado.
+- `futcheck.py` / `propctx.py`: cierres reduce-only, posiciones abiertas en la exposición,
+  pérdida diaria conjunta.
+- `portfolio.py`: sin correlaciones inventadas; estimación solo con historia verificable.
+- `trader-risk` / `trader-broker`: el modo real queda bloqueado en código; la aprobación repite el
+  control de riesgo.
+- Plantillas de cuentas: margen, límites, costes marcados como no verificados.
+- `SKILL.md` de las herramientas afectadas y la línea de modo paper de la sección "Safety"
+  (idéntica en todas las que la comparten).
+- Pruebas antiguas con datos o supuestos inválidos corregidas, ninguna borrada (detalle y motivo en `docs/FASE-1.1.md`).
+
 ## Fase 1: integración (10 de diciembre de 2026)
 
 Añadido:

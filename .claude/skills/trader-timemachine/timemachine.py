@@ -73,6 +73,12 @@ import random
 import re
 import statistics
 import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "trader-core"))
+from tradercore import validate as TV  # noqa: E402
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "trader-core"))
+from tradercore import validate as TV  # noqa: E402
 import time
 import urllib.error
 import urllib.parse
@@ -302,7 +308,7 @@ def parse_bars(result, now_utc):
         if start + datetime.timedelta(seconds=INTERVAL) > as_of:
             dropped["not_complete"] += 1
             continue
-        bars[ts] = {"date": local.date().isoformat(), "slot": mins // 5, "start": local.strftime("%H:%M"),
+        bars[ts] = {"t": ts, "date": local.date().isoformat(), "slot": mins // 5, "start": local.strftime("%H:%M"),
                     "o": o, "h": h, "l": l, "c": c, "v": v or 0}
     return meta, [bars[t] for t in sorted(bars)], dropped
 
@@ -324,10 +330,22 @@ def full_sessions(days, before):
             continue
         s = days[d]
         if len(s) == SESSION_BARS:
-            full.append((d, [s[i] for i in range(SESSION_BARS)]))
+            bars = [s[i] for i in range(SESSION_BARS)]
+            bad = session_errors(bars)
+            if bad:
+                short.append({"date": d, "bars": len(s), "invalid": bad})
+            else:
+                full.append((d, bars))
         else:
             short.append({"date": d, "bars": len(s)})
     return full, short
+
+
+def session_errors(bars):
+    """Phase 1.1: a session with an impossible bar never enters the replays
+    (tradercore.validate: high/low, order, grid, volume, spikes)."""
+    rep = TV.check_bars([{k: b[k] for k in ("t", "o", "h", "l", "c", "v")} for b in bars], INTERVAL)
+    return None if rep["ok"] else "; ".join(rep["errors"][:2])
 
 
 # ---------------------------------------------------------------- the simulation (sim.py)
@@ -531,6 +549,9 @@ def load_plan(a, now_utc):
 def normalize_plan(raw, src="flags"):
     """A plan dict (trader/plan.json shape) -> the checked plan the time machine runs."""
     sym = str(raw.get("symbol") or "").strip().upper()
+    if isinstance(raw.get("data"), dict) and raw["data"].get("kind") == "synthetic":
+        raise TMError("the plan was made on synthetic data: synthetic data tests the software, it is never "
+                      "replayed as evidence")
     if not re.match(r"^[A-Z][A-Z0-9.\-]{0,9}$", sym):
         raise TMError("the plan needs a ticker symbol, got %r" % raw.get("symbol"))
     side = str(raw.get("side") or "buy").lower()
@@ -715,6 +736,10 @@ def time_machine(text, plan, now_utc, replays=10000, seed=19, window=2, until=No
         raise TMError("the entry is not in the data: no complete %s bar (closing %s) on %s for %s (%s)"
                       % (clock24(OPEN_MIN + 5 * k), plan["entry_time"], plan["date"], sym, reason))
     eb = entry_day[k]
+    bad = session_errors([entry_day[i] for i in sorted(entry_day) if i <= k])
+    if bad:
+        raise TMError("the entry day's bars for %s on %s are invalid (%s): nothing to replay from them"
+                      % (sym, plan["date"], bad))
     warn = []
     if not eb["l"] - 0.01 <= plan["entry"] <= eb["h"] + 0.01:
         warn.append("the plan's entry %.2f is outside that bar's range %.2f to %.2f"
