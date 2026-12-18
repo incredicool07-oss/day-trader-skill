@@ -54,6 +54,13 @@ def cmd_verify(a):
         for row in V.report():
             print(row)
         print("%d fact(s) pending. Nothing here was verified from memory." % len(V.pending()))
+        rows = V.compare_reference(C.SPECS)
+        bad = [r for r in rows if not r["match"]]
+        print("Cross-check against the reference values given on %s (%s): %d of %d match%s."
+              % (V.USER_REFERENCE["date"], V.USER_REFERENCE["source"], len(rows) - len(bad), len(rows),
+                 "" if not bad else "; DIFFERENT: " + ", ".join("%s %s system %s vs %s" % (
+                     r["root"], r["field"], r["system"], r["reference"]) for r in bad)))
+        print("A match is not a verification: the specs stay PENDING until CME's own pages are read.")
     return 1 if V.pending() else 0
 
 

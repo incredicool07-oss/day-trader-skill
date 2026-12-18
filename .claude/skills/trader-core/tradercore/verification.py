@@ -50,7 +50,35 @@ FACTS = {
                      "check": "https://www.cmegroup.com/trading/equity-index/price-limit-guide.html"},
 }
 
+# Values the USER supplied as an external reference on 2026-12-18 (not read from
+# CME's pages here). Matching them is a cross-check, not a verification: the
+# status of each spec stays "pending" until someone reads the official page.
+USER_REFERENCE = {
+    "date": "2026-12-18",
+    "source": "values given by the user in the chat, said to be CME's single-contract specs",
+    "specs": {"MNQ": {"multiplier": "2", "tick": "0.25", "tick_value": "0.50"},
+              "MES": {"multiplier": "5", "tick": "0.25", "tick_value": "1.25"},
+              "NQ": {"multiplier": "20", "tick": "0.25", "tick_value": "5.00"},
+              "ES": {"multiplier": "50", "tick": "0.25", "tick_value": "12.50"}},
+}
+
 STATUSES = ("verified", "pending", "convention")
+
+
+def compare_reference(specs):
+    """specs: {root: Spec}. -> rows {root, field, system, reference, match}."""
+    from decimal import Decimal
+    rows = []
+    for root, ref in sorted(USER_REFERENCE["specs"].items()):
+        sp = specs[root]
+        system = {"multiplier": sp.point_value, "tick": sp.tick_size, "tick_value": sp.tick_value}
+        for field in ("multiplier", "tick", "tick_value"):
+            rows.append({"root": root, "field": field, "system": str(system[field]), "reference": ref[field],
+                         "match": Decimal(str(system[field])) == Decimal(ref[field])})
+        rows.append({"root": root, "field": "tick x multiplier", "system": str(sp.tick_size * sp.point_value),
+                     "reference": ref["tick_value"],
+                     "match": sp.tick_size * sp.point_value == Decimal(ref["tick_value"])})
+    return rows
 
 
 def pending():

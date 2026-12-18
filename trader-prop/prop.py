@@ -357,6 +357,21 @@ def cmd_cancel_lost(a, p):
     return 0
 
 
+def cmd_review_done(a, p):
+    """The user's decision after a review stop (the account lost review_stop_usd)."""
+    cfg = load_config(p)
+    utc = now_utc(a)
+    (r,) = pick(cfg, a.account)
+    with F.FileLock(p["lock"], epoch(utc)):
+        st = load_state(p, r)
+        if not st.get("review_required"):
+            raise PropError("%s has no review stop to clear" % r["id"])
+        new = R.review_done(r, st, a.reason)
+        F.atomic_write_json(state_path(p, r["id"]), new)
+    print("%s: review recorded (%s). The review stop now measures from $%s." % (r["id"], a.reason, new["best_balance"]))
+    return 0
+
+
 def build():
     ap = argparse.ArgumentParser(description="Simulated funded accounts, sized on drawdown (simulation only).")
     ap.add_argument("--root", default="trader", help="state folder (default trader)")
@@ -399,6 +414,9 @@ def build():
     p = sub.add_parser("cancel-lost", help="cancel a frozen order that never filled")
     p.add_argument("order_id")
     p.add_argument("--reason", required=True)
+    p = sub.add_parser("review-done", help="after a review stop: the user reviewed the account")
+    p.add_argument("--account", required=True)
+    p.add_argument("--reason", required=True)
     p = sub.add_parser("kill")
     p.add_argument("action", choices=["on", "off", "status"])
     p.add_argument("--reason", default="")
@@ -414,7 +432,7 @@ def main(argv=None):
     p = paths(a.root)
     fn = {"init": cmd_init, "status": cmd_status, "size": cmd_size, "record": cmd_record,
           "close-day": cmd_close_day, "kill": cmd_kill, "stress": cmd_stress, "ledger": cmd_ledger,
-          "positions": cmd_positions, "mark": cmd_mark, "recover": cmd_recover, "cancel-lost": cmd_cancel_lost}[a.cmd]
+          "positions": cmd_positions, "mark": cmd_mark, "recover": cmd_recover, "cancel-lost": cmd_cancel_lost, "review-done": cmd_review_done}[a.cmd]
     try:
         return fn(a, p)
     except (PropError, R.RiskError, C.ContractError, S.SessionError, F.SafetyError, PC.PropContextError,

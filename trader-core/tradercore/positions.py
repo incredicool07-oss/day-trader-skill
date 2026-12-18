@@ -265,6 +265,7 @@ def mark_account(rules, state, unrealized_usd, open_risk_usd, seq=None):
     if equity <= level and not s.get("breached"):
         s["breached"] = True
         s["breach_reason"] = "equity %s (open P&L included) at or below liquidation %s" % (equity, level)
+    s = R._check_breach(rules, s, "marked with open P&L")    # weekly lock and review stop see open P&L too
     if seq is not None:
         s["journal_seq"] = seq
     return s

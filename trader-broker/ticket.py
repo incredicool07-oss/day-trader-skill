@@ -604,7 +604,7 @@ def ledger_propose(a, order, rv, now):
         raise TicketError("the risk check has no CME trade date for this order; run check.py again")
     epoch = int((now - datetime.datetime(1970, 1, 1)).total_seconds())
     try:
-        row = ctx["ledger"].propose(FC.ledger_order(order, trade_date), epoch)
+        row = ctx["ledger"].propose(FC.ledger_order(order, trade_date), epoch, kind=again.get("kind", "entry"))
     except (SF.DuplicateOrder, SF.FrozenAccount, SF.SafetyError) as e:
         raise TicketError("not recorded: %s" % e)
     return row["id"]

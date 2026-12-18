@@ -101,8 +101,11 @@ def _parse_iso(text):
 
 
 def trades_on(ledger_states, aid, trade_date):
+    """Entries on this account and trade date (an exit closes a trade, it is not a new one;
+    a row without a kind, from before Phase 1.1, counts as an entry: the safe way)."""
     return sum(1 for r in ledger_states.values()
-               if r["account"] == aid and r["order"].get("trade_date") == trade_date and r["state"] not in DONE)
+               if r["account"] == aid and r["order"].get("trade_date") == trade_date and r["state"] not in DONE
+               and r.get("kind", "entry") != "exit")
 
 
 def ledger_positions(states, trade_date):
@@ -113,6 +116,8 @@ def ledger_positions(states, trade_date):
         o = r["order"]
         if o.get("trade_date") != trade_date or r["state"] in DONE or r["state"] in IN_BOOK:
             continue                 # filled orders are counted from the position book instead
+        if r.get("kind") == "exit":
+            continue                 # a pending close reduces exposure; it never adds risk
         try:
             inst = TI.resolve(o["symbol"], "future", datetime.date.fromisoformat(trade_date))
             out.append(PC.position_of(inst, r["account"], o["side"], o["qty"], o["entry"], o["stop"], "0"))
@@ -242,6 +247,7 @@ def check_orders(orders, ctx, cfg, now_utc):
             pos = PC.position_of(inst, aid, side, qty, entry, stop, extra)
             cand = passed_positions + [pos]
             _, viol = P.check_limits(cand, ctx["limits"])
+            viol = viol + PC.joint_room_violations(ctx, trade_date, cand)
             n_today = trades_on(states, aid, trade_date) + batch_trades.get(aid, 0)
             size_view = dict(sizing)
             if sizing["verdict"] == "OK" and qty > sizing["qty"]:
@@ -253,7 +259,8 @@ def check_orders(orders, ctx, cfg, now_utc):
                                     "reward_risk_net": plan.get("reward_risk_net")},
                               min_reward_risk_net=st["min_reward_risk_net"], sizing=size_view,
                               guards=PC.account_guards(ctx, aid, trade_date), trades_today=n_today,
-                              max_trades_per_day=st["max_trades_per_day"], portfolio_violations=viol,
+                              max_trades_per_day=PC.max_trades(ctx, aid, st["max_trades_per_day"]),
+                              portfolio_violations=viol,
                               duplicate=dup)
             for row in gate["criteria"]:
                 if not row["ok"]:

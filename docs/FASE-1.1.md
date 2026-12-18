@@ -205,6 +205,54 @@ empezado.
 | `test_prop.test_spec_lists_the_priority_first` | Admite una línea final | `spec` indica ahora que las especificaciones están pendientes de verificar. |
 | `test_phase0_repo` (red) | Permite el nombre del proveedor solo en `feeds.py` y además prohíbe allí cualquier endpoint de bróker | Es el adaptador de datos; sigue sin permitirse ninguna librería de red. |
 
+## Revisión del 18 de diciembre: verificaciones y perfil conservador
+
+### Especificaciones frente a la referencia del usuario
+
+`contracts.py verify` compara el sistema con los valores que dio el usuario
+(multiplicador, tick y valor del tick de MNQ, MES, NQ y ES). Coinciden las 16
+comprobaciones, incluida tick × multiplicador = valor del tick.
+
+Esto es un cotejo, no una verificación: los datos siguen **pendientes** hasta
+que alguien lea las páginas oficiales del CME. El CME bloquea el acceso
+automático a su web y sus condiciones de uso lo prohíben.
+
+### Límite diario conjunto de 1.500 $
+
+Era un valor provisional elegido en esta fase. No se calculó a partir de
+ninguna empresa ni de los límites diarios de la plantilla (3 × 1.000 $, o
+3 × 800 $ con el margen). La plantilla lo dice ahora explícitamente.
+
+Además, el límite conjunto ya no solo bloquea a partir de la pérdida
+realizada: la pérdida de hoy más el riesgo hasta los stops de todas las
+posiciones abiertas y pendientes (con costes) tiene que caber en él.
+
+### Perfil conservador (`trader-prop/profiles/conservative-sim.accounts.json`)
+
+Es también la configuración activa (`trader/accounts.json`).
+
+| Límite | Valor | Cómo se aplica |
+| --- | --- | --- |
+| Riesgo por operación y cuenta | 25 $ | Tope duro. El riesgo de cada contrato es stop + comisiones + tasas + spread + deslizamiento (2 ticks por lado). |
+| Pérdida diaria por cuenta | 50 $ | Bloquea la cuenta el resto del día. Sin margen adicional: ya es un límite interno. |
+| Pérdida diaria conjunta | 150 $ | Pérdida realizada de las tres cuentas + riesgo abierto y pendiente. |
+| Pérdida semanal por cuenta | 150 $ | Semana ISO del día de negociación del CME. Bloquea hasta el lunes siguiente. |
+| Parada para revisión | 400 $ | Medida desde el mejor saldo de cierre, con el P&L abierto incluido. Solo se levanta con `prop.py review-done --reason`. |
+| Operaciones diarias | 2 entradas por cuenta | Las salidas no cuentan como operación. |
+| Contrato mínimo por encima del riesgo | Bloqueo | NQ y ES quedan a 0 porque su stop mínimo ya supera los 25 $. |
+| Recuperar pérdidas | Imposible por diseño | El presupuesto es la mitad de lo que queda hoy, esta semana y antes de la revisión, con un tope de 25 $. Una pérdida solo puede reducirlo. |
+
+### Rutas en las que se comprueba
+
+1. **Tamaño:** `tradercore.risk`, `prop.py size` y `trader-budget`.
+2. **Control de riesgo:** `trader-risk`.
+3. **Aprobación:** `trader-broker approve` repite el control en ese momento.
+4. **Ejecución simulada:** `trader-broker simulate` vuelve a comprobarlo todo
+   con el estado de ese momento. Si algo ha cambiado desde la aprobación, cancela
+   la orden en el ledger antes de enviarla.
+
+Hay 22 pruebas en `tests/test_phase11_conservative.py`.
+
 ## Pendiente (requiere acción o autorización)
 
 - **Verificación con el CME.** Hay que permitir `www.cmegroup.com` en la red del

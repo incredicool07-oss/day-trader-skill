@@ -158,6 +158,26 @@ class Verification(unittest.TestCase):
         self.assertIn("PENDING", out)
         self.assertIn("Nothing here was verified from memory", out)
 
+    def test_specs_match_the_user_reference_but_stay_pending(self):
+        from tradercore import contracts as C
+        from tradercore import verification as V
+        rows = V.compare_reference(C.SPECS)
+        self.assertEqual(len(rows), 16)
+        self.assertTrue(all(r["match"] for r in rows), [r for r in rows if not r["match"]])
+        for root in ("MNQ", "MES", "NQ", "ES"):
+            self.assertEqual(V.status("spec." + root), "pending")
+
+    def test_a_different_reference_is_reported(self):
+        from tradercore import contracts as C
+        from tradercore import verification as V
+        saved = V.USER_REFERENCE["specs"]["MES"]["tick_value"]
+        try:
+            V.USER_REFERENCE["specs"]["MES"]["tick_value"] = "1.50"
+            bad = [r for r in V.compare_reference(C.SPECS) if not r["match"]]
+            self.assertEqual({(r["root"], r["field"]) for r in bad}, {("MES", "tick_value"), ("MES", "tick x multiplier")})
+        finally:
+            V.USER_REFERENCE["specs"]["MES"]["tick_value"] = saved
+
     def test_holidays_stay_refused(self):
         from tradercore import session as S
         import datetime

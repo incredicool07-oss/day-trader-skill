@@ -21,6 +21,8 @@ import os
 from . import contracts as C
 from . import costs as CO
 from . import execsim as X
+from . import futcheck as FC
+from . import portfolio as P
 from . import positions as POS
 from . import propctx as PC
 from . import risk as R
@@ -56,14 +58,15 @@ def simulate(accounts_path, order_id, reference, scenario, now_epoch, effect):
     key = row["order"]
     aid = key["account"]
     rules, state = ctx["rules"][aid], ctx["states"][aid]
-    if effect == "open":
-        if ctx["guards"]:
-            raise SimError("no new position: %s" % "; ".join(ctx["guards"]))
-        if state.get("breached") or R.for_trade_date(state, key["trade_date"]).get("day_locked"):
-            raise SimError("no new position: account %s is breached or locked for the day" % aid)
     spec = C.get_spec(key["symbol"])
     qty = int(key["qty"])
     side = C.side_of(key["side"])
+    if effect == "open":
+        why = entry_recheck(ctx, order_id, row)
+        if why:
+            with F.FileLock(_lock(ctx), int(now_epoch)):
+                ctx["ledger"].transition(order_id, "cancelled", int(now_epoch), note="re-check at execution: " + why)
+            raise SimError("cancelled before sending, the limits changed since the approval: %s" % why)
     probe = copy.deepcopy(ctx["book"])
     try:                                      # reduce-only BEFORE anything is sent
         POS.apply(probe, POS.fill_event(aid, order_id, key["symbol"], side, qty, reference, effect,
@@ -111,6 +114,33 @@ def simulate(accounts_path, order_id, reference, scenario, now_epoch, effect):
             led.transition(order_id, "cancelled", t, note="the rest (%d) was cancelled" % res["cancelled_qty"])
         report["balance"] = state["balance"]
         return report
+
+
+def entry_recheck(ctx, order_id, row):
+    """The limits again, at execution time, on the state as it is NOW: the
+    account's size (daily, weekly, review stop, drawdown, contracts, costs),
+    the account and joint guards, trades per day, and the limits across the
+    three accounts. Returns the reason to refuse, or None."""
+    key = row["order"]
+    aid = key["account"]
+    td = key["trade_date"]
+    d = R.size(ctx["rules"][aid], ctx["states"][aid], key["symbol"], key["side"], key["entry"], key["stop"],
+               blocked_by=PC.account_guards(ctx, aid, td), trade_date=td)
+    if d["verdict"] != "OK":
+        return "; ".join(d["reasons"])
+    if int(key["qty"]) > d["qty"]:
+        return "%s contracts, %s allows %d now (%s)" % (key["qty"], aid, d["qty"], d["bound_by"])
+    states = ctx["ledger"].states()
+    n = FC.trades_on(states, aid, td)                 # this order included
+    cap = PC.max_trades(ctx, aid, None)
+    if cap is not None and n > cap:
+        return "%d entries today on %s, the limit is %d" % (n, aid, cap)
+    positions = FC.ledger_positions(states, td) + PC.book_positions(ctx, td)
+    _, viol = P.check_limits(positions, ctx["limits"])
+    viol = viol + PC.joint_room_violations(ctx, td, positions)
+    if viol:
+        return "; ".join(viol)
+    return None
 
 
 def mark(accounts_path, symbol, price, now_epoch):

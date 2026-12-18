@@ -232,7 +232,7 @@ class OrderLedger(object):
         return sorted(i for i, r in self.states().items()
                       if r["account"] == account and r["state"] in FREEZING)
 
-    def propose(self, order, now_epoch):
+    def propose(self, order, now_epoch, kind=None):
         key = order_key(order)
         oid = order_id(order)
         cur = self.states()
@@ -244,8 +244,12 @@ class OrderLedger(object):
         if stuck:
             raise FrozenAccount("account %s has orders without a final answer (%s): reconcile them first"
                                 % (key["account"], ", ".join(stuck)))
-        return self._append({"id": oid, "account": key["account"], "state": "proposed",
-                             "at": int(now_epoch), "order": key})
+        row = {"id": oid, "account": key["account"], "state": "proposed", "at": int(now_epoch), "order": key}
+        if kind is not None:
+            if kind not in ("entry", "exit"):
+                raise SafetyError("kind must be entry or exit")
+            row["kind"] = kind            # not part of the id: the same order keeps the same id
+        return self._append(row)
 
     def transition(self, oid, new_state, now_epoch, note=None, broker_id=None):
         cur = self.states().get(oid)
@@ -259,6 +263,8 @@ class OrderLedger(object):
                 raise FrozenAccount("account %s is frozen by %s" % (cur["account"], ", ".join(others)))
         ev = {"id": oid, "account": cur["account"], "state": new_state, "at": int(now_epoch),
               "order": cur["order"]}
+        if cur.get("kind"):
+            ev["kind"] = cur["kind"]
         if note:
             ev["note"] = note
         if broker_id:

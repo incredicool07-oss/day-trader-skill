@@ -81,6 +81,15 @@ def validate_rules(rules):
     if not (0 < share <= SIM_MAX_TRADE_SHARE_PCT):
         raise RiskError("max_trade_share_pct must be in (0, %s]: one trade never risks more than half of the "
                         "internal risk budget" % SIM_MAX_TRADE_SHARE_PCT)
+    dm = pol.get("daily_margin_pct")
+    if dm is not None and not (0 <= _d(dm, "daily_margin_pct") < 100):
+        raise RiskError("daily_margin_pct must be in [0, 100)")
+    for key in ("weekly_loss_limit", "review_stop_usd"):
+        if rules.get(key) not in (None, "") and _d(rules[key], key) <= 0:
+            raise RiskError("%s must be above zero" % key)
+    mt = rules.get("max_trades_per_day")
+    if mt is not None and (isinstance(mt, bool) or not isinstance(mt, int) or mt < 0):
+        raise RiskError("max_trades_per_day must be a whole number")
     for key in ("max_contracts_per_trade", "min_stop_ticks"):
         for root, n in (rules.get(key) or {}).items():
             if str(root).startswith("_"):
@@ -94,7 +103,9 @@ def new_state(rules):
     start = _d(rules["starting_balance"], "starting_balance")
     return {"account": rules["id"], "balance": str(start), "high_water": str(start),
             "peak_equity": str(start), "trade_date": None, "day_pnl": "0", "open_risk": "0",
-            "breached": False, "breach_reason": None, "history": []}
+            "breached": False, "breach_reason": None, "history": [],
+            "week": None, "week_pnl": "0", "week_locked": False,
+            "best_balance": str(start), "review_required": False, "review_reason": None}
 
 
 def liquidation_level(rules, state):
@@ -125,14 +136,29 @@ def buffer(rules, state, open_pnl=None):
     else:
         daily_left = None
     open_risk = _d(state.get("open_risk", "0"), "open_risk")
+    wlim = rules.get("weekly_loss_limit")
+    weekly_left = None if wlim in (None, "") else _d(wlim, "weekly_loss_limit") + _d(state.get("week_pnl", "0"), "week_pnl")
+    rlim = rules.get("review_stop_usd")
+    review_left = None
+    if rlim not in (None, ""):
+        best = _d(state.get("best_balance") or rules["starting_balance"], "best_balance")
+        review_left = _d(rlim, "review_stop_usd") - (best - equity)
     mpct = _d((rules.get("risk_policy") or {}).get("safety_margin_pct", "0"), "safety_margin_pct")
+    dpct_raw = (rules.get("risk_policy") or {}).get("daily_margin_pct")
+    dpct = mpct if dpct_raw is None else _d(dpct_raw, "daily_margin_pct")
     margin = _cents(_d(rules["drawdown"]["amount"], "drawdown.amount") * mpct / Decimal(100)) if mpct else Decimal(0)
     in_dd = dd_left - margin if margin else dd_left
     in_daily = None
     if daily_left is not None:
-        dm = _cents(_d(limit, "daily_loss_limit") * mpct / Decimal(100)) if mpct else Decimal(0)
+        dm = _cents(_d(limit, "daily_loss_limit") * dpct / Decimal(100)) if dpct else Decimal(0)
         in_daily = daily_left - dm if dm else daily_left
-    bound = in_dd if in_daily is None or in_dd <= in_daily else in_daily
+    cands = [("drawdown", in_dd), ("daily loss limit", in_daily), ("weekly loss limit", weekly_left),
+             ("review stop", review_left)]
+    cands = [(n, v) for n, v in cands if v is not None]
+    bound_name, bound = cands[0]
+    for n, v in cands[1:]:
+        if v < bound:
+            bound_name, bound = n, v
     left = bound - open_risk
     return {
         "safety_margin_pct": format(mpct.normalize(), "f"),
@@ -144,8 +170,10 @@ def buffer(rules, state, open_pnl=None):
         "drawdown_left": str(dd_left),
         "daily_left": None if daily_left is None else str(daily_left),
         "open_risk": str(open_risk),
+        "weekly_left": None if weekly_left is None else str(weekly_left),
+        "review_left": None if review_left is None else str(review_left),
         "buffer": str(left if left > 0 else Decimal(0)),
-        "bound_by": "daily loss limit" if (in_daily is not None and in_daily < in_dd) else "drawdown",
+        "bound_by": bound_name,
     }
 
 
@@ -181,12 +209,23 @@ def _spec_for(symbol):
 
 def for_trade_date(state, trade_date):
     """The state as seen on `trade_date`: a new day starts with no P&L and no lock."""
-    if trade_date is None or state.get("trade_date") == trade_date:
+    if trade_date is None:
         return state
     s = dict(state)
-    s["day_pnl"] = "0"
-    s["day_locked"] = False
+    if state.get("trade_date") != trade_date:
+        s["day_pnl"] = "0"
+        s["day_locked"] = False
+    if state.get("week") not in (None, week_of(trade_date)):
+        s["week_pnl"] = "0"                     # a new week starts with no weekly loss and no lock
+        s["week_locked"] = False
     return s
+
+
+def week_of(trade_date):
+    """ISO week of a CME trade date: '2026-W50'."""
+    import datetime as _dt
+    y, w, _ = _dt.date.fromisoformat(trade_date).isocalendar()
+    return "%d-W%02d" % (y, w)
 
 
 def size(rules, state, symbol, side, entry, stop, open_pnl=None, blocked_by=None, trade_date=None):
@@ -201,6 +240,8 @@ def size(rules, state, symbol, side, entry, stop, open_pnl=None, blocked_by=None
     inputs = {"rules": rules, "state": {k: state.get(k) for k in
                                          ("balance", "high_water", "peak_equity", "day_pnl", "open_risk", "breached")},
               "symbol": symbol, "side": side, "entry": str(entry), "stop": str(stop), "open_pnl": str(open_pnl),
+              "week_pnl": state.get("week_pnl"), "best_balance": state.get("best_balance"),
+              "review_required": bool(state.get("review_required")), "week_locked": bool(state.get("week_locked")),
               "blocked_by": sorted(blocked_by or []), "trade_date": trade_date,
               "day_locked": bool(state.get("day_locked"))}
     out = {"account": rules["id"], "symbol": symbol, "asset": asset, "side": side, "verdict": "BLOCK",
@@ -212,6 +253,11 @@ def size(rules, state, symbol, side, entry, stop, open_pnl=None, blocked_by=None
         out["reasons"].append("account breached: %s" % state.get("breach_reason"))
     if state.get("day_locked"):
         out["reasons"].append("daily loss limit reached today: no new entries until the next trade date")
+    if state.get("week_locked"):
+        out["reasons"].append("weekly loss limit reached: no new entries until next week")
+    if state.get("review_required"):
+        out["reasons"].append("review stop: %s. No new entries until the user reviews the account "
+                              "(prop.py review-done)" % state.get("review_reason"))
     if rules.get("allowed_assets") and asset not in rules["allowed_assets"]:
         out["reasons"].append("%s trading is not allowed on this account" % asset)
 
@@ -288,7 +334,30 @@ def _check_breach(rules, state, when):
     limit = rules.get("daily_loss_limit")
     if limit not in (None, "") and _d(state["day_pnl"], "day_pnl") <= -_d(limit, "daily_loss_limit"):
         state["day_locked"] = True
+    wl = rules.get("weekly_loss_limit")
+    if wl not in (None, "") and _d(state.get("week_pnl", "0"), "week_pnl") <= -_d(wl, "weekly_loss_limit"):
+        state["week_locked"] = True
+    rv = rules.get("review_stop_usd")
+    if rv not in (None, "") and not state.get("review_required"):
+        best = _d(state.get("best_balance") or rules["starting_balance"], "best_balance")
+        equity = bal + _d(state.get("open_pnl", "0"), "open_pnl")
+        if best - equity >= _d(rv, "review_stop_usd"):
+            state["review_required"] = True
+            state["review_reason"] = "down $%s from the best balance $%s (%s)" % (best - equity, best, when)
     return state
+
+
+def review_done(rules, state, reason):
+    """The user's decision after a review stop: the reference moves to today's balance."""
+    if not reason:
+        raise RiskError("say what was reviewed")
+    s = dict(state)
+    s["review_required"] = False
+    s["review_reason"] = None
+    s["best_balance"] = s["balance"]
+    s.setdefault("history", [])
+    s["history"] = list(s["history"]) + [{"review_done": reason, "balance": s["balance"]}]
+    return s
 
 
 def record_pnl(rules, state, pnl, trade_date, note=None, peak_equity=None):
@@ -299,9 +368,15 @@ def record_pnl(rules, state, pnl, trade_date, note=None, peak_equity=None):
         s["trade_date"] = trade_date
         s["day_pnl"] = "0"
         s["day_locked"] = False
+    wk = week_of(trade_date)
+    if s.get("week") != wk:
+        s["week"] = wk
+        s["week_pnl"] = "0"
+        s["week_locked"] = False
     p = _d(pnl, "pnl")
     s["balance"] = str(_d(s["balance"], "balance") + p)
     s["day_pnl"] = str(_d(s["day_pnl"], "day_pnl") + p)
+    s["week_pnl"] = str(_d(s.get("week_pnl", "0"), "week_pnl") + p)
     peak = max(_d(s["peak_equity"], "peak_equity"), _d(s["balance"], "balance"))
     if peak_equity is not None:
         peak = max(peak, _d(peak_equity, "peak_equity"))
@@ -316,6 +391,8 @@ def close_day(rules, state, trade_date):
     bal = _d(s["balance"], "balance")
     if rules["drawdown"]["type"] == "trailing_eod":
         s["high_water"] = str(max(_d(s["high_water"], "high_water"), bal))
+    # the review stop measures from the best CLOSING balance (never from an open peak)
+    s["best_balance"] = str(max(_d(s.get("best_balance", rules["starting_balance"]), "best_balance"), bal))
     s["trade_date"] = trade_date
     s["day_pnl"] = "0"
     s["day_locked"] = False

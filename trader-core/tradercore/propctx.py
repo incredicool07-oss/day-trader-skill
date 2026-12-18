@@ -92,6 +92,37 @@ def joint_day_pnl(ctx, trade_date):
     return total
 
 
+def joint_realized_today(ctx, trade_date):
+    total = R._d("0", "x")
+    for st in ctx["states"].values():
+        if st.get("trade_date") == trade_date:
+            total += R._d(st.get("day_pnl", "0"), "day_pnl")
+    return total
+
+
+def joint_room_violations(ctx, trade_date, positions):
+    """The joint daily limit is a budget, not only a stop: today's realized loss
+    across the accounts plus the risk of every open and pending position (this
+    order included, costs included) must fit inside it."""
+    lim = ctx["limits"].get("max_joint_day_loss_usd")
+    if lim in (None, ""):
+        return []
+    lost = -min(joint_realized_today(ctx, trade_date), R._d("0", "x"))
+    risk = R._d(P.exposure(positions)["combined_risk"], "risk")
+    room = R._d(lim, "max_joint_day_loss_usd") - lost
+    if risk > room:
+        return ["joint daily limit: $%s lost today + $%s at risk across the accounts is over $%s"
+                % (lost, risk, lim)]
+    return []
+
+
+def max_trades(ctx, aid, default):
+    """The tighter of the config's trades per day and the account's own rule."""
+    own = ctx["rules"][aid].get("max_trades_per_day")
+    vals = [int(v) for v in (default, own) if v is not None]
+    return min(vals) if vals else None
+
+
 def account_guards(ctx, aid, trade_date=None):
     g = list(ctx["guards"])
     lim = ctx["limits"].get("max_joint_day_loss_usd")

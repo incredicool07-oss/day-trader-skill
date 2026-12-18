@@ -2,6 +2,17 @@
 
 Cambios de este fork respecto al repositorio original. Solo simulación.
 
+## Fase 1.1, revisión: perfil conservador y cotejo de especificaciones (18 de diciembre de 2026)
+
+- `risk.py`: límite semanal, parada de revisión, `daily_margin_pct`, máximo de entradas por cuenta.
+- Ledger: guarda si la orden es entrada o salida (sin cambiar su id); las salidas no cuentan como operación
+  ni como exposición.
+- Límite conjunto como presupuesto (pérdida realizada + riesgo abierto y pendiente).
+- `simulate` repite todos los límites antes de ejecutar y cancela si han cambiado.
+- `prop.py review-done`; `contracts.py verify` coteja con los valores de referencia del usuario.
+- `trader-prop/profiles/conservative-sim.accounts.json`, ahora también `trader/accounts.json`.
+- Pruebas: `test_phase11_conservative` (22) y 2 más en `test_phase11_audit`.
+
 ## Fase 1.1: corrección, seguridad y fiabilidad (18 de diciembre de 2026)
 
 Añadido:

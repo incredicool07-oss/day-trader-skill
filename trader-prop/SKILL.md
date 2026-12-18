@@ -111,6 +111,13 @@ $88 at the stop: 4.4 % of the drawdown left (0.17 % of the nominal balance).
   journal after a crash and settles ledger orders it shows filled; running it
   twice changes nothing. `cancel-lost ORDER_ID --reason "..."` is the user's
   decision for a frozen order that never filled.
+- Optional per-account limits: `weekly_loss_limit` (ISO week of the trade
+  date), `review_stop_usd` (from the best closing balance, open P&L included;
+  cleared only by `review-done --account ID --reason "..."`) and
+  `max_trades_per_day` (entries; exits do not count).
+- `profiles/conservative-sim.accounts.json`: $25 a trade with costs, $50 a day,
+  $150 a week, review at $400, two entries a day per account, $150 a day for
+  the three together. Copy it to `trader/accounts.json` and run `init --force`.
 - Firm profiles: `profiles/direct-funding.template.json` has every condition
   null. Fill it only from a firm's official rules; unknown values are read the
   safe way (no sizing, news restricted, automation not allowed).

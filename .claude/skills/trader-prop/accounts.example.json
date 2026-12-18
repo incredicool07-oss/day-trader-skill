@@ -275,6 +275,6 @@
     "max_open_positions": 6,
     "max_accounts_same_group": 3,
     "max_joint_day_loss_usd": "1500",
-    "_joint_read_me": "the three accounts' P&L today (realized plus marked open P&L) at or below minus this blocks every new entry; exits stay allowed"
+    "_joint_read_me": "PLACEHOLDER picked in Phase 1.1, not derived from any firm or from the daily limits: the three accounts' P&L today at or below minus this blocks every new entry, and today's loss plus the risk at the stops must fit inside it; exits stay allowed. The conservative profile uses $150."
   }
 }
