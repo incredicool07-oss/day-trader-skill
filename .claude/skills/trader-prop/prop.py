@@ -36,6 +36,7 @@ from tradercore import risk as R       # noqa: E402
 from tradercore import safety as F     # noqa: E402
 from tradercore import session as S    # noqa: E402
 from tradercore import simrun as SR    # noqa: E402
+from tradercore import profilesim as PS  # noqa: E402
 
 EXAMPLE = os.path.join(HERE, "accounts.example.json")
 
@@ -372,6 +373,38 @@ def cmd_review_done(a, p):
     return 0
 
 
+def cmd_compare(a, p):
+    """Backtest and Monte Carlo of two or more profiles on the same historical trades."""
+    doc = F.read_json(a.trades)
+    profiles = {}
+    for path in a.profile:
+        profiles[os.path.splitext(os.path.basename(path))[0]] = F.read_json(path)
+    try:
+        rep = PS.compare(doc, profiles, paths=a.paths, seed=a.seed, horizon_days=a.horizon_days)
+    except PS.CompareError as e:
+        raise PropError("not compared: %s" % e)
+    if a.json:
+        print(json.dumps(rep, indent=2))
+        return 0 if rep["status"] == "ok" else 1
+    if rep["status"] != "ok":
+        print("NOT COMPARED: insufficient data (%s). No statistics are shown from too few trades." % rep["note"])
+        return 1
+    print("SIMULATION. Trades from: %s" % (rep["provenance"] or {}).get("source"))
+    for name, x in sorted(rep["profiles"].items()):
+        b, m = x["backtest"], x["monte_carlo"]
+        print("\n%s" % name)
+        print("  backtest   net $%s (gross $%s, costs $%s), max drawdown $%s, worst streak %d, %d of %d trades taken"
+              % (b["net_usd"], b["gross_usd"], b["costs_usd"], b["max_drawdown_usd"], b["worst_losing_streak"],
+                 b["trades_taken"], b["trades_seen"]))
+        print("  monte carlo %d paths x %d days: net p5 $%s / p50 $%s / p95 $%s; max drawdown p95 $%s; "
+              "streak p95 %s" % (m["paths"], m["horizon_days"], m["net_usd"]["p5"], m["net_usd"]["p50"],
+                                 m["net_usd"]["p95"], m["max_drawdown_usd"]["p95"], m["worst_losing_streak"]["p95"]))
+        print("  account lost in %s %% of paths (risk of ruin), review stop in %s %%, net negative in %s %%"
+              % (m["pct_paths_account_lost"], m["pct_paths_review_stop"], m["pct_paths_net_negative"]))
+    print("\nPast trades resampled are not a forecast. Simulation only.")
+    return 0
+
+
 def build():
     ap = argparse.ArgumentParser(description="Simulated funded accounts, sized on drawdown (simulation only).")
     ap.add_argument("--root", default="trader", help="state folder (default trader)")
@@ -414,6 +447,13 @@ def build():
     p = sub.add_parser("cancel-lost", help="cancel a frozen order that never filled")
     p.add_argument("order_id")
     p.add_argument("--reason", required=True)
+    p = sub.add_parser("compare", help="backtest + Monte Carlo of risk profiles on the same historical trades")
+    p.add_argument("--trades", required=True, help="a tradercore.trades/1 file from verifiable historical data")
+    p.add_argument("--profile", action="append", required=True, help="an accounts file; give two or more")
+    p.add_argument("--paths", type=int, default=2000)
+    p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--horizon-days", type=int)
+    p.add_argument("--json", action="store_true")
     p = sub.add_parser("review-done", help="after a review stop: the user reviewed the account")
     p.add_argument("--account", required=True)
     p.add_argument("--reason", required=True)
@@ -432,7 +472,7 @@ def main(argv=None):
     p = paths(a.root)
     fn = {"init": cmd_init, "status": cmd_status, "size": cmd_size, "record": cmd_record,
           "close-day": cmd_close_day, "kill": cmd_kill, "stress": cmd_stress, "ledger": cmd_ledger,
-          "positions": cmd_positions, "mark": cmd_mark, "recover": cmd_recover, "cancel-lost": cmd_cancel_lost, "review-done": cmd_review_done}[a.cmd]
+          "positions": cmd_positions, "mark": cmd_mark, "recover": cmd_recover, "cancel-lost": cmd_cancel_lost, "review-done": cmd_review_done, "compare": cmd_compare}[a.cmd]
     try:
         return fn(a, p)
     except (PropError, R.RiskError, C.ContractError, S.SessionError, F.SafetyError, PC.PropContextError,

@@ -253,6 +253,66 @@ Es también la configuración activa (`trader/accounts.json`).
 
 Hay 22 pruebas en `tests/test_phase11_conservative.py`.
 
+## Perfil del 0,3 % diario (`trader-prop/profiles/risk-0.3pct-sim.accounts.json`)
+
+Es la configuración activa (`trader/accounts.json`). El perfil de 25 $ se
+conserva como referencia de comparación.
+
+| Límite | 25 $ (conservador) | 0,3 % |
+| --- | --- | --- |
+| Riesgo por operación (con costes) | 25 $ (0,05 %) | 75 $ (0,15 %) |
+| Pérdida diaria por cuenta | 50 $ | 150 $ (0,30 %) |
+| Pérdida diaria conjunta | 150 $ | 450 $ |
+| Semanal por cuenta | 150 $ | 150 $ (provisional, sin cambios) |
+| Parada de revisión | 400 $ | 400 $ (sin cambios) |
+| Entradas por día y cuenta | 2 | 2 |
+| Contratos por operación | MNQ 3, MES 2, NQ/ES 0 | Los mismos, para aislar el efecto del presupuesto |
+
+### La regla del 50 % y la segunda operación
+
+| Situación | 25 $ | 0,3 % |
+| --- | --- | --- |
+| Primera operación | 25 $ | 75 $ |
+| Segunda, tras perder la primera entera | (50 − 25) × 50 % = 12,50 $ | (150 − 75) × 50 % = 37,50 $ |
+| Segunda, con la primera abierta (riesgo pleno) | 12,50 $ | 37,50 $ |
+| Peor día posible con dos entradas | 37,50 $ (el límite de 50 $ no se alcanza) | 112,50 $ (el de 150 $ no se alcanza) |
+| Día siguiente a una pérdida de 112,50 $ (semanal 150 $) | | 18,75 $ |
+
+Con stops reales, la segunda operación a menudo **no se hace**. En el perfil
+de 25 $, un MNQ con stop de 32 ticks cuesta 21,04 $ por contrato: tras una
+pérdida, el presupuesto de 14,48 $ ya no cubre ni un contrato.
+
+Con el semanal en 150 $, un mal día del perfil del 0,3 % consume tres cuartos
+de la semana. El peor caso semanal es el mismo en ambos perfiles (150 $): el
+perfil del 0,3 % solo lo alcanza antes.
+
+### Reglas que no se pueden saltar
+
+- Una pérdida solo reduce el presupuesto, y una ganancia no lo sube por encima
+  del tope.
+- El tamaño nunca mueve el stop. Una orden cuyo stop no coincide con el del
+  plan se rechaza (`stop: ... Sizing never moves the stop`). Si el riesgo no
+  cabe, se toman menos contratos o ninguno.
+
+### Comparación (`prop.py compare`, `tradercore/profilesim.py`)
+
+Hace un backtest y un Monte Carlo por remuestreo de días completos, con
+semilla fija, sobre las mismas operaciones para cada perfil. Calcula:
+
+- P&L neto, con los costes;
+- drawdown máximo;
+- peor racha perdedora;
+- días y semanas bloqueados;
+- porcentaje de trayectorias que pierden la cuenta (riesgo de ruina), que tocan
+  la parada de revisión o que acaban en negativo.
+
+Rechaza los datos sintéticos, los que no tienen fuente y las muestras de menos
+de 100 operaciones o 40 días.
+
+**Todavía no hay datos verificables, así que no se ha hecho ninguna
+comparación.** Primero hacen falta operaciones de una regla fija sobre barras
+históricas reales (ver «Pendiente»).
+
 ## Pendiente (requiere acción o autorización)
 
 - **Verificación con el CME.** Hay que permitir `www.cmegroup.com` en la red del

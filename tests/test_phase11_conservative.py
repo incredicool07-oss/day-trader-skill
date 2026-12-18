@@ -49,9 +49,11 @@ class Profile(unittest.TestCase):
             self.assertFalse(any(c.get("verified") for k, c in a["costs"].items() if not k.startswith("_")))
         self.assertEqual(DOC["portfolio_limits"]["max_joint_day_loss_usd"], "150")
 
-    def test_the_active_config_is_this_profile(self):
+    def test_the_profile_is_kept_for_comparison(self):
+        # the active config is now the 0.3 % profile (test_phase11_risk03); this one stays as the baseline
         with open(os.path.join(ROOT, "trader", "accounts.json"), encoding="utf-8") as fh:
-            self.assertEqual(json.load(fh), DOC)
+            self.assertNotEqual(json.load(fh), DOC)
+        self.assertEqual(DOC["accounts"][0]["risk_policy"]["max_risk_usd_per_trade"], "25")
 
 
 class PerTrade(unittest.TestCase):
@@ -144,12 +146,13 @@ class Review(unittest.TestCase):
         self.assertTrue(s["review_required"])
 
 
-class Routes(unittest.TestCase):
-    """The risk check, the approval and the simulated execution on the profile."""
+class RouteBase(unittest.TestCase):
+    """Helpers: a temporary trader/ folder on a profile (no tests here)."""
+    doc = DOC
 
     def setUp(self):
         self.r = H.Root(template_policy=True)
-        self.r.write("accounts.json", DOC)
+        self.r.write("accounts.json", self.doc)
         code, out, err = run(H.prop, "--root", self.r.trader, "--now", H.NOW, "init", "--force")
         assert code == 0, out + err
         self.book = POS.Book(self.r.path("state", "positions.journal.jsonl"))
@@ -179,6 +182,11 @@ class Routes(unittest.TestCase):
 
     def record(self, account, pnl):
         run(H.prop, "--root", self.r.trader, "--now", H.NOW, "record", "--account", account, "--pnl", pnl)
+
+
+
+class Routes(RouteBase):
+    """The risk check, the approval and the simulated execution on the profile."""
 
     def test_risk_check_sizes_with_costs(self):
         res = self.check([self.order(qty="2")])

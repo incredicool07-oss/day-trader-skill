@@ -118,6 +118,14 @@ $88 at the stop: 4.4 % of the drawdown left (0.17 % of the nominal balance).
 - `profiles/conservative-sim.accounts.json`: $25 a trade with costs, $50 a day,
   $150 a week, review at $400, two entries a day per account, $150 a day for
   the three together. Copy it to `trader/accounts.json` and run `init --force`.
+- `profiles/risk-0.3pct-sim.accounts.json`: $75 a trade, $150 a day per account,
+  $450 together, two entries a day (weekly and review limits as above). It is
+  the active config; the $25 profile is kept for comparison.
+- `compare --trades FILE --profile A.json --profile B.json`: backtest and Monte
+  Carlo of the profiles on the same historical trades (net P&L, drawdown,
+  losing streaks, share of paths that lose the account or hit the review
+  stop). Synthetic or unsourced trades, and fewer than 100 trades or 40 days,
+  are refused.
 - Firm profiles: `profiles/direct-funding.template.json` has every condition
   null. Fill it only from a firm's official rules; unknown values are read the
   safe way (no sizing, news restricted, automation not allowed).

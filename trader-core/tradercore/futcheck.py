@@ -186,6 +186,16 @@ def _format(o, ctx, trade_date):
             target = C.require_on_tick(str(o.get("take_profit_limit_price")), inst.spec, "target")
         except (C.ContractError, ValueError, TypeError) as e:
             more.append("format: %s" % e)
+        if stop is not None:
+            try:
+                planned = C.dec(str(plan.get("stop")), "plan stop") if plan.get("stop") not in (None, "") else None
+            except (C.ContractError, ValueError):
+                planned = None
+            if planned is None:
+                more.append("stop: the plan has no stop, so the order's stop cannot be checked against it")
+            elif planned != stop:
+                more.append("stop: the order's stop %s is not the plan's %s. Sizing never moves the stop: a "
+                            "closer stop to fit more contracts is refused" % (stop, planned))
     if entry is not None and stop is not None and target is not None and side in ("buy", "sell"):
         if side == "buy" and not (stop < entry < target):
             more.append("bracket: a long needs stop < entry < target (got %s / %s / %s)" % (stop, entry, target))

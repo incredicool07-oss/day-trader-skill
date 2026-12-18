@@ -2,6 +2,15 @@
 
 Cambios de este fork respecto al repositorio original. Solo simulación.
 
+## Fase 1.1, perfil del 0,3 % y comparación de perfiles (18 de diciembre de 2026)
+
+- `trader-prop/profiles/risk-0.3pct-sim.accounts.json` (75 $ / 150 $ / 450 $ / 2 entradas), ahora en
+  `trader/accounts.json`; el perfil de 25 $ se conserva.
+- `trader-risk`: una orden cuyo stop no es el del plan se rechaza (el tamaño nunca mueve el stop).
+- `tradercore/profilesim.py` y `prop.py compare`: backtest + Monte Carlo de perfiles, solo con datos
+  históricos verificables y muestra suficiente.
+- Pruebas: `test_phase11_risk03` (22); las de rutas del perfil de 25 $ comparten auxiliares (`RouteBase`).
+
 ## Fase 1.1, revisión: perfil conservador y cotejo de especificaciones (18 de diciembre de 2026)
 
 - `risk.py`: límite semanal, parada de revisión, `daily_margin_pct`, máximo de entradas por cuenta.

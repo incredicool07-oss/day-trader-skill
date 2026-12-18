@@ -1,10 +1,10 @@
 {
-  "_read_me": "CONSERVATIVE SIMULATION PROFILE (Phase 1.1) for three NOMINAL $50,000 accounts. Internal limits chosen by the user, much tighter than any firm's: $25 risk per trade and account (stop + commissions + fees + spread + slippage), $50 daily loss per account, $150 together, $150 weekly per account, a review stop at $400, two entries a day per account. The drawdown block is the generic template's placeholder, not a firm's rule. Costs are PLACEHOLDERS (verified: false). Simulation only: no credentials ever go in this file.",
+  "_read_me": "0.3 % DAILY RISK SIMULATION PROFILE (Phase 1.1) for three NOMINAL $50,000 accounts: $75 (0.15 %) risk per trade and account, stop + commissions + fees + spread + slippage included; $150 (0.30 %) a day per account; $450 a day for the three together; two entries a day per account. Weekly ($150) and review ($400) limits kept from the conservative profile for now: with $150 a day, one full losing day also uses the whole week. One trade still risks at most 50 % of what is left. The drawdown block is the generic template's placeholder; costs are PLACEHOLDERS. The $25 conservative profile is kept next to it for comparison. Simulation only.",
   "mode": "simulation",
   "accounts": [
     {
       "id": "sim-1",
-      "label": "Simulated 1: conservative profile, nominal $50,000",
+      "label": "Simulated 1: 0.3 % daily risk profile, nominal $50,000",
       "model": "direct",
       "starting_balance": "50000",
       "drawdown": {
@@ -12,7 +12,7 @@
         "amount": "2000",
         "lock_at": "50100"
       },
-      "daily_loss_limit": "50",
+      "daily_loss_limit": "150",
       "allowed_assets": [
         "future"
       ],
@@ -24,11 +24,11 @@
       },
       "risk_policy": {
         "max_risk_pct_of_buffer": "50",
-        "max_risk_usd_per_trade": "25",
+        "max_risk_usd_per_trade": "75",
         "safety_margin_pct": "20",
         "daily_margin_pct": "0",
         "max_trade_share_pct": "50",
-        "_read_me": "$25 per trade is the hard cap, costs included. safety_margin_pct keeps 20 % of the drawdown unused; daily_margin_pct 0 because the $50 daily limit is already an internal one. After a loss the budget only shrinks (it is a share of what is left today, this week and before the review stop): it never grows to win a loss back."
+        "_read_me": "$75 (0.15 % of $50,000) per trade is the hard cap, costs included. Budget = the smaller of $75 and 50 % of what is left today (and this week, and before the review stop): a second trade after a full $75 loss can risk $37.50 at most. daily_margin_pct 0: $150 is already an internal limit. A loss only shrinks the budget."
       },
       "costs": {
         "_read_me": "PLACEHOLDERS, NOT VERIFIED. Slippage raised to 2 ticks a side for this conservative profile. Replace with the firm's or broker's published fees before reading any result as realistic.",
@@ -96,7 +96,7 @@
     },
     {
       "id": "sim-2",
-      "label": "Simulated 2: conservative profile, nominal $50,000",
+      "label": "Simulated 2: 0.3 % daily risk profile, nominal $50,000",
       "model": "direct",
       "starting_balance": "50000",
       "drawdown": {
@@ -104,7 +104,7 @@
         "amount": "2000",
         "lock_at": "50100"
       },
-      "daily_loss_limit": "50",
+      "daily_loss_limit": "150",
       "allowed_assets": [
         "future"
       ],
@@ -116,11 +116,11 @@
       },
       "risk_policy": {
         "max_risk_pct_of_buffer": "50",
-        "max_risk_usd_per_trade": "25",
+        "max_risk_usd_per_trade": "75",
         "safety_margin_pct": "20",
         "daily_margin_pct": "0",
         "max_trade_share_pct": "50",
-        "_read_me": "$25 per trade is the hard cap, costs included. safety_margin_pct keeps 20 % of the drawdown unused; daily_margin_pct 0 because the $50 daily limit is already an internal one. After a loss the budget only shrinks (it is a share of what is left today, this week and before the review stop): it never grows to win a loss back."
+        "_read_me": "$75 (0.15 % of $50,000) per trade is the hard cap, costs included. Budget = the smaller of $75 and 50 % of what is left today (and this week, and before the review stop): a second trade after a full $75 loss can risk $37.50 at most. daily_margin_pct 0: $150 is already an internal limit. A loss only shrinks the budget."
       },
       "costs": {
         "_read_me": "PLACEHOLDERS, NOT VERIFIED. Slippage raised to 2 ticks a side for this conservative profile. Replace with the firm's or broker's published fees before reading any result as realistic.",
@@ -188,7 +188,7 @@
     },
     {
       "id": "sim-3",
-      "label": "Simulated 3: conservative profile, nominal $50,000",
+      "label": "Simulated 3: 0.3 % daily risk profile, nominal $50,000",
       "model": "direct",
       "starting_balance": "50000",
       "drawdown": {
@@ -196,7 +196,7 @@
         "amount": "2000",
         "lock_at": "50100"
       },
-      "daily_loss_limit": "50",
+      "daily_loss_limit": "150",
       "allowed_assets": [
         "future"
       ],
@@ -208,11 +208,11 @@
       },
       "risk_policy": {
         "max_risk_pct_of_buffer": "50",
-        "max_risk_usd_per_trade": "25",
+        "max_risk_usd_per_trade": "75",
         "safety_margin_pct": "20",
         "daily_margin_pct": "0",
         "max_trade_share_pct": "50",
-        "_read_me": "$25 per trade is the hard cap, costs included. safety_margin_pct keeps 20 % of the drawdown unused; daily_margin_pct 0 because the $50 daily limit is already an internal one. After a loss the budget only shrinks (it is a share of what is left today, this week and before the review stop): it never grows to win a loss back."
+        "_read_me": "$75 (0.15 % of $50,000) per trade is the hard cap, costs included. Budget = the smaller of $75 and 50 % of what is left today (and this week, and before the review stop): a second trade after a full $75 loss can risk $37.50 at most. daily_margin_pct 0: $150 is already an internal limit. A loss only shrinks the budget."
       },
       "costs": {
         "_read_me": "PLACEHOLDERS, NOT VERIFIED. Slippage raised to 2 ticks a side for this conservative profile. Replace with the firm's or broker's published fees before reading any result as realistic.",
@@ -281,10 +281,10 @@
   ],
   "portfolio_limits": {
     "_read_me": "the three accounts together",
-    "max_joint_day_loss_usd": "150",
-    "_joint_read_me": "realized loss today across the accounts plus the risk of every open and pending position must fit in $150; at -$150 realized every new entry is blocked; exits stay allowed",
-    "max_combined_risk_usd": "75",
-    "max_correlated_risk_usd": "75",
+    "max_joint_day_loss_usd": "450",
+    "_joint_read_me": "realized loss today across the accounts plus the risk of every open and pending position must fit in $450",
+    "max_combined_risk_usd": "225",
+    "max_correlated_risk_usd": "225",
     "max_group_gross_micros": 9,
     "max_open_positions": 3,
     "max_accounts_same_group": 3
