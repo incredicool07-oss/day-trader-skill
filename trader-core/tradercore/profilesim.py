@@ -23,6 +23,12 @@ Refused, never "analysed":
   * fewer than MIN_TRADES trades or MIN_DAYS trading days: status
     "insufficient_data", no statistics at all.
 
+Phase 2A adds, per profile: net expectancy, profit factor, Sharpe and Sortino
+(tradercore.stats), every losing streak, a chronological out-of-sample split,
+and in the Monte Carlo (10,000 paths by default) the share of paths where a
+payout becomes possible and the expected cost of replacing lost accounts;
+both need a verified firm profile (tradercore.firms), else they say pending.
+
 Monte Carlo resamples whole trading DAYS (a day's trades keep their order)
 with a seeded generator, so a run is repeatable. "Account lost" means the
 balance reached the liquidation level; a review stop pauses the account (the
@@ -42,11 +48,15 @@ from decimal import Decimal
 from . import contracts as C
 from . import costs as CO
 from . import risk as R
+from . import stats as ST
 
 SCHEMA = "tradercore.trades/1"
 MIN_TRADES = 100
 MIN_DAYS = 40
 ACCEPTED = ("historical", "recorded")
+PATHS = 10000
+OOS_FRACTION = "0.3"
+ACCOUNTS = 3
 
 
 class CompareError(ValueError):
@@ -90,8 +100,9 @@ def _days(trades):
     return [out[k] for k in sorted(out)]
 
 
-def run(rules, days, stop_at_review=True):
-    """One account through a sequence of trading days. Returns the metrics."""
+def run(rules, days, stop_at_review=True, payout=None, with_stats=True):
+    """One account through a sequence of trading days. Returns the metrics.
+    payout: verified payout rules (tradercore.firms.payout_rules) or None."""
     rules = copy.deepcopy(rules)
     state = R.new_state(rules)
     start = _d(rules["starting_balance"], "start")
@@ -105,10 +116,13 @@ def run(rules, days, stop_at_review=True):
     lost = review = None
     cap_entries = rules.get("max_trades_per_day")
     risks = []
+    trade_pnls, day_pnls = [], []
+    tracker = ST.PayoutTracker(payout, start) if payout else None
     n = 0
     for day_trades in days:
         td = day_trades[0]["trade_date"]
         entries = 0
+        day_pnl = Decimal(0)
         for t in day_trades:
             n += 1
             if cap_entries is not None and entries >= int(cap_entries):
@@ -132,6 +146,8 @@ def run(rules, days, stop_at_review=True):
             pnl = g - c
             gross += g
             costs += c
+            trade_pnls.append(pnl)
+            day_pnl += pnl
             risks.append(_d(d["max_loss_usd"], "risk"))
             state = R.record_pnl(rules, state, str(pnl), td)
             entries += 1
@@ -152,20 +168,46 @@ def run(rules, days, stop_at_review=True):
                 review = n
                 if stop_at_review:
                     break
+        day_pnls.append(day_pnl)
         if lost or (review and stop_at_review):
             break
         state = R.close_day(rules, state, td)
         if state.get("breached"):
             lost = n
             break
+        if tracker is not None:
+            tracker.close_day(day_pnl, state["balance"], traded=entries > 0)
     bal = _d(state["balance"], "bal")
-    return {"trades_seen": n, "trades_taken": taken, "wins": wins, "skipped": skipped,
-            "gross_usd": str(gross), "costs_usd": str(costs), "net_usd": str(bal - start),
-            "max_drawdown_usd": str(max_dd), "worst_losing_streak": worst_streak,
-            "days_locked": len(locked_days), "weeks_locked": len(locked_weeks),
-            "account_lost_at_trade": lost, "review_stop_at_trade": review,
-            "avg_risk_usd": str((sum(risks, Decimal(0)) / len(risks)).quantize(Decimal("0.01"))) if risks else None,
-            "max_risk_usd": str(max(risks)) if risks else None}
+    out = {"trades_seen": n, "trades_taken": taken, "wins": wins, "skipped": skipped,
+           "gross_usd": str(gross), "costs_usd": str(costs), "net_usd": str(bal - start),
+           "max_drawdown_usd": str(max_dd), "worst_losing_streak": worst_streak,
+           "days_locked": len(locked_days), "weeks_locked": len(locked_weeks),
+           "account_lost_at_trade": lost, "review_stop_at_trade": review,
+           "avg_risk_usd": str((sum(risks, Decimal(0)) / len(risks)).quantize(Decimal("0.01"))) if risks else None,
+           "max_risk_usd": str(max(risks)) if risks else None,
+           "payout_possible_on_day": tracker.reached_on_day if tracker is not None else None}
+    if with_stats:
+        out["stats"] = ST.summary(trade_pnls, day_pnls, start)
+    return out
+
+
+def out_of_sample(rules, days, fraction=OOS_FRACTION, payout=None):
+    """Chronological split: the first (1 - fraction) of the days is in-sample,
+    the rest out-of-sample, each on a fresh account. The trading rule must have
+    been fixed before the out-of-sample days were looked at; this only reports."""
+    f = Decimal(str(fraction))
+    if not Decimal(0) < f < Decimal(1):
+        raise CompareError("the out-of-sample fraction must be between 0 and 1")
+    cut = int(len(days) * (1 - f))
+    if cut < 1 or cut >= len(days):
+        raise CompareError("too few days to split")
+    ins, oos = run(rules, days[:cut], payout=payout), run(rules, days[cut:], payout=payout)
+    e_in, e_out = ins["stats"]["expectancy_usd"], oos["stats"]["expectancy_usd"]
+    return {"split": "chronological", "in_sample_days": cut, "out_of_sample_days": len(days) - cut,
+            "first_out_of_sample_day": days[cut][0]["trade_date"], "in_sample": ins, "out_of_sample": oos,
+            "expectancy_in_usd": e_in, "expectancy_out_usd": e_out,
+            "out_of_sample_negative": e_out is not None and Decimal(e_out) <= 0,
+            "note": "a rule tuned on the in-sample part that loses out of sample is not an edge"}
 
 
 def _pct(values, q):
@@ -176,11 +218,12 @@ def _pct(values, q):
     return v[k]
 
 
-def monte_carlo(rules, days, paths=2000, horizon_days=None, seed=1, stop_at_review=True):
+def monte_carlo(rules, days, paths=PATHS, horizon_days=None, seed=1, stop_at_review=True, payout=None,
+                replacement_fee_usd=None, accounts=ACCOUNTS):
     rng = random.Random(seed)
     h = int(horizon_days or len(days))
-    nets, dds, streaks = [], [], []
-    lost = review = negative = 0
+    nets, dds, streaks, pay_days = [], [], [], []
+    lost = review = negative = paid = 0
     base = datetime.date(2001, 1, 1)
     for _ in range(int(paths)):
         seq = []
@@ -188,7 +231,7 @@ def monte_carlo(rules, days, paths=2000, horizon_days=None, seed=1, stop_at_revi
             day = rng.choice(days)
             td = (base + datetime.timedelta(days=7 * (k // 5) + (k % 5))).isoformat()   # Mon..Fri weeks
             seq.append([dict(t, trade_date=td) for t in day])
-        m = run(rules, seq, stop_at_review)
+        m = run(rules, seq, stop_at_review, payout=payout, with_stats=False)
         net = _d(m["net_usd"], "net")
         nets.append(net)
         dds.append(_d(m["max_drawdown_usd"], "dd"))
@@ -196,25 +239,49 @@ def monte_carlo(rules, days, paths=2000, horizon_days=None, seed=1, stop_at_revi
         lost += 1 if m["account_lost_at_trade"] else 0
         review += 1 if m["review_stop_at_trade"] else 0
         negative += 1 if net < 0 else 0
+        if m["payout_possible_on_day"] is not None:
+            paid += 1
+            pay_days.append(m["payout_possible_on_day"])
     P = Decimal(int(paths))
 
     def pr(x):
         return str((Decimal(x) * 100 / P).quantize(Decimal("0.1")))
-    return {"paths": int(paths), "horizon_days": h, "seed": seed,
-            "net_usd": {"p5": str(_pct(nets, 0.05)), "p50": str(_pct(nets, 0.5)), "p95": str(_pct(nets, 0.95))},
-            "max_drawdown_usd": {"p50": str(_pct(dds, 0.5)), "p95": str(_pct(dds, 0.95)), "max": str(max(dds))},
-            "worst_losing_streak": {"p50": _pct(streaks, 0.5), "p95": _pct(streaks, 0.95), "max": max(streaks)},
-            "pct_paths_account_lost": pr(lost), "pct_paths_review_stop": pr(review),
-            "pct_paths_net_negative": pr(negative),
-            "risk_of_ruin_pct": pr(lost),
-            "note": "ruin = liquidation level reached within the horizon; same signal on three accounts: "
-                    "the chance of losing all three equals the chance of losing one"}
+    out = {"paths": int(paths), "horizon_days": h, "seed": seed,
+           "net_usd": {"p5": str(_pct(nets, 0.05)), "p50": str(_pct(nets, 0.5)), "p95": str(_pct(nets, 0.95))},
+           "max_drawdown_usd": {"p50": str(_pct(dds, 0.5)), "p95": str(_pct(dds, 0.95)), "max": str(max(dds))},
+           "worst_losing_streak": {"p50": _pct(streaks, 0.5), "p95": _pct(streaks, 0.95), "max": max(streaks)},
+           "pct_paths_account_lost": pr(lost), "pct_paths_review_stop": pr(review),
+           "pct_paths_net_negative": pr(negative),
+           "risk_of_ruin_pct": pr(lost),
+           "accounts": int(accounts), "independent_accounts": False,
+           "note": "ruin = liquidation level reached within the horizon; same signal on three accounts: "
+                   "the chance of losing all three equals the chance of losing one"}
+    if payout:
+        out["pct_paths_payout_possible"] = pr(paid)
+        out["payout_day"] = {"p50": _pct(pay_days, 0.5), "p95": _pct(pay_days, 0.95)} if pay_days else None
+    else:
+        out["pct_paths_payout_possible"] = None
+        out["payout_note"] = "pending: needs the firm's verified payout rules"
+    if replacement_fee_usd is not None:
+        fee = _d(replacement_fee_usd, "fee")
+        # replicated accounts are lost together: one loss replaces all of them
+        exp = (fee * int(accounts) * Decimal(lost) / P).quantize(Decimal("0.01"))
+        out["replacement_cost_usd"] = {"fee_per_account": str(fee), "if_lost_all_accounts": str(fee * int(accounts)),
+                                       "expected_over_horizon": str(exp)}
+    else:
+        out["replacement_cost_usd"] = None
+        out["replacement_note"] = "pending: needs the firm's verified evaluation and activation fees"
+    return out
 
 
-def compare(doc, profiles, paths=2000, seed=1, horizon_days=None, allow_synthetic=False,
-            min_trades=MIN_TRADES, min_days=MIN_DAYS):
+def compare(doc, profiles, paths=PATHS, seed=1, horizon_days=None, allow_synthetic=False,
+            min_trades=MIN_TRADES, min_days=MIN_DAYS, payout=None, replacement_fee_usd=None,
+            oos_fraction=OOS_FRACTION, independent_accounts=False):
     """profiles: {name: accounts document}. Uses each profile's first account
     (the three are identical on the same signal)."""
+    if independent_accounts:
+        raise CompareError("the three accounts replicate ONE signal: they are one strategy, never three "
+                           "independent ones")
     status, evidence, note = check_data(doc, allow_synthetic, min_trades, min_days)
     out = {"status": status, "evidence": evidence, "note": note, "simulation": True,
            "provenance": doc.get("provenance"), "profiles": {}}
@@ -230,6 +297,9 @@ def compare(doc, profiles, paths=2000, seed=1, horizon_days=None, allow_syntheti
     for name, pdoc in sorted(profiles.items()):
         rules = pdoc["accounts"][0]
         R.validate_rules(rules)
-        out["profiles"][name] = {"backtest": run(rules, days),
-                                 "monte_carlo": monte_carlo(rules, days, paths, horizon_days, seed)}
+        out["profiles"][name] = {"backtest": run(rules, days, payout=payout),
+                                 "out_of_sample": out_of_sample(rules, days, oos_fraction, payout),
+                                 "monte_carlo": monte_carlo(rules, days, paths, horizon_days, seed, payout=payout,
+                                                            replacement_fee_usd=replacement_fee_usd,
+                                                            accounts=len(pdoc["accounts"]))}
     return out

@@ -2,6 +2,24 @@
 
 Cambios de este fork respecto al repositorio original. Solo simulación.
 
+## Fase 2A: datos, calidad, experimentos, empresas y estadística (22 de diciembre de 2026)
+
+- `tradercore/databento.py`: API oficial de Databento (GLBX.MDP3; ohlcv-1m, trades, mbp-1, mbp-10, mbo,
+  definition, status, statistics), `metadata.get_cost`, presupuestos de 6/12/24/60 meses y bloqueo de
+  gasto con presupuesto 0 USD. No se ha hecho ninguna llamada.
+- `tradercore/datastore.py`: Parquet por día con manifiesto y SHA-256 (`pyarrow` opcional).
+- `tradercore/dataquality.py` y `tradercore/holidays.py`: controles de calidad y clasificación de huecos
+  (sin negociación frente a fallo de suministro); festivos NYSE por reglas.
+- `trader-contracts/data.py`: `plan`, `estimate`, `condition`, `download` (rechazada), `check`, `store`.
+- Perfil C (`risk-0.3pct-weekly300-compare.accounts.json`, solo comparación) y `experiments.json`. B sigue
+  activo, con el semanal en 150 USD.
+- `tradercore/firms.py` y siete perfiles de empresa en `trader-prop/profiles/firms/`, todos pendientes;
+  `prop.py firms`.
+- `tradercore/stats.py` y `profilesim`: esperanza, profit factor, Sharpe, Sortino, rachas, fuera de
+  muestra, retiradas, coste de reposición, 10.000 trayectorias. `compare --firm`.
+- Pruebas: `test_phase2a_data` (32) y `test_phase2a_models` (22). La prueba de red de la fase 0 admite
+  solo `databento.py`.
+
 ## Fase 1.1, perfil del 0,3 % y comparación de perfiles (18 de diciembre de 2026)
 
 - `trader-prop/profiles/risk-0.3pct-sim.accounts.json` (75 $ / 150 $ / 450 $ / 2 entradas), ahora en

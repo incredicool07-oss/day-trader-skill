@@ -37,6 +37,7 @@ from tradercore import safety as F     # noqa: E402
 from tradercore import session as S    # noqa: E402
 from tradercore import simrun as SR    # noqa: E402
 from tradercore import profilesim as PS  # noqa: E402
+from tradercore import firms as FI       # noqa: E402
 
 EXAMPLE = os.path.join(HERE, "accounts.example.json")
 
@@ -67,6 +68,9 @@ def load_config(p):
     cfg = F.read_json(p["config"])
     if cfg.get("mode") != "simulation":
         raise PropError("trader/accounts.json must say \"mode\": \"simulation\"; this tool is simulation only")
+    if cfg.get("use") == "comparison_only":
+        raise PropError("trader/accounts.json is a comparison-only profile (experiment %s): it can be compared with "
+                        "prop.py compare, never used as the active config" % cfg.get("experiment"))
     ids = [x["id"] for x in cfg.get("accounts", [])]
     if len(ids) != len(set(ids)) or not ids:
         raise PropError("account ids must be present and unique")
@@ -379,8 +383,16 @@ def cmd_compare(a, p):
     profiles = {}
     for path in a.profile:
         profiles[os.path.splitext(os.path.basename(path))[0]] = F.read_json(path)
+    payout = fee = None
+    if a.firm:
+        try:
+            firm = FI.validate(F.read_json(a.firm))
+        except FI.FirmError as e:
+            raise PropError("firm profile refused: %s" % e)
+        payout, fee = FI.payout_rules(firm), FI.replacement_fee(firm)
     try:
-        rep = PS.compare(doc, profiles, paths=a.paths, seed=a.seed, horizon_days=a.horizon_days)
+        rep = PS.compare(doc, profiles, paths=a.paths, seed=a.seed, horizon_days=a.horizon_days, payout=payout,
+                         replacement_fee_usd=fee, oos_fraction=a.oos_fraction)
     except PS.CompareError as e:
         raise PropError("not compared: %s" % e)
     if a.json:
@@ -401,7 +413,46 @@ def cmd_compare(a, p):
                                  m["net_usd"]["p95"], m["max_drawdown_usd"]["p95"], m["worst_losing_streak"]["p95"]))
         print("  account lost in %s %% of paths (risk of ruin), review stop in %s %%, net negative in %s %%"
               % (m["pct_paths_account_lost"], m["pct_paths_review_stop"], m["pct_paths_net_negative"]))
+        st, o = b["stats"], x["out_of_sample"]
+        print("  per trade  expectancy $%s, profit factor %s, win rate %s %%, Sharpe %s, Sortino %s"
+              % (st["expectancy_usd"], st["profit_factor"], st["win_rate_pct"], st["sharpe_annual"],
+                 st["sortino_annual"]))
+        print("  out of sample (from %s, %d days): expectancy $%s vs $%s in sample%s"
+              % (o["first_out_of_sample_day"], o["out_of_sample_days"], o["expectancy_out_usd"],
+                 o["expectancy_in_usd"], "  NEGATIVE OUT OF SAMPLE" if o["out_of_sample_negative"] else ""))
+        print("  payout possible in %s; replacement cost %s"
+              % ("%s %% of paths" % m["pct_paths_payout_possible"] if m["pct_paths_payout_possible"] is not None
+                 else m["payout_note"],
+                 "$%s expected" % m["replacement_cost_usd"]["expected_over_horizon"] if m["replacement_cost_usd"]
+                 else m["replacement_note"]))
     print("\nPast trades resampled are not a forecast. Simulation only.")
+    return 0
+
+
+def cmd_firms(a, p):
+    """Firm profiles: pending fields and the ranking on verified values only."""
+    try:
+        docs = FI.load_dir(a.dir)
+    except FI.FirmError as e:
+        raise PropError("firm profile refused: %s" % e)
+    rep = FI.rank(docs)
+    rep["pending"] = dict((d["plan"], len(FI.pending(d))) for d in docs)
+    if a.json:
+        print(json.dumps(rep, indent=2))
+        return 0
+    print("Funded-account firms (simulation: nothing is bought or connected). Criteria: %s." % rep["criteria"])
+    for d in docs:
+        n = len(FI.pending(d))
+        print("  %-22s %s, %d of %d fields pending" % (d["plan"], d["status"], n, len(FI.FIELD_NAMES)))
+    if rep["ranked"]:
+        print("Ranking:")
+        for i, r in enumerate(rep["ranked"], 1):
+            print("  %d. %s: $%s to start 3 accounts + $%s a month, %d restrictions"
+                  % (i, r["plan"], r["to_start_usd"], r["monthly_usd"], r["restrictions"]))
+    for x in rep["excluded"]:
+        print("  excluded %s: %s" % (x["plan"], "; ".join(x["why"])))
+    if not rep["ranked"]:
+        print("No ranking: no plan has its conditions verified. Fill the fields from each firm's own pages.")
     return 0
 
 
@@ -450,9 +501,14 @@ def build():
     p = sub.add_parser("compare", help="backtest + Monte Carlo of risk profiles on the same historical trades")
     p.add_argument("--trades", required=True, help="a tradercore.trades/1 file from verifiable historical data")
     p.add_argument("--profile", action="append", required=True, help="an accounts file; give two or more")
-    p.add_argument("--paths", type=int, default=2000)
+    p.add_argument("--paths", type=int, default=PS.PATHS)
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--horizon-days", type=int)
+    p.add_argument("--firm", help="a firm profile (profiles/firms/*.firm.json) for payouts and replacement cost")
+    p.add_argument("--oos-fraction", default=PS.OOS_FRACTION, help="last share of days kept out of sample")
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("firms", help="funded-account firm profiles: what is pending, and the ranking")
+    p.add_argument("--dir", default=os.path.join(HERE, "profiles", "firms"))
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("review-done", help="after a review stop: the user reviewed the account")
     p.add_argument("--account", required=True)
@@ -472,7 +528,7 @@ def main(argv=None):
     p = paths(a.root)
     fn = {"init": cmd_init, "status": cmd_status, "size": cmd_size, "record": cmd_record,
           "close-day": cmd_close_day, "kill": cmd_kill, "stress": cmd_stress, "ledger": cmd_ledger,
-          "positions": cmd_positions, "mark": cmd_mark, "recover": cmd_recover, "cancel-lost": cmd_cancel_lost, "review-done": cmd_review_done, "compare": cmd_compare}[a.cmd]
+          "positions": cmd_positions, "mark": cmd_mark, "recover": cmd_recover, "cancel-lost": cmd_cancel_lost, "review-done": cmd_review_done, "compare": cmd_compare, "firms": cmd_firms}[a.cmd]
     try:
         return fn(a, p)
     except (PropError, R.RiskError, C.ContractError, S.SessionError, F.SafetyError, PC.PropContextError,

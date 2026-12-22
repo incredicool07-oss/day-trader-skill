@@ -173,6 +173,12 @@ config with `"paper": false` makes trader-risk BLOCK every order and
 trader-broker refuse to record a yes. Keys live in environment variables,
 never in the chat. See `docs/FASE-1.1.md`.
 
+**Historical data spends nothing without your budget.** Phase 2A prepares
+Databento's official API (`trader-contracts/data.py`), but the authorized
+budget is 0 USD and every download is refused before anything is sent. The
+Databento key comes from the `DATABENTO_API_KEY` environment variable or the
+environment's credential form, never the chat. See `docs/FASE-2A.md`.
+
 **The Time Machine is a simulation, not a prediction.** It is built from the
 stock's own last 60 days of 5-minute bars. The future can do things those 60
 days never did: an earnings report, a halt, a headline. Treat its odds as a

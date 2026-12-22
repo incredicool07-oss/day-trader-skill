@@ -1,0 +1,294 @@
+{
+  "_read_me": "PROFILE C, COMPARISON ONLY (Phase 2A). Identical to profile B (0.3 % daily risk: $75 per trade, $150 a day per account, $450 a day for the three, two entries a day, $400 review stop) except the WEEKLY limit: $300 instead of $150. It exists only to be compared with A and B by prop.py compare. It can never be the active config: trader-prop, trader-budget and trader-risk refuse a file that says \"use\": \"comparison_only\". The drawdown block and the costs are the same placeholders as B. Simulation only.",
+  "use": "comparison_only",
+  "experiment": "C",
+  "mode": "simulation",
+  "accounts": [
+    {
+      "id": "sim-1",
+      "label": "Simulated 1: profile C (comparison only): 0.3 % daily, $300 weekly, nominal $50,000",
+      "model": "direct",
+      "starting_balance": "50000",
+      "drawdown": {
+        "type": "trailing_eod",
+        "amount": "2000",
+        "lock_at": "50100"
+      },
+      "daily_loss_limit": "150",
+      "allowed_assets": [
+        "future"
+      ],
+      "max_contracts": {
+        "MNQ": 3,
+        "MES": 2,
+        "NQ": 0,
+        "ES": 0
+      },
+      "risk_policy": {
+        "max_risk_pct_of_buffer": "50",
+        "max_risk_usd_per_trade": "75",
+        "safety_margin_pct": "20",
+        "daily_margin_pct": "0",
+        "max_trade_share_pct": "50",
+        "_read_me": "$75 (0.15 % of $50,000) per trade is the hard cap, costs included. Budget = the smaller of $75 and 50 % of what is left today (and this week, and before the review stop): a second trade after a full $75 loss can risk $37.50 at most. daily_margin_pct 0: $150 is already an internal limit. A loss only shrinks the budget."
+      },
+      "costs": {
+        "_read_me": "PLACEHOLDERS, NOT VERIFIED. Slippage raised to 2 ticks a side for this conservative profile. Replace with the firm's or broker's published fees before reading any result as realistic.",
+        "MNQ": {
+          "commission_open": "0.50",
+          "commission_close": "0.50",
+          "exchange_fees_per_side": "0.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 2,
+          "verified": false,
+          "source": null
+        },
+        "MES": {
+          "commission_open": "0.50",
+          "commission_close": "0.50",
+          "exchange_fees_per_side": "0.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 2,
+          "verified": false,
+          "source": null
+        },
+        "NQ": {
+          "commission_open": "2.50",
+          "commission_close": "2.50",
+          "exchange_fees_per_side": "1.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 2,
+          "verified": false,
+          "source": null
+        },
+        "ES": {
+          "commission_open": "2.50",
+          "commission_close": "2.50",
+          "exchange_fees_per_side": "1.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 2,
+          "verified": false,
+          "source": null
+        }
+      },
+      "payout": {
+        "profit_split_pct": "90"
+      },
+      "max_contracts_per_trade": {
+        "_read_me": "hard cap per order; NQ and ES are 0: their smallest stop already costs more than $25",
+        "MNQ": 3,
+        "MES": 2,
+        "NQ": 0,
+        "ES": 0
+      },
+      "min_stop_ticks": {
+        "_read_me": "a stop closer than this is refused",
+        "MNQ": 8,
+        "MES": 4,
+        "NQ": 8,
+        "ES": 4
+      },
+      "weekly_loss_limit": "300",
+      "review_stop_usd": "400",
+      "max_trades_per_day": 2
+    },
+    {
+      "id": "sim-2",
+      "label": "Simulated 2: profile C (comparison only): 0.3 % daily, $300 weekly, nominal $50,000",
+      "model": "direct",
+      "starting_balance": "50000",
+      "drawdown": {
+        "type": "trailing_eod",
+        "amount": "2000",
+        "lock_at": "50100"
+      },
+      "daily_loss_limit": "150",
+      "allowed_assets": [
+        "future"
+      ],
+      "max_contracts": {
+        "MNQ": 3,
+        "MES": 2,
+        "NQ": 0,
+        "ES": 0
+      },
+      "risk_policy": {
+        "max_risk_pct_of_buffer": "50",
+        "max_risk_usd_per_trade": "75",
+        "safety_margin_pct": "20",
+        "daily_margin_pct": "0",
+        "max_trade_share_pct": "50",
+        "_read_me": "$75 (0.15 % of $50,000) per trade is the hard cap, costs included. Budget = the smaller of $75 and 50 % of what is left today (and this week, and before the review stop): a second trade after a full $75 loss can risk $37.50 at most. daily_margin_pct 0: $150 is already an internal limit. A loss only shrinks the budget."
+      },
+      "costs": {
+        "_read_me": "PLACEHOLDERS, NOT VERIFIED. Slippage raised to 2 ticks a side for this conservative profile. Replace with the firm's or broker's published fees before reading any result as realistic.",
+        "MNQ": {
+          "commission_open": "0.50",
+          "commission_close": "0.50",
+          "exchange_fees_per_side": "0.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 2,
+          "verified": false,
+          "source": null
+        },
+        "MES": {
+          "commission_open": "0.50",
+          "commission_close": "0.50",
+          "exchange_fees_per_side": "0.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 2,
+          "verified": false,
+          "source": null
+        },
+        "NQ": {
+          "commission_open": "2.50",
+          "commission_close": "2.50",
+          "exchange_fees_per_side": "1.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 2,
+          "verified": false,
+          "source": null
+        },
+        "ES": {
+          "commission_open": "2.50",
+          "commission_close": "2.50",
+          "exchange_fees_per_side": "1.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 2,
+          "verified": false,
+          "source": null
+        }
+      },
+      "payout": {
+        "profit_split_pct": "90"
+      },
+      "max_contracts_per_trade": {
+        "_read_me": "hard cap per order; NQ and ES are 0: their smallest stop already costs more than $25",
+        "MNQ": 3,
+        "MES": 2,
+        "NQ": 0,
+        "ES": 0
+      },
+      "min_stop_ticks": {
+        "_read_me": "a stop closer than this is refused",
+        "MNQ": 8,
+        "MES": 4,
+        "NQ": 8,
+        "ES": 4
+      },
+      "weekly_loss_limit": "300",
+      "review_stop_usd": "400",
+      "max_trades_per_day": 2
+    },
+    {
+      "id": "sim-3",
+      "label": "Simulated 3: profile C (comparison only): 0.3 % daily, $300 weekly, nominal $50,000",
+      "model": "direct",
+      "starting_balance": "50000",
+      "drawdown": {
+        "type": "trailing_eod",
+        "amount": "2000",
+        "lock_at": "50100"
+      },
+      "daily_loss_limit": "150",
+      "allowed_assets": [
+        "future"
+      ],
+      "max_contracts": {
+        "MNQ": 3,
+        "MES": 2,
+        "NQ": 0,
+        "ES": 0
+      },
+      "risk_policy": {
+        "max_risk_pct_of_buffer": "50",
+        "max_risk_usd_per_trade": "75",
+        "safety_margin_pct": "20",
+        "daily_margin_pct": "0",
+        "max_trade_share_pct": "50",
+        "_read_me": "$75 (0.15 % of $50,000) per trade is the hard cap, costs included. Budget = the smaller of $75 and 50 % of what is left today (and this week, and before the review stop): a second trade after a full $75 loss can risk $37.50 at most. daily_margin_pct 0: $150 is already an internal limit. A loss only shrinks the budget."
+      },
+      "costs": {
+        "_read_me": "PLACEHOLDERS, NOT VERIFIED. Slippage raised to 2 ticks a side for this conservative profile. Replace with the firm's or broker's published fees before reading any result as realistic.",
+        "MNQ": {
+          "commission_open": "0.50",
+          "commission_close": "0.50",
+          "exchange_fees_per_side": "0.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 2,
+          "verified": false,
+          "source": null
+        },
+        "MES": {
+          "commission_open": "0.50",
+          "commission_close": "0.50",
+          "exchange_fees_per_side": "0.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 2,
+          "verified": false,
+          "source": null
+        },
+        "NQ": {
+          "commission_open": "2.50",
+          "commission_close": "2.50",
+          "exchange_fees_per_side": "1.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 2,
+          "verified": false,
+          "source": null
+        },
+        "ES": {
+          "commission_open": "2.50",
+          "commission_close": "2.50",
+          "exchange_fees_per_side": "1.50",
+          "regulatory_fees_per_side": "0.02",
+          "spread_ticks": 1,
+          "slippage_ticks": 2,
+          "verified": false,
+          "source": null
+        }
+      },
+      "payout": {
+        "profit_split_pct": "90"
+      },
+      "max_contracts_per_trade": {
+        "_read_me": "hard cap per order; NQ and ES are 0: their smallest stop already costs more than $25",
+        "MNQ": 3,
+        "MES": 2,
+        "NQ": 0,
+        "ES": 0
+      },
+      "min_stop_ticks": {
+        "_read_me": "a stop closer than this is refused",
+        "MNQ": 8,
+        "MES": 4,
+        "NQ": 8,
+        "ES": 4
+      },
+      "weekly_loss_limit": "300",
+      "review_stop_usd": "400",
+      "max_trades_per_day": 2
+    }
+  ],
+  "portfolio_limits": {
+    "_read_me": "the three accounts together",
+    "max_joint_day_loss_usd": "450",
+    "_joint_read_me": "realized loss today across the accounts plus the risk of every open and pending position must fit in $450",
+    "max_combined_risk_usd": "225",
+    "max_correlated_risk_usd": "225",
+    "max_group_gross_micros": 9,
+    "max_open_positions": 3,
+    "max_accounts_same_group": 3
+  }
+}

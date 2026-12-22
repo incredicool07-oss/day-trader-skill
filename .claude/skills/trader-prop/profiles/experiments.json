@@ -1,0 +1,24 @@
+{
+  "_read_me": "Phase 2A risk experiments. A and B are real profiles that can be installed as trader/accounts.json; B is the active one. C is for comparison only and is refused as an active config. The active weekly limit stays $150 (A and B). No result of any profile is shown without verifiable historical trades.",
+  "active": "B",
+  "profiles": {
+    "A": {
+      "file": "conservative-sim.accounts.json",
+      "per_trade_usd": "25",
+      "weekly_usd": "150",
+      "role": "comparison"
+    },
+    "B": {
+      "file": "risk-0.3pct-sim.accounts.json",
+      "per_trade_usd": "75",
+      "weekly_usd": "150",
+      "role": "active"
+    },
+    "C": {
+      "file": "risk-0.3pct-weekly300-compare.accounts.json",
+      "per_trade_usd": "75",
+      "weekly_usd": "300",
+      "role": "comparison_only"
+    }
+  }
+}

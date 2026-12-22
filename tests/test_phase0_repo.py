@@ -70,6 +70,17 @@ class NewSkills(unittest.TestCase):
                 with open(path, encoding="utf-8") as fh:
                     src = fh.read()
                 rel = os.path.relpath(path, ROOT)
+                if rel == os.path.join("trader-core", "tradercore", "databento.py"):
+                    # Phase 2A: the one module the user authorised to reach the network, and
+                    # only Databento's historical gateway; no broker, no other host, no download
+                    # without the money guard (tests/test_phase2a_data.py).
+                    hosts = set(re.findall(r"https?://([\w.-]+)", src))
+                    self.assertEqual(hosts, {"hist.databento.com"}, rel)
+                    self.assertNotIn("alpaca", src.lower(), rel)
+                    for bad in ("http.client", "socket", "subprocess", "/orders", "place_", "submit_order"):
+                        self.assertNotIn(bad, src, rel)
+                    self.assertEqual(src.count("guard.check("), 1, rel)
+                    continue
                 for bad in ("urllib", "http.client", "socket", "requests", "subprocess", "alpaca"):
                     if bad == "alpaca" and rel == os.path.join("trader-core", "tradercore", "feeds.py"):
                         # Phase 1.1: the market-DATA adapter names its provider. It may never

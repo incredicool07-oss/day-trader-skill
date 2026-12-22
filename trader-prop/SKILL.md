@@ -130,6 +130,31 @@ $88 at the stop: 4.4 % of the drawdown left (0.17 % of the nominal balance).
   null. Fill it only from a firm's official rules; unknown values are read the
   safe way (no sizing, news restricted, automation not allowed).
 
+## Phase 2A: experiments, firms and statistics
+
+- Profiles for comparison (`profiles/experiments.json`): A is $25 a trade and
+  $150 a week; B is $75 a trade and $150 a week, the active config; C is $75 a
+  trade and $300 a week, comparison only. A file that says
+  `"use": "comparison_only"` is refused as `trader/accounts.json` by every
+  tool. Never raise the active weekly limit without the user.
+- Firm profiles (`profiles/firms/*.firm.json`): LucidFlex, LucidDirect,
+  Tradeify Growth, Tradeify Lightning, Upcomers Futures, Apex Trader Funding
+  and Topstep. Every condition is pending: a value needs the page it was read
+  from and a date. `prop.py firms` lists what is missing and ranks only plans
+  whose conditions are verified (automation and copying across one's own
+  accounts allowed, at least 3 accounts, then cost, restrictions,
+  commissions). A firm's rules can only tighten the user's own limits.
+- `compare` now also reports, per profile: net expectancy per trade, profit
+  factor, win rate, Sharpe and Sortino (daily, annualised), every losing
+  streak, an out-of-sample split (the last 30 % of days), and a Monte Carlo of
+  10,000 paths by default with the risk of ruin, the share of paths where a
+  payout becomes possible and the expected cost of replacing lost accounts.
+  Payouts and replacement cost need a firm profile with verified values
+  (`--firm`); otherwise they say pending.
+- The three accounts replicate one signal: they are never treated as three
+  independent strategies. Losing one means losing all three.
+- No profitability figure is ever shown without verifiable historical trades.
+
 ## Safety
 
 - Simulation only. This skill never talks to a broker and never places an

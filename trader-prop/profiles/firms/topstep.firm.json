@@ -1,0 +1,160 @@
+{
+  "_read_me": "Funded-account profile for Topstep (Topstep), $50,000 account. EVERY value is pending: fill each field from the firm's own current page, with that page's address in source and the date in verified_on. A value without a source is refused. Simulation only: nothing here buys, opens or connects an account.",
+  "schema": "tradercore.firm/1",
+  "key": "topstep",
+  "firm": "Topstep",
+  "plan": "Topstep",
+  "status": "unverified",
+  "official_site": {
+    "value": null,
+    "source": null,
+    "verified_on": null
+  },
+  "fields": {
+    "account_size_usd": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "funding_model": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "evaluation_fee_usd": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "activation_fee_usd": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "monthly_fee_usd": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "reset_fee_usd": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "commission_round_turn_micro_usd": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "commission_round_turn_mini_usd": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "profit_target_usd": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "drawdown_type": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "drawdown_usd": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "drawdown_stops_trailing_at_usd": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "daily_loss_limit_usd": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "max_contracts_minis": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "max_contracts_micros": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "consistency_rule_pct": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "min_trading_days": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "news_trading_restricted": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "payout_min_days": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "payout_min_winning_days": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "payout_winning_day_min_usd": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "payout_buffer_usd": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "payout_profit_split_pct": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "payout_max_usd": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "payout_frequency": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "automation_allowed": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "copy_trading_own_accounts_allowed": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "max_accounts_per_person": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    },
+    "platforms": {
+      "value": null,
+      "source": null,
+      "verified_on": null
+    }
+  }
+}

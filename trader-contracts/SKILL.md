@@ -82,6 +82,40 @@ Codes look like `MESZ26`; `MESZ6` and `MESZ2026` are read the same way.
   table, say so.
 - Dates and times are New York time. Say which time zone you mean.
 
+## Phase 2A: historical data (Databento), checks and storage
+
+`data.py` prepares the official Databento historical API for CME Globex
+(dataset GLBX.MDP3) on MNQ, MES, NQ and ES: one-minute bars (ohlcv-1m), every
+trade (trades), best bid and ask (mbp-1), 10 book levels (mbp-10), every order
+(mbo), plus definitions and trading status. The endpoint names and fields come
+from Databento's official Python client; no call has been made yet.
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/data.py" plan            # 6, 12, 24, 60 month budgets: all "pending", nothing sent
+python3 "${CLAUDE_SKILL_DIR}/data.py" estimate        # metadata.get_cost; needs the user's key
+python3 "${CLAUDE_SKILL_DIR}/data.py" check --csv bars.csv --root-symbol MNQ --quotes mbp1.csv
+python3 "${CLAUDE_SKILL_DIR}/data.py" store --csv bars.csv --schema ohlcv-1m --symbol MNQ.v.0 --day 2026-12-18 --source "..."
+```
+
+- Money: the authorized budget is 0 USD. `download` is refused before anything
+  is sent unless `trader/data/databento.json` enables downloads, sets a budget
+  above 0, a cost was quoted first and it fits. Never raise the budget for the
+  user; only the user edits that file.
+- The key: only from the environment variable `DATABENTO_API_KEY` or the
+  environment's credential form. Never ask for it in the chat, never write it
+  to a file, never print it.
+- Checks (`check`): duplicates, out-of-order times, impossible bars, prices
+  off the tick grid, bars in the halt or the weekend, holidays and early
+  closes (CME hours unverified), late records, a stale feed, data after a
+  contract's expiry, rolls of a continuous series and the price jump at each.
+- A missing minute is classified, never assumed: `no_trades` only when quotes
+  prove the book was live, `feed_failure` when the vendor marks the day or
+  the tick feed has a sequence hole, `feed_failure_suspected` when every
+  instrument is silent in regular hours, `trading_halt`, `holiday_unverified`,
+  or `unexplained`. Rejected data is never evidence.
+- Storage is Parquet (optional `pyarrow`), one file per day, with a manifest
+  holding the source and a SHA-256; a changed file is refused.
+
 ## Verification status
 
 `contracts.py verify` lists every fact these tools use (the four specs, the

@@ -51,6 +51,9 @@ def load(accounts_path):
     cfg = F.read_json(accounts_path)
     if cfg.get("mode") != "simulation":
         raise PropContextError("%s must say \"mode\": \"simulation\": futures here are simulation only" % accounts_path)
+    if cfg.get("use") == "comparison_only":
+        raise PropContextError("%s is a comparison-only profile (experiment %s): it is never the active config"
+                               % (accounts_path, cfg.get("experiment")))
     rules = {}
     for r in cfg.get("accounts", []):
         R.validate_rules(r)
