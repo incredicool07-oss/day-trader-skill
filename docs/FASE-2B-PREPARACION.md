@@ -317,8 +317,11 @@ Límites conocidos de esta comprobación:
 - Con `--policy cost_model`, el resultado lleva la marca **EXPLORATORY**: el spread no se comprobó y se cobró el
   del modelo de costes.
 - **La muestra final rechaza `cost_model` con datos reales.**
-- En el simulador de órdenes (la ruta), tu `trader/config.json` no activa `cost_model`, así que una señal sin
-  bid/ask se bloquea.
+- En el simulador de órdenes (la ruta), **`cost_model` está bloqueado**: si `trader/config.json` lo pidiera, toda
+  entrada nueva se bloquea con ese motivo, y una señal sin bid/ask se bloquea siempre. Las órdenes de cierre que
+  reducen riesgo no pasan por esta comprobación y siguen siendo solo de reducción.
+- Los resultados con `cost_model` se marcan como **EXPLORATORY ESTIMATE** en la salida, en el archivo de trades
+  (`"estimate": true`) y en `prop.py compare` si se usa ese archivo.
 - Cada backtest muestra los costes estimados por contrato (ida y vuelta) y los recalcula con costes superiores
   sobre **las mismas operaciones**. Los costes no cambian ninguna decisión, solo el R neto.
 

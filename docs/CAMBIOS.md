@@ -2,6 +2,26 @@
 
 Cambios de este fork respecto al repositorio original. Solo simulación.
 
+## `cost_model` bloqueado en el simulador de órdenes (23 de diciembre de 2026)
+
+- **Entradas.** `futcheck` rechaza toda entrada nueva si la configuración pide `market_checks_without_quotes:
+  cost_model`. La comprobación de spread y liquidez se hace siempre con `block`.
+- **Cierres.** Las órdenes que reducen riesgo no pasan por esta comprobación y siguen limitadas a reducir (sin
+  superar la posición, sin aumentarla).
+- **Resultados.** Los de `cost_model` se marcan como estimaciones (EXPLORATORY ESTIMATE) en la salida del
+  backtest, en el archivo de trades y en `compare`.
+- **Pruebas existentes.** Las 27 de la ruta que dependían de `cost_model` siguen ahí, con las mismas
+  comprobaciones. El ayudante `_phase1.attach_quotes` añade a su plan los datos de cotización de la señal (spread
+  de 1 tick y liquidez, inventados, los mismos que ya usaba `data_block`). La configuración de prueba ya no activa
+  `cost_model`.
+- **Pruebas nuevas.** `test_phase2b_route_policy` (6) comprueba:
+  - entrada sin bid/ask bloqueada;
+  - `cost_model` en la configuración bloquea aunque haya cotizaciones;
+  - un cierre funciona con `cost_model` configurado;
+  - un cierre no puede superar ni aumentar la posición;
+  - un cierre no necesita cotizaciones;
+  - la etiqueta de estimación llega hasta `compare`.
+
 ## Preparación del primer backtest (23 de diciembre de 2026)
 
 - Calendario instalado en `trader/calendar.json` (local, fuera de Git). `prop.py calendar verify` lo comprueba

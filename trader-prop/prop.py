@@ -572,6 +572,9 @@ def cmd_backtest(a, p):
         out["sensitivity"] = sens
         out["overfitting"] = BT.overfit_report(reg, dsha, m)
     doc = BT.trades_doc(res, prov)
+    if exploratory:
+        doc["estimate"] = True                 # follows the trades into compare / profilesim
+        doc["exploratory"] = EXPLORATORY_LABEL
     if a.out:
         F.atomic_write_json(a.out, doc)
     if a.profile:
@@ -584,8 +587,7 @@ def cmd_backtest(a, p):
     if not out["evidence"]:
         out["label"] = "SYNTHETIC: software test only, NOT evidence of any result"
     if exploratory:
-        out["exploratory"] = ("EXPLORATORY: policy cost_model, the spread was NOT checked (no bid/ask quotes); "
-                              "the cost model's estimated spread was charged instead. Not a final result.")
+        out["exploratory"] = EXPLORATORY_LABEL
     if a.json:
         print(json.dumps(out, indent=2, default=str))
         return 0
@@ -620,6 +622,10 @@ def cmd_backtest(a, p):
     if out.get("holdout_note"):
         print("  " + out["holdout_note"])
     return 0
+
+
+EXPLORATORY_LABEL = ("EXPLORATORY ESTIMATE: policy cost_model, the spread was NOT checked (no bid/ask quotes); the "
+                     "cost model's estimated spread was charged instead. These are estimates, not a final result.")
 
 
 def _value(text):
@@ -658,6 +664,8 @@ def cmd_compare(a, p):
                          replacement_fee_usd=fee, oos_fraction=a.oos_fraction)
     except PS.CompareError as e:
         raise PropError("not compared: %s" % e)
+    if doc.get("estimate"):
+        rep = dict(rep, estimate=True, exploratory=doc.get("exploratory") or EXPLORATORY_LABEL)
     if a.json:
         print(json.dumps(rep, indent=2))
         return 0 if rep["status"] == "ok" else 1
@@ -665,6 +673,8 @@ def cmd_compare(a, p):
         print("NOT COMPARED: insufficient data (%s). No statistics are shown from too few trades." % rep["note"])
         return 1
     print("SIMULATION. Trades from: %s" % (rep["provenance"] or {}).get("source"))
+    if doc.get("estimate"):
+        print(doc.get("exploratory") or EXPLORATORY_LABEL)
     for name, x in sorted(rep["profiles"].items()):
         b, m = x["backtest"], x["monte_carlo"]
         print("\n%s" % name)

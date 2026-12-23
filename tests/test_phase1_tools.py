@@ -50,10 +50,13 @@ class Flow(unittest.TestCase):
         return run(entry, "check", "MNQ", "--asset", "future", "--side", side, "--offline", self.data,
                    "--now", H.NOW, "--config", self.r.path("config.json"), "--write", self.r.path("entry.json"), *extra)
 
-    def exit(self, *extra):
-        return run(exit_, "plan", "--from", self.r.path("entry.json"), "--stop", "or-opposite", "--target", "2R",
-                   "--accounts", self.r.accounts, "--config", self.r.path("config.json"), "--now", H.NOW,
-                   "--write", self.r.path("plan.json"), *extra)
+    def exit(self, *extra, quotes=True):
+        res = run(exit_, "plan", "--from", self.r.path("entry.json"), "--stop", "or-opposite", "--target", "2R",
+                  "--accounts", self.r.accounts, "--config", self.r.path("config.json"), "--now", H.NOW,
+                  "--write", self.r.path("plan.json"), *extra)
+        if quotes and res[0] == 0:
+            H.attach_quotes(self.r.path("plan.json"))     # the signal's bid/ask facts (Phase 2B route policy)
+        return res
 
     def size(self):
         return run(budget, "--plan", self.r.path("plan.json"), "--config", self.r.path("config.json"),

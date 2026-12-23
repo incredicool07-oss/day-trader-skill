@@ -180,11 +180,11 @@ $88 at the stop: 4.4 % of the drawdown left (0.17 % of the nominal balance).
   date or time a release was ever scheduled for also blocks, so a later
   revision (a move, a cancellation) never lets a backtest trade through. An
   original time the sources do not state blocks the whole day.
-- Signals also need a known spread and enough volume. A signal without bid
-  and ask quotes is blocked unless the user sets
-  `"futures": {"market_checks_without_quotes": "cost_model"}` in
-  `trader/config.json`; then every order warns that the spread was not
-  checked.
+- Signals also need a known spread and enough volume. On the simulated route
+  a new entry without the signal's bid and ask quotes is always blocked:
+  `cost_model` in `trader/config.json` is refused there (it exists only for
+  exploratory backtests). Closing orders that reduce risk never go through
+  these checks; they stay reduce-only.
 - ORB v1 (`strategies/orb-v1.json`): the reference strategy, versioned by its
   SHA-256. The backtest and the simulated route use the same engine
   (`tradercore.strategy`). Its numbers are not optimised and not evidence.

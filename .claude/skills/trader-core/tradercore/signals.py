@@ -16,10 +16,12 @@ The market facts come with the signal, in plan["data"]["market"]:
 tradercore.strategy writes them from recorded quotes and bars.
 
 A signal from data WITHOUT quotes (Yahoo's free chart has no bid or ask) has
-an unknown spread. By default that BLOCKS the entry. The user may choose, in
-trader/config.json "futures": {"market_checks_without_quotes": "cost_model"},
-to accept the cost model's spread instead; every order then carries a
-warning that the spread and the liquidity were NOT checked.
+an unknown spread. By default that BLOCKS the entry. The cost_model policy
+(accept the cost model's spread, with a warning that the spread and the
+liquidity were NOT checked) is used only by EXPLORATORY backtests
+(prop.py backtest --policy cost_model, results labelled estimates): the
+simulated route (tradercore.futcheck) refuses it and always calls this with
+"block".
 
 Exits are never checked here: getting out is always allowed.
 """

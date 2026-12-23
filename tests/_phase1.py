@@ -67,10 +67,9 @@ class Root(object):
         self.write("config.json", dict({"paper": True, "budget": 5000, "min_reward_risk": 1,
                                         "max_trades_per_day": 3, "no_entries_before": "09:45",
                                         "no_entries_after": "15:30", "flat_by": "15:55",
-                                        # Phase 2A.1: these Phase 1 charts (like Yahoo's) carry no bid/ask,
-                                        # so the routes run under the explicit cost-model policy; the strict
-                                        # default is tested in test_phase2a1_signals.
-                                        "futures": {"market_checks_without_quotes": "cost_model"}},
+                                        # Phase 2B: the simulated route always runs the strict policy
+                                        # (block); signals carry their bid/ask facts (data_block, with_quotes).
+                                        },
                                        **(cfg or {})))
         if calendar:
             self.write("calendar.json", test_calendar())
@@ -103,6 +102,21 @@ def data_block(kind="historical", ok=True, as_of="2026-12-08T15:05:00Z", errors=
         out["market"] = {"spread_ticks": 1, "spread_ok": True, "spread_detail": "test fixture: 1 tick",
                          "liquidity_ok": True, "liquidity_detail": "test fixture", "quality": "usable"}
     return out
+
+
+def attach_quotes(plan_path):
+    """Phase 2B: the simulated route needs the signal's bid/ask facts (cost_model is for exploratory
+    backtests only). The Phase 1 charts are Yahoo-like and carry no bid/ask, so a test that walks the
+    whole route adds the facts a recorded quote would give (the same MADE-UP 1-tick spread and liquidity
+    as data_block). A plan without them is refused; that is tested in test_phase2b_route_policy."""
+    if not os.path.exists(plan_path):
+        return
+    with open(plan_path) as fh:
+        doc = json.load(fh)
+    if isinstance(doc.get("data"), dict) and "market" not in doc["data"]:
+        doc["data"]["market"] = dict(data_block()["market"])
+        with open(plan_path, "w") as fh:
+            json.dump(doc, fh, indent=2)
 
 
 def plan(side="buy", symbol="MNQZ26", entry="21000.00", stop=None, target=None, date="2026-12-08",

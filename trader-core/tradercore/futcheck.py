@@ -276,7 +276,15 @@ def check_orders(orders, ctx, cfg, now_utc):
             for row in gate["criteria"]:
                 if not row["ok"]:
                     reasons.append("%s: %s" % (row["id"], row["detail"]))
-            sig, sig_warns = SG.evaluate(ctx.get("calendar"), now_utc, trade_date, data.get("market"), st)
+            policy = st.get("market_checks_without_quotes", "block")
+            if policy != "block":
+                # Phase 2B: cost_model exists only for EXPLORATORY backtests (prop.py backtest --policy
+                # cost_model, results labelled as estimates). A new entry on the simulated route always needs
+                # the signal's bid/ask quotes. Exits never reach this check: reducing risk is always allowed.
+                reasons.append("spread policy: %s is allowed only in exploratory backtests (estimates); the "
+                               "simulated route needs bid/ask quotes (market_checks_without_quotes: block)" % policy)
+            sig, sig_warns = SG.evaluate(ctx.get("calendar"), now_utc, trade_date, data.get("market"),
+                                         dict(st, market_checks_without_quotes="block"))
             for row in sig:                 # Phase 2A.1: calendar, spread, liquidity, data quality
                 if not row["ok"]:
                     reasons.append("%s: %s" % (row["id"], row["detail"]))
