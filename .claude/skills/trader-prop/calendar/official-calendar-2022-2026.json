@@ -1,0 +1,4227 @@
+{
+  "_read_me": "Built from official pages (Federal Reserve, BEA) by tradercore.officialcal on 2026-12-23T15:48:05Z. Each event keeps its source page and the page's SHA-256. CPI and NFP (BLS) are still missing, so this calendar does not yet cover any trade date for every required type.",
+  "coverage": [
+    {
+      "basis": "Fed FOMC calendar, last updated 2026-12-09, and each release page",
+      "from": "2022-01-01",
+      "source_urls": {
+        "FOMC_RATE_DECISION": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+      },
+      "to": "2026-12-09",
+      "types": [
+        "FOMC_RATE_DECISION"
+      ],
+      "verified_on": "2026-12-23"
+    },
+    {
+      "basis": "Fed FOMC calendar, last updated 2026-12-09, and each release page",
+      "from": "2022-01-01",
+      "source_urls": {
+        "FOMC_MINUTES": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+      },
+      "to": "2026-12-09",
+      "types": [
+        "FOMC_MINUTES"
+      ],
+      "verified_on": "2026-12-23"
+    },
+    {
+      "basis": "BEA news archive (every year 2022-2026) and the release schedule",
+      "from": "2022-01-01",
+      "source_urls": {
+        "GDP": "https://www.bea.gov/news/archive"
+      },
+      "to": "2026-12-23",
+      "types": [
+        "GDP"
+      ],
+      "verified_on": "2026-12-23"
+    },
+    {
+      "basis": "BEA news archive (every year 2022-2026) and the release schedule",
+      "from": "2022-01-01",
+      "source_urls": {
+        "PCE": "https://www.bea.gov/news/archive"
+      },
+      "to": "2026-12-23",
+      "types": [
+        "PCE"
+      ],
+      "verified_on": "2026-12-23"
+    }
+  ],
+  "events": [
+    {
+      "date": "2022-01-05",
+      "evidence": {
+        "page_sha256": "9f800d6c3b040cb2abd6b9a6c09cee5b38710c5dcd3d5304c3b6cf71dc09f5f5",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220105a.htm",
+        "retrieved_at": "2026-12-23T15:46:48Z"
+      },
+      "note": "minutes of the December 14-15* 2021 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220105a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-01-26",
+      "evidence": {
+        "page_sha256": "89e15549d081fca69a6134547661bfcd703536ded33e6fc57d7e78b10ab748fe",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220126a.htm",
+        "retrieved_at": "2026-12-23T15:43:39Z"
+      },
+      "note": "FOMC statement (January 25-26)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220126a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-01-27",
+      "evidence": {
+        "page_sha256": "fe8c4a765c35cec830bfdc78f78cb0afbddeeda29d07cb052937902ede4e9e2c",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:40:59Z"
+      },
+      "note": "Gross Domestic Product, Fourth Quarter and Year 2021 (Advance Estimate)",
+      "source_url": "https://www.bea.gov/news/2022/gross-domestic-product-fourth-quarter-and-year-2021-advance-estimate",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-01-28",
+      "evidence": {
+        "page_sha256": "d2c3db1b08636af359ed9133bd0d6f9b539e068ff27087a2274d15b4f78ddd38",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:41:02Z"
+      },
+      "note": "Personal Income and Outlays, December 2021",
+      "source_url": "https://www.bea.gov/news/2022/personal-income-and-outlays-december-2021",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-02-16",
+      "evidence": {
+        "page_sha256": "8ce97997cec401a1a3e03e7bbfbc3de3089cfc74b1190f2808792b85b1f29791",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220216a.htm",
+        "retrieved_at": "2026-12-23T15:43:40Z"
+      },
+      "note": "minutes of the January 25-26 2022 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220216a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-02-24",
+      "evidence": {
+        "page_sha256": "fe8c4a765c35cec830bfdc78f78cb0afbddeeda29d07cb052937902ede4e9e2c",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:40:59Z"
+      },
+      "note": "Gross Domestic Product, Fourth Quarter and Year 2021 (Second Estimate)",
+      "source_url": "https://www.bea.gov/news/2022/gross-domestic-product-fourth-quarter-and-year-2021-second-estimate",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-02-25",
+      "evidence": {
+        "page_sha256": "d2c3db1b08636af359ed9133bd0d6f9b539e068ff27087a2274d15b4f78ddd38",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:41:02Z"
+      },
+      "note": "Personal Income and Outlays, January 2022",
+      "source_url": "https://www.bea.gov/news/2022/personal-income-and-outlays-january-2022",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-03-16",
+      "evidence": {
+        "page_sha256": "ef08ecbdc075d2accd61765f9079ffc4719cfa585c15d8e682858d80a3fa7054",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220316a.htm",
+        "retrieved_at": "2026-12-23T15:43:41Z"
+      },
+      "note": "FOMC statement (March 15-16*)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220316a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-03-30",
+      "evidence": {
+        "page_sha256": "fe8c4a765c35cec830bfdc78f78cb0afbddeeda29d07cb052937902ede4e9e2c",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:40:59Z"
+      },
+      "note": "Gross Domestic Product (Third Estimate), Corporate Profits, and GDP by Industry, Fourth Quarter and Year 2021",
+      "source_url": "https://www.bea.gov/news/2022/gross-domestic-product-third-estimate-corporate-profits-and-gdp-industry-fourth-quarter",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-03-31",
+      "evidence": {
+        "page_sha256": "d2c3db1b08636af359ed9133bd0d6f9b539e068ff27087a2274d15b4f78ddd38",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:41:02Z"
+      },
+      "note": "Personal Income and Outlays, February 2022",
+      "source_url": "https://www.bea.gov/news/2022/personal-income-and-outlays-february-2022",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-04-06",
+      "evidence": {
+        "page_sha256": "07943fe0b72f59d86dcff40c0be5e8e2ec1832f389e6e96b6cef9c28d311c94b",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220406a.htm",
+        "retrieved_at": "2026-12-23T15:43:42Z"
+      },
+      "note": "minutes of the March 15-16* 2022 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220406a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-04-28",
+      "evidence": {
+        "page_sha256": "fe8c4a765c35cec830bfdc78f78cb0afbddeeda29d07cb052937902ede4e9e2c",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:40:59Z"
+      },
+      "note": "Gross Domestic Product, First Quarter 2022 (Advance Estimate)",
+      "source_url": "https://www.bea.gov/news/2022/gross-domestic-product-first-quarter-2022-advance-estimate",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-04-29",
+      "evidence": {
+        "page_sha256": "d2c3db1b08636af359ed9133bd0d6f9b539e068ff27087a2274d15b4f78ddd38",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:41:02Z"
+      },
+      "note": "Personal Income and Outlays, March 2022",
+      "source_url": "https://www.bea.gov/news/2022/personal-income-and-outlays-march-2022",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-05-04",
+      "evidence": {
+        "page_sha256": "e703057cf70e0f3a734142b386f207162ebdfda833372681d5e69893bdc67dd8",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220504a.htm",
+        "retrieved_at": "2026-12-23T15:43:43Z"
+      },
+      "note": "FOMC statement (May 3-4)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220504a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-05-25",
+      "evidence": {
+        "page_sha256": "ab164a23c0b67d27efffeca6a9d68c7f384e33beeec186dcb6879b74245cda4a",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220525a.htm",
+        "retrieved_at": "2026-12-23T15:43:44Z"
+      },
+      "note": "minutes of the May 3-4 2022 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220525a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-05-26",
+      "evidence": {
+        "page_sha256": "fe8c4a765c35cec830bfdc78f78cb0afbddeeda29d07cb052937902ede4e9e2c",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:40:59Z"
+      },
+      "note": "Gross Domestic Product (Second Estimate) and Corporate Profits (Preliminary), First Quarter 2022",
+      "source_url": "https://www.bea.gov/news/2022/gross-domestic-product-second-estimate-and-corporate-profits-preliminary-first-quarter",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-05-27",
+      "evidence": {
+        "page_sha256": "d2c3db1b08636af359ed9133bd0d6f9b539e068ff27087a2274d15b4f78ddd38",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:41:02Z"
+      },
+      "note": "Personal Income and Outlays, April 2022",
+      "source_url": "https://www.bea.gov/news/2022/personal-income-and-outlays-april-2022",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-06-15",
+      "evidence": {
+        "page_sha256": "551391ca34e345a123657a4c6009d868fc362d1c5106acc8345a0b3ac32db00c",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220615a.htm",
+        "retrieved_at": "2026-12-23T15:43:45Z"
+      },
+      "note": "FOMC statement (June 14-15*)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220615a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-06-29",
+      "evidence": {
+        "page_sha256": "fe8c4a765c35cec830bfdc78f78cb0afbddeeda29d07cb052937902ede4e9e2c",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:40:59Z"
+      },
+      "note": "Gross Domestic Product (Third Estimate), GDP by Industry, and Corporate Profits (Revised), First Quarter 2022",
+      "source_url": "https://www.bea.gov/news/2022/gross-domestic-product-third-estimate-gdp-industry-and-corporate-profits-revised-first",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-06-30",
+      "evidence": {
+        "page_sha256": "d2c3db1b08636af359ed9133bd0d6f9b539e068ff27087a2274d15b4f78ddd38",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:41:02Z"
+      },
+      "note": "Personal Income and Outlays, May 2022",
+      "source_url": "https://www.bea.gov/news/2022/personal-income-and-outlays-may-2022",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-07-06",
+      "evidence": {
+        "page_sha256": "0f79d030bef96f3acf138c7949bd3790d6e41a9092db5f32474cc1e9e50b3edf",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220706a.htm",
+        "retrieved_at": "2026-12-23T15:43:46Z"
+      },
+      "note": "minutes of the June 14-15* 2022 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220706a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-07-27",
+      "evidence": {
+        "page_sha256": "ac7c0b3b2b01d5c3645b45b4aaf5650233deb2d3162a59d4c47541dae118db2d",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220727a.htm",
+        "retrieved_at": "2026-12-23T15:43:47Z"
+      },
+      "note": "FOMC statement (July 26-27)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220727a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-07-28",
+      "evidence": {
+        "page_sha256": "fe8c4a765c35cec830bfdc78f78cb0afbddeeda29d07cb052937902ede4e9e2c",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:40:59Z"
+      },
+      "note": "Gross Domestic Product, Second Quarter 2022 (Advance Estimate)",
+      "source_url": "https://www.bea.gov/news/2022/gross-domestic-product-second-quarter-2022-advance-estimate",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-07-29",
+      "evidence": {
+        "page_sha256": "d2c3db1b08636af359ed9133bd0d6f9b539e068ff27087a2274d15b4f78ddd38",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:41:02Z"
+      },
+      "note": "Personal Income and Outlays, June 2022",
+      "source_url": "https://www.bea.gov/news/2022/personal-income-and-outlays-june-2022",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-08-17",
+      "evidence": {
+        "page_sha256": "75d709143e660dd13d68277c72c273fbe6897907a07f6c6c58ab665bead97da3",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220817a.htm",
+        "retrieved_at": "2026-12-23T15:43:48Z"
+      },
+      "note": "minutes of the July 26-27 2022 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220817a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-08-25",
+      "evidence": {
+        "page_sha256": "fe8c4a765c35cec830bfdc78f78cb0afbddeeda29d07cb052937902ede4e9e2c",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:40:59Z"
+      },
+      "note": "Gross Domestic Product (Second Estimate) and Corporate Profits (Preliminary), Second Quarter 2022",
+      "source_url": "https://www.bea.gov/news/2022/gross-domestic-product-second-estimate-and-corporate-profits-preliminary-second-quarter",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-08-26",
+      "evidence": {
+        "page_sha256": "d2c3db1b08636af359ed9133bd0d6f9b539e068ff27087a2274d15b4f78ddd38",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:41:02Z"
+      },
+      "note": "Personal Income and Outlays, July 2022",
+      "source_url": "https://www.bea.gov/news/2022/personal-income-and-outlays-july-2022",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-09-21",
+      "evidence": {
+        "page_sha256": "7bea4bdd92688872bd5fe91a9f94f1ecfd077891c0836f2ddb568eea14add77f",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220921a.htm",
+        "retrieved_at": "2026-12-23T15:43:49Z"
+      },
+      "note": "FOMC statement (September 20-21*)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220921a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-09-29",
+      "evidence": {
+        "page_sha256": "fe8c4a765c35cec830bfdc78f78cb0afbddeeda29d07cb052937902ede4e9e2c",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:40:59Z"
+      },
+      "note": "Gross Domestic Product (Third Estimate), GDP by Industry, and Corporate Profits (Revised), 2nd Quarter 2022 and Annual Update",
+      "source_url": "https://www.bea.gov/news/2022/gross-domestic-product-third-estimate-gdp-industry-and-corporate-profits-revised-2nd",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-09-30",
+      "evidence": {
+        "page_sha256": "d2c3db1b08636af359ed9133bd0d6f9b539e068ff27087a2274d15b4f78ddd38",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:41:02Z"
+      },
+      "note": "Personal Income and Outlays, August 2022 and Annual Update",
+      "source_url": "https://www.bea.gov/news/2022/personal-income-and-outlays-august-2022-and-annual-update",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-10-12",
+      "evidence": {
+        "page_sha256": "b10734baae5a80eaca91f075b0794715698062304c35a2d49aa188af24cd384c",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20221012a.htm",
+        "retrieved_at": "2026-12-23T15:43:49Z"
+      },
+      "note": "minutes of the September 20-21* 2022 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20221012a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-10-27",
+      "evidence": {
+        "page_sha256": "fe8c4a765c35cec830bfdc78f78cb0afbddeeda29d07cb052937902ede4e9e2c",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:40:59Z"
+      },
+      "note": "Gross Domestic Product, Third Quarter 2022 (Advance Estimate)",
+      "source_url": "https://www.bea.gov/news/2022/gross-domestic-product-third-quarter-2022-advance-estimate",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-10-28",
+      "evidence": {
+        "page_sha256": "d2c3db1b08636af359ed9133bd0d6f9b539e068ff27087a2274d15b4f78ddd38",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:41:02Z"
+      },
+      "note": "Personal Income and Outlays, September 2022",
+      "source_url": "https://www.bea.gov/news/2022/personal-income-and-outlays-september-2022",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-11-02",
+      "evidence": {
+        "page_sha256": "30a52bf68b7eaf0d15dc729c3d0c8aed42cb16fef3b0ccbb38163bfe1082f410",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20221102a.htm",
+        "retrieved_at": "2026-12-23T15:43:50Z"
+      },
+      "note": "FOMC statement (November 1-2)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20221102a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-11-23",
+      "evidence": {
+        "page_sha256": "6f77f47285ea9f5232f919aa3106de23edb7534684cd55a58aa1fd9644ce1a73",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20221123a.htm",
+        "retrieved_at": "2026-12-23T15:43:51Z"
+      },
+      "note": "minutes of the November 1-2 2022 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20221123a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-11-30",
+      "evidence": {
+        "page_sha256": "fe8c4a765c35cec830bfdc78f78cb0afbddeeda29d07cb052937902ede4e9e2c",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:40:59Z"
+      },
+      "note": "Gross Domestic Product (Second Estimate) and Corporate Profits (Preliminary), Third Quarter 2022",
+      "source_url": "https://www.bea.gov/news/2022/gross-domestic-product-second-estimate-and-corporate-profits-preliminary-third-quarter",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-12-01",
+      "evidence": {
+        "page_sha256": "d2c3db1b08636af359ed9133bd0d6f9b539e068ff27087a2274d15b4f78ddd38",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:41:02Z"
+      },
+      "note": "Personal Income and Outlays, October 2022",
+      "source_url": "https://www.bea.gov/news/2022/personal-income-and-outlays-october-2022",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-12-14",
+      "evidence": {
+        "page_sha256": "8eb655310dd7864ae12072d0ae3764f457018681526bd4815f5852dd2d4f5537",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20221214a.htm",
+        "retrieved_at": "2026-12-23T15:43:52Z"
+      },
+      "note": "FOMC statement (December 13-14*)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20221214a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-12-22",
+      "evidence": {
+        "page_sha256": "fe8c4a765c35cec830bfdc78f78cb0afbddeeda29d07cb052937902ede4e9e2c",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:40:59Z"
+      },
+      "note": "Gross Domestic Product (Third Estimate), GDP by Industry, and Corporate Profits (Revised), Third Quarter 2022",
+      "source_url": "https://www.bea.gov/news/2022/gross-domestic-product-third-estimate-gdp-industry-and-corporate-profits-revised-third",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-12-23",
+      "evidence": {
+        "page_sha256": "d2c3db1b08636af359ed9133bd0d6f9b539e068ff27087a2274d15b4f78ddd38",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=5&title=",
+        "retrieved_at": "2026-12-23T15:41:02Z"
+      },
+      "note": "Personal Income and Outlays, November 2022",
+      "source_url": "https://www.bea.gov/news/2022/personal-income-and-outlays-november-2022",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-01-04",
+      "evidence": {
+        "page_sha256": "2451a3a3509554936f1a61c065756ed19a4fd3528d4383c76d37856cba695383",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230104a.htm",
+        "retrieved_at": "2026-12-23T15:43:53Z"
+      },
+      "note": "minutes of the December 13-14* 2022 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230104a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-01-26",
+      "evidence": {
+        "page_sha256": "27bc3eaa9f5347c6c6c852a40e642676d12e6dc51a5a58a7520aaaf972b4f5e3",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:04Z"
+      },
+      "note": "Gross Domestic Product, Fourth Quarter and Year 2022 (Advance Estimate)",
+      "source_url": "https://www.bea.gov/news/2023/gross-domestic-product-fourth-quarter-and-year-2022-advance-estimate",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-01-27",
+      "evidence": {
+        "page_sha256": "d1eb25a1f8d997adc56e9ed0d6c9ab9c068f5699bd18e885d6772252ab48bed8",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:07Z"
+      },
+      "note": "Personal Income and Outlays, December 2022",
+      "source_url": "https://www.bea.gov/news/2023/personal-income-and-outlays-december-2022",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-02-01",
+      "evidence": {
+        "page_sha256": "72790a28ac43a6223477bcbd76fd6692bc2588f6d169a6cd47ff7f72f286b291",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230201a.htm",
+        "retrieved_at": "2026-12-23T15:43:25Z"
+      },
+      "note": "FOMC statement (Jan/Feb 31-1)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230201a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-02-22",
+      "evidence": {
+        "page_sha256": "4dd605e71e42cc0f5da24ca28de760ae24fb08a35d561713cd940334991a2795",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230222a.htm",
+        "retrieved_at": "2026-12-23T15:43:26Z"
+      },
+      "note": "minutes of the Jan/Feb 31-1 2023 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230222a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-02-23",
+      "evidence": {
+        "page_sha256": "27bc3eaa9f5347c6c6c852a40e642676d12e6dc51a5a58a7520aaaf972b4f5e3",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:04Z"
+      },
+      "note": "Gross Domestic Product, Fourth Quarter and Year 2022 (Second Estimate)",
+      "source_url": "https://www.bea.gov/news/2023/gross-domestic-product-fourth-quarter-and-year-2022-second-estimate",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-02-24",
+      "evidence": {
+        "page_sha256": "d1eb25a1f8d997adc56e9ed0d6c9ab9c068f5699bd18e885d6772252ab48bed8",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:07Z"
+      },
+      "note": "Personal Income and Outlays, January 2023",
+      "source_url": "https://www.bea.gov/news/2023/personal-income-and-outlays-january-2023",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-03-22",
+      "evidence": {
+        "page_sha256": "26b448651a9d308817ff92c6944fe317c4128902ddcbcf33cc6cefc8681e90df",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230322a.htm",
+        "retrieved_at": "2026-12-23T15:43:27Z"
+      },
+      "note": "FOMC statement (March 21-22*)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230322a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-03-30",
+      "evidence": {
+        "page_sha256": "27bc3eaa9f5347c6c6c852a40e642676d12e6dc51a5a58a7520aaaf972b4f5e3",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:04Z"
+      },
+      "note": "Gross Domestic Product, Fourth Quarter and Year 2022 (Third Estimate), GDP by Industry, and Corporate Profits",
+      "source_url": "https://www.bea.gov/news/2023/gross-domestic-product-fourth-quarter-and-year-2022-third-estimate-gdp-industry-and",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-03-31",
+      "evidence": {
+        "page_sha256": "d1eb25a1f8d997adc56e9ed0d6c9ab9c068f5699bd18e885d6772252ab48bed8",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:07Z"
+      },
+      "note": "Personal Income and Outlays, February 2023",
+      "source_url": "https://www.bea.gov/news/2023/personal-income-and-outlays-february-2023",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-04-12",
+      "evidence": {
+        "page_sha256": "3ae50eb085083e8e513e6c350e8e6433ba011b0a6e068f50f9f65507c811cbda",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230412a.htm",
+        "retrieved_at": "2026-12-23T15:43:27Z"
+      },
+      "note": "minutes of the March 21-22* 2023 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230412a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-04-27",
+      "evidence": {
+        "page_sha256": "27bc3eaa9f5347c6c6c852a40e642676d12e6dc51a5a58a7520aaaf972b4f5e3",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:04Z"
+      },
+      "note": "Gross Domestic Product, First Quarter 2023 (Advance Estimate)",
+      "source_url": "https://www.bea.gov/news/2023/gross-domestic-product-first-quarter-2023-advance-estimate",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-04-28",
+      "evidence": {
+        "page_sha256": "d1eb25a1f8d997adc56e9ed0d6c9ab9c068f5699bd18e885d6772252ab48bed8",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:07Z"
+      },
+      "note": "Personal Income and Outlays, March 2023",
+      "source_url": "https://www.bea.gov/news/2023/personal-income-and-outlays-march-2023",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-05-03",
+      "evidence": {
+        "page_sha256": "917429e0017cd3d30d3cd1dddc6052efd5d8ae9dc8cc02c8b1a53a0251c9a241",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230503a.htm",
+        "retrieved_at": "2026-12-23T15:43:28Z"
+      },
+      "note": "FOMC statement (May 2-3)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230503a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-05-24",
+      "evidence": {
+        "page_sha256": "bc8aa9834c383f630c8f3e9682ee8161638689a5b08b64dc62d7e55eae6aafe3",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230524a.htm",
+        "retrieved_at": "2026-12-23T15:43:29Z"
+      },
+      "note": "minutes of the May 2-3 2023 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230524a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-05-25",
+      "evidence": {
+        "page_sha256": "27bc3eaa9f5347c6c6c852a40e642676d12e6dc51a5a58a7520aaaf972b4f5e3",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:04Z"
+      },
+      "note": "Gross Domestic Product (Second Estimate), Corporate Profits (Preliminary Estimate), First Quarter 2023",
+      "source_url": "https://www.bea.gov/news/2023/gross-domestic-product-second-estimate-corporate-profits-preliminary-estimate-first",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-05-26",
+      "evidence": {
+        "page_sha256": "d1eb25a1f8d997adc56e9ed0d6c9ab9c068f5699bd18e885d6772252ab48bed8",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:07Z"
+      },
+      "note": "Personal Income and Outlays, April 2023",
+      "source_url": "https://www.bea.gov/news/2023/personal-income-and-outlays-april-2023",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-06-14",
+      "evidence": {
+        "page_sha256": "9213ccedaae0a30ba1df31654ce4fd1b7807a275fc08d79814bb6550f96ab17a",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230614a.htm",
+        "retrieved_at": "2026-12-23T15:43:30Z"
+      },
+      "note": "FOMC statement (June 13-14*)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230614a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-06-29",
+      "evidence": {
+        "page_sha256": "27bc3eaa9f5347c6c6c852a40e642676d12e6dc51a5a58a7520aaaf972b4f5e3",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:04Z"
+      },
+      "note": "Gross Domestic Product (Third Estimate), Corporate Profits (Revised Estimate), and GDP by Industry, First Quarter 2023",
+      "source_url": "https://www.bea.gov/news/2023/gross-domestic-product-third-estimate-corporate-profits-revised-estimate-and-gdp-industry",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-06-30",
+      "evidence": {
+        "page_sha256": "d1eb25a1f8d997adc56e9ed0d6c9ab9c068f5699bd18e885d6772252ab48bed8",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:07Z"
+      },
+      "note": "Personal Income and Outlays, May 2023",
+      "source_url": "https://www.bea.gov/news/2023/personal-income-and-outlays-may-2023",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-07-05",
+      "evidence": {
+        "page_sha256": "c6d5020e07f4e23a3bb7e91a5ca94a98edd86ca93525b3873893b64418f93133",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230705a.htm",
+        "retrieved_at": "2026-12-23T15:43:31Z"
+      },
+      "note": "minutes of the June 13-14* 2023 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230705a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-07-26",
+      "evidence": {
+        "page_sha256": "d36df86d17f608eb35df2ce5510698929e5da57e59779ea97a0ef6fe994237a6",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230726a.htm",
+        "retrieved_at": "2026-12-23T15:43:32Z"
+      },
+      "note": "FOMC statement (July 25-26)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230726a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-07-27",
+      "evidence": {
+        "page_sha256": "27bc3eaa9f5347c6c6c852a40e642676d12e6dc51a5a58a7520aaaf972b4f5e3",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:04Z"
+      },
+      "note": "Gross Domestic Product, Second Quarter 2023 (Advance Estimate)",
+      "source_url": "https://www.bea.gov/news/2023/gross-domestic-product-second-quarter-2023-advance-estimate",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-07-28",
+      "evidence": {
+        "page_sha256": "d1eb25a1f8d997adc56e9ed0d6c9ab9c068f5699bd18e885d6772252ab48bed8",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:07Z"
+      },
+      "note": "Personal Income and Outlays, June 2023",
+      "source_url": "https://www.bea.gov/news/2023/personal-income-and-outlays-june-2023",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-08-16",
+      "evidence": {
+        "page_sha256": "7bb7659b30b7a7335cdf29e6980996459be4f720afd4f70e011b104bfb1c9b87",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230816a.htm",
+        "retrieved_at": "2026-12-23T15:43:33Z"
+      },
+      "note": "minutes of the July 25-26 2023 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230816a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-08-30",
+      "evidence": {
+        "page_sha256": "27bc3eaa9f5347c6c6c852a40e642676d12e6dc51a5a58a7520aaaf972b4f5e3",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:04Z"
+      },
+      "note": "Gross Domestic Product, Second Quarter 2023 (Second Estimate) and Corporate Profits (Preliminary)",
+      "source_url": "https://www.bea.gov/news/2023/gross-domestic-product-second-quarter-2023-second-estimate-and-corporate-profits",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-08-31",
+      "evidence": {
+        "page_sha256": "d1eb25a1f8d997adc56e9ed0d6c9ab9c068f5699bd18e885d6772252ab48bed8",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:07Z"
+      },
+      "note": "Personal Income and Outlays, July 2023",
+      "source_url": "https://www.bea.gov/news/2023/personal-income-and-outlays-july-2023",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-09-20",
+      "evidence": {
+        "page_sha256": "5a43ec651bfb83c14cf603d84ab9a06e15d7bfc016fcf77ad755e8802cf4a81d",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230920a.htm",
+        "retrieved_at": "2026-12-23T15:43:34Z"
+      },
+      "note": "FOMC statement (September 19-20*)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230920a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-09-28",
+      "evidence": {
+        "page_sha256": "27bc3eaa9f5347c6c6c852a40e642676d12e6dc51a5a58a7520aaaf972b4f5e3",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:04Z"
+      },
+      "note": "Gross Domestic Product (Third Estimate), Corporate Profits (Revised Estimate), Second Quarter 2023 and Comprehensive Update",
+      "source_url": "https://www.bea.gov/news/2023/gross-domestic-product-third-estimate-corporate-profits-revised-estimate-second-quarter",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-09-29",
+      "evidence": {
+        "page_sha256": "d1eb25a1f8d997adc56e9ed0d6c9ab9c068f5699bd18e885d6772252ab48bed8",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:07Z"
+      },
+      "note": "Personal Income and Outlays, August 2023",
+      "source_url": "https://www.bea.gov/news/2023/personal-income-and-outlays-august-2023",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-10-11",
+      "evidence": {
+        "page_sha256": "e4078f31ff0e0060da197aef2546f52484c5b4e56b0571d1bd32efe28c00fcbf",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20231011a.htm",
+        "retrieved_at": "2026-12-23T15:43:35Z"
+      },
+      "note": "minutes of the September 19-20* 2023 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20231011a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-10-26",
+      "evidence": {
+        "page_sha256": "27bc3eaa9f5347c6c6c852a40e642676d12e6dc51a5a58a7520aaaf972b4f5e3",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:04Z"
+      },
+      "note": "Gross Domestic Product, Third Quarter 2023 (Advance Estimate)",
+      "source_url": "https://www.bea.gov/news/2023/gross-domestic-product-third-quarter-2023-advance-estimate",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-10-27",
+      "evidence": {
+        "page_sha256": "d1eb25a1f8d997adc56e9ed0d6c9ab9c068f5699bd18e885d6772252ab48bed8",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:07Z"
+      },
+      "note": "Personal Income and Outlays, September 2023",
+      "source_url": "https://www.bea.gov/news/2023/personal-income-and-outlays-september-2023",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-11-01",
+      "evidence": {
+        "page_sha256": "c7322184c11f3595f07c52bb8deebde8e3367c74fac8272c8df39098c9c6ddcd",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20231101a.htm",
+        "retrieved_at": "2026-12-23T15:43:36Z"
+      },
+      "note": "FOMC statement (Oct/Nov 31-1)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20231101a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-11-21",
+      "evidence": {
+        "page_sha256": "4fcf43a2030b0101ec767ea0ae475c3887166e43796ee6396fa4111ac4eb4270",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20231121a.htm",
+        "retrieved_at": "2026-12-23T15:43:37Z"
+      },
+      "note": "minutes of the Oct/Nov 31-1 2023 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20231121a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-11-29",
+      "evidence": {
+        "page_sha256": "27bc3eaa9f5347c6c6c852a40e642676d12e6dc51a5a58a7520aaaf972b4f5e3",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:04Z"
+      },
+      "note": "Gross Domestic Product (Second Estimate) Corporate Profits (Preliminary Estimate) Third Quarter 2023",
+      "source_url": "https://www.bea.gov/news/2023/gross-domestic-product-second-estimate-corporate-profits-preliminary-estimate-third",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-11-30",
+      "evidence": {
+        "page_sha256": "d1eb25a1f8d997adc56e9ed0d6c9ab9c068f5699bd18e885d6772252ab48bed8",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:07Z"
+      },
+      "note": "Personal Income and Outlays, October 2023",
+      "source_url": "https://www.bea.gov/news/2023/personal-income-and-outlays-october-2023",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-12-13",
+      "evidence": {
+        "page_sha256": "d44a03295e9b5d040ea63271bf1046f6dfc282db5aa778ef264f9f1ae08ee515",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20231213a.htm",
+        "retrieved_at": "2026-12-23T15:43:38Z"
+      },
+      "note": "FOMC statement (December 12-13*)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20231213a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-12-21",
+      "evidence": {
+        "page_sha256": "27bc3eaa9f5347c6c6c852a40e642676d12e6dc51a5a58a7520aaaf972b4f5e3",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:04Z"
+      },
+      "note": "Gross Domestic Product (Third Estimate), Corporate Profits (Revised Estimate), and GDP by Industry, Third Quarter 2023",
+      "source_url": "https://www.bea.gov/news/2023/gross-domestic-product-third-estimate-corporate-profits-revised-estimate-and-gdp",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-12-22",
+      "evidence": {
+        "page_sha256": "d1eb25a1f8d997adc56e9ed0d6c9ab9c068f5699bd18e885d6772252ab48bed8",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=4&title=",
+        "retrieved_at": "2026-12-23T15:41:07Z"
+      },
+      "note": "Personal Income and Outlays, November 2023",
+      "source_url": "https://www.bea.gov/news/2023/personal-income-and-outlays-november-2023",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-01-03",
+      "evidence": {
+        "page_sha256": "649d4e173da039d5fc722301e9fb9572b6a19634e820690167905b698d5312ca",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240103a.htm",
+        "retrieved_at": "2026-12-23T15:43:39Z"
+      },
+      "note": "minutes of the December 12-13* 2023 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240103a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-01-25",
+      "evidence": {
+        "page_sha256": "71182047a5d9a1fbe93a8607398f3ee6027cfcadb529b54eb2ae196a35b21b33",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:09Z"
+      },
+      "note": "Gross Domestic Product, Fourth Quarter and Year 2023 (Advance Estimate)",
+      "source_url": "https://www.bea.gov/news/2024/gross-domestic-product-fourth-quarter-and-year-2023-advance-estimate",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-01-26",
+      "evidence": {
+        "page_sha256": "962f184e6a07fbf376a536da5262ee641be873aa0c9d7464610306de9ed80b14",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:12Z"
+      },
+      "note": "Personal Income and Outlays, December 2023",
+      "source_url": "https://www.bea.gov/news/2024/personal-income-and-outlays-december-2023",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-01-31",
+      "evidence": {
+        "page_sha256": "fc8731a80209af499ee56eb899c5774188b74a0fde0246815c5e43a1f307a639",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240131a.htm",
+        "retrieved_at": "2026-12-23T15:43:10Z"
+      },
+      "note": "FOMC statement (January 30-31)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240131a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-02-21",
+      "evidence": {
+        "page_sha256": "aed8e42f252d1c26d24081e5ebbe07eb408d55150b99463124c4dd2fa1a29008",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240221a.htm",
+        "retrieved_at": "2026-12-23T15:43:11Z"
+      },
+      "note": "minutes of the January 30-31 2024 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240221a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-02-28",
+      "evidence": {
+        "page_sha256": "71182047a5d9a1fbe93a8607398f3ee6027cfcadb529b54eb2ae196a35b21b33",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:09Z"
+      },
+      "note": "Gross Domestic Product, Fourth Quarter and Year 2023 (Second Estimate)",
+      "source_url": "https://www.bea.gov/news/2024/gross-domestic-product-fourth-quarter-and-year-2023-second-estimate",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-02-29",
+      "evidence": {
+        "page_sha256": "962f184e6a07fbf376a536da5262ee641be873aa0c9d7464610306de9ed80b14",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:12Z"
+      },
+      "note": "Personal Income and Outlays, January 2024",
+      "source_url": "https://www.bea.gov/news/2024/personal-income-and-outlays-january-2024",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-03-20",
+      "evidence": {
+        "page_sha256": "656d2d2720885becb464e51326a99f579964dc11db8e1d8c09cf98d2178f4b1e",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240320a.htm",
+        "retrieved_at": "2026-12-23T15:43:12Z"
+      },
+      "note": "FOMC statement (March 19-20*)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240320a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-03-28",
+      "evidence": {
+        "page_sha256": "71182047a5d9a1fbe93a8607398f3ee6027cfcadb529b54eb2ae196a35b21b33",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:09Z"
+      },
+      "note": "Gross Domestic Product, Fourth Quarter and Year 2023 (Third Estimate), GDP by Industry, and Corporate Profits",
+      "source_url": "https://www.bea.gov/news/2024/gross-domestic-product-fourth-quarter-and-year-2023-third-estimate-gdp-industry-and",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-03-29",
+      "evidence": {
+        "page_sha256": "962f184e6a07fbf376a536da5262ee641be873aa0c9d7464610306de9ed80b14",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:12Z"
+      },
+      "note": "Personal Income and Outlays, February 2024",
+      "source_url": "https://www.bea.gov/news/2024/personal-income-and-outlays-february-2024",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-04-10",
+      "evidence": {
+        "page_sha256": "0af6a29716b6246d3056f4c163621909a2cd8d6878328c5df0dbbded916eab7e",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240410a.htm",
+        "retrieved_at": "2026-12-23T15:43:13Z"
+      },
+      "note": "minutes of the March 19-20* 2024 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240410a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-04-25",
+      "evidence": {
+        "page_sha256": "71182047a5d9a1fbe93a8607398f3ee6027cfcadb529b54eb2ae196a35b21b33",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:09Z"
+      },
+      "note": "Gross Domestic Product, First Quarter 2024 (Advance Estimate)",
+      "source_url": "https://www.bea.gov/news/2024/gross-domestic-product-first-quarter-2024-advance-estimate",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-04-26",
+      "evidence": {
+        "page_sha256": "962f184e6a07fbf376a536da5262ee641be873aa0c9d7464610306de9ed80b14",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:12Z"
+      },
+      "note": "Personal Income and Outlays, March 2024",
+      "source_url": "https://www.bea.gov/news/2024/personal-income-and-outlays-march-2024",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-05-01",
+      "evidence": {
+        "page_sha256": "f0e59d73128d5cf05535eae9cad7cd2f35f148520609dd861663c0026eb085ec",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240501a.htm",
+        "retrieved_at": "2026-12-23T15:43:14Z"
+      },
+      "note": "FOMC statement (Apr/May 30-1)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240501a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-05-22",
+      "evidence": {
+        "page_sha256": "cfd716552bb764e67235afe8179dd4afcd0fbd3b7f063cf5d1c5c8e362f6eaf5",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240522a.htm",
+        "retrieved_at": "2026-12-23T15:43:15Z"
+      },
+      "note": "minutes of the Apr/May 30-1 2024 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240522a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-05-30",
+      "evidence": {
+        "page_sha256": "71182047a5d9a1fbe93a8607398f3ee6027cfcadb529b54eb2ae196a35b21b33",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:09Z"
+      },
+      "note": "Gross Domestic Product, First Quarter 2024 (Second Estimate) and Corporate Profits (Preliminary)",
+      "source_url": "https://www.bea.gov/news/2024/gross-domestic-product-first-quarter-2024-second-estimate-and-corporate-profits",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-05-31",
+      "evidence": {
+        "page_sha256": "962f184e6a07fbf376a536da5262ee641be873aa0c9d7464610306de9ed80b14",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:12Z"
+      },
+      "note": "Personal Income and Outlays, April 2024",
+      "source_url": "https://www.bea.gov/news/2024/personal-income-and-outlays-april-2024",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-06-12",
+      "evidence": {
+        "page_sha256": "ee402387afcedd26dbe0379668ca13fdbeb32b0ae95d1747c92c28304abf0c41",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240612a.htm",
+        "retrieved_at": "2026-12-23T15:43:16Z"
+      },
+      "note": "FOMC statement (June 11-12*)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240612a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-06-27",
+      "evidence": {
+        "page_sha256": "71182047a5d9a1fbe93a8607398f3ee6027cfcadb529b54eb2ae196a35b21b33",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:09Z"
+      },
+      "note": "Gross Domestic Product (Third Estimate), Corporate Profits (Revised Estimate), and GDP by Industry, First Quarter 2024",
+      "source_url": "https://www.bea.gov/news/2024/gross-domestic-product-third-estimate-corporate-profits-revised-estimate-and-gdp-industry",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-06-28",
+      "evidence": {
+        "page_sha256": "962f184e6a07fbf376a536da5262ee641be873aa0c9d7464610306de9ed80b14",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:12Z"
+      },
+      "note": "Personal Income and Outlays, May 2024",
+      "source_url": "https://www.bea.gov/news/2024/personal-income-and-outlays-may-2024",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-07-03",
+      "evidence": {
+        "page_sha256": "2699007a8e03214b6f3be4c67faafedd02cebb0c0af010607d18923255d7ad4a",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240703a.htm",
+        "retrieved_at": "2026-12-23T15:43:17Z"
+      },
+      "note": "minutes of the June 11-12* 2024 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240703a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-07-25",
+      "evidence": {
+        "page_sha256": "71182047a5d9a1fbe93a8607398f3ee6027cfcadb529b54eb2ae196a35b21b33",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:09Z"
+      },
+      "note": "Gross Domestic Product, Second Quarter 2024 (Advance Estimate)",
+      "source_url": "https://www.bea.gov/news/2024/gross-domestic-product-second-quarter-2024-advance-estimate",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-07-26",
+      "evidence": {
+        "page_sha256": "962f184e6a07fbf376a536da5262ee641be873aa0c9d7464610306de9ed80b14",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:12Z"
+      },
+      "note": "Personal Income and Outlays, June 2024",
+      "source_url": "https://www.bea.gov/news/2024/personal-income-and-outlays-june-2024",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-07-31",
+      "evidence": {
+        "page_sha256": "96aff93ee2e810a5edde5f6d4dde1d672fa651dfaacb7e9ec56f9d38322d4893",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240731a.htm",
+        "retrieved_at": "2026-12-23T15:43:18Z"
+      },
+      "note": "FOMC statement (July 30-31)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240731a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-08-21",
+      "evidence": {
+        "page_sha256": "418e7e117a1fcc03e4e71daa710203ca37843ad5d70d0cf7ef3f3e10d336131b",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240821a.htm",
+        "retrieved_at": "2026-12-23T15:43:18Z"
+      },
+      "note": "minutes of the July 30-31 2024 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240821a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-08-29",
+      "evidence": {
+        "page_sha256": "71182047a5d9a1fbe93a8607398f3ee6027cfcadb529b54eb2ae196a35b21b33",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:09Z"
+      },
+      "note": "Gross Domestic Product (Second Estimate), Corporate Profits (Preliminary Estimate), Second Quarter 2024",
+      "source_url": "https://www.bea.gov/news/2024/gross-domestic-product-second-estimate-corporate-profits-preliminary-estimate-second",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-08-30",
+      "evidence": {
+        "page_sha256": "962f184e6a07fbf376a536da5262ee641be873aa0c9d7464610306de9ed80b14",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:12Z"
+      },
+      "note": "Personal Income and Outlays, July 2024",
+      "source_url": "https://www.bea.gov/news/2024/personal-income-and-outlays-july-2024",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-09-18",
+      "evidence": {
+        "page_sha256": "7450730c804d2af0b4a02d906e66f76be515ec2e10873f792a0ba8f11ab66b8f",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240918a.htm",
+        "retrieved_at": "2026-12-23T15:43:19Z"
+      },
+      "note": "FOMC statement (September 17-18*)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240918a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-09-26",
+      "evidence": {
+        "page_sha256": "71182047a5d9a1fbe93a8607398f3ee6027cfcadb529b54eb2ae196a35b21b33",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:09Z"
+      },
+      "note": "Gross Domestic Product (Third Estimate), Corporate Profits (Revised Estimate), and GDP by Industry, Second Quarter 2024 and Annual Update",
+      "source_url": "https://www.bea.gov/news/2024/gross-domestic-product-third-estimate-corporate-profits-revised-estimate-and-gdp-0",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-09-27",
+      "evidence": {
+        "page_sha256": "962f184e6a07fbf376a536da5262ee641be873aa0c9d7464610306de9ed80b14",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:12Z"
+      },
+      "note": "Personal Income and Outlays, August 2024",
+      "source_url": "https://www.bea.gov/news/2024/personal-income-and-outlays-august-2024",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-10-09",
+      "evidence": {
+        "page_sha256": "28adb048f890b0593fd19ae1ead0095f2c1e190e26c78c74b2e509d839bab2a6",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241009a.htm",
+        "retrieved_at": "2026-12-23T15:43:20Z"
+      },
+      "note": "minutes of the September 17-18* 2024 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241009a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-10-30",
+      "evidence": {
+        "page_sha256": "71182047a5d9a1fbe93a8607398f3ee6027cfcadb529b54eb2ae196a35b21b33",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:09Z"
+      },
+      "note": "Gross Domestic Product, Third Quarter 2024 (Advance Estimate)",
+      "source_url": "https://www.bea.gov/news/2024/gross-domestic-product-third-quarter-2024-advance-estimate",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-10-31",
+      "evidence": {
+        "page_sha256": "962f184e6a07fbf376a536da5262ee641be873aa0c9d7464610306de9ed80b14",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:12Z"
+      },
+      "note": "Personal Income and Outlays, September 2024",
+      "source_url": "https://www.bea.gov/news/2024/personal-income-and-outlays-september-2024",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-11-07",
+      "evidence": {
+        "page_sha256": "cefba4e9308996f0a857f3cedce3c199ea985b2f56f8aed15be664cee695ce37",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241107a.htm",
+        "retrieved_at": "2026-12-23T15:43:21Z"
+      },
+      "note": "FOMC statement (November 6-7)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241107a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-11-26",
+      "evidence": {
+        "page_sha256": "b1337881d8b92ea8d264d6a0b3e790964e169ba1257ba15f4f51c91eae87805e",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241126a.htm",
+        "retrieved_at": "2026-12-23T15:43:22Z"
+      },
+      "note": "minutes of the November 6-7 2024 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241126a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-11-27",
+      "evidence": {
+        "page_sha256": "71182047a5d9a1fbe93a8607398f3ee6027cfcadb529b54eb2ae196a35b21b33",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:09Z"
+      },
+      "note": "Gross Domestic Product, Third Quarter 2024 (Second Estimate) and Corporate Profits (Preliminary)",
+      "source_url": "https://www.bea.gov/news/2024/gross-domestic-product-third-quarter-2024-second-estimate-and-corporate-profits",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-11-27",
+      "evidence": {
+        "page_sha256": "962f184e6a07fbf376a536da5262ee641be873aa0c9d7464610306de9ed80b14",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:12Z"
+      },
+      "note": "Personal Income and Outlays, October 2024",
+      "source_url": "https://www.bea.gov/news/2024/personal-income-and-outlays-october-2024",
+      "status": "verified",
+      "time_et": "10:00",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-12-18",
+      "evidence": {
+        "page_sha256": "bf6c5b40b524edc975487a1714e2a3f5e70f90f97b2e15ee0e56d2ccdb1ac098",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241218a.htm",
+        "retrieved_at": "2026-12-23T15:43:23Z"
+      },
+      "note": "FOMC statement (December 17-18*)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241218a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-12-19",
+      "evidence": {
+        "page_sha256": "71182047a5d9a1fbe93a8607398f3ee6027cfcadb529b54eb2ae196a35b21b33",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:09Z"
+      },
+      "note": "Gross Domestic Product (Third Estimate), Corporate Profits (Revised Estimate), and GDP by Industry, Third Quarter 2024",
+      "source_url": "https://www.bea.gov/news/2024/gross-domestic-product-third-estimate-corporate-profits-revised-estimate-and-gdp-1",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-12-20",
+      "evidence": {
+        "page_sha256": "962f184e6a07fbf376a536da5262ee641be873aa0c9d7464610306de9ed80b14",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=3&title=",
+        "retrieved_at": "2026-12-23T15:41:12Z"
+      },
+      "note": "Personal Income and Outlays, November 2024",
+      "source_url": "https://www.bea.gov/news/2024/personal-income-and-outlays-november-2024",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-01-08",
+      "evidence": {
+        "page_sha256": "6f72dbed43d4ba420aba4e85879b8a731eec4f8f03c0d0d93c6850d91535d57f",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250108a.htm",
+        "retrieved_at": "2026-12-23T15:43:24Z"
+      },
+      "note": "minutes of the December 17-18* 2024 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250108a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-01-29",
+      "evidence": {
+        "page_sha256": "ad0edbf0a81382a473749ccb0421075991e25435b139088045891f57f1e6960f",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250129a.htm",
+        "retrieved_at": "2026-12-23T15:42:56Z"
+      },
+      "note": "FOMC statement (January 28-29)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250129a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-01-30",
+      "evidence": {
+        "page_sha256": "c396e6ede59d2eb81c9534aab9890de79aad5b67aee78a537c936adb97b52bdd",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:35Z"
+      },
+      "note": "Gross Domestic Product, 4th Quarter and Year 2024 (Advance Estimate)",
+      "source_url": "https://www.bea.gov/news/2025/gross-domestic-product-4th-quarter-and-year-2024-advance-estimate",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-01-31",
+      "evidence": {
+        "page_sha256": "aa770b815a55a43066a4eec9aa505a6b2f5f47d8cb0be7d4931213cf583a9478",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:38Z"
+      },
+      "note": "Personal Income and Outlays, December 2024",
+      "source_url": "https://www.bea.gov/news/2025/personal-income-and-outlays-december-2024",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-02-19",
+      "evidence": {
+        "page_sha256": "9b795c85ba9bf7997309ccb9e1100a5b043ad6daf3eb6a568ab25b4765807d6e",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250219a.htm",
+        "retrieved_at": "2026-12-23T15:42:57Z"
+      },
+      "note": "minutes of the January 28-29 2025 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250219a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-02-27",
+      "evidence": {
+        "page_sha256": "c396e6ede59d2eb81c9534aab9890de79aad5b67aee78a537c936adb97b52bdd",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:35Z"
+      },
+      "note": "Gross Domestic Product, 4th Quarter and Year 2024 (Second Estimate)",
+      "source_url": "https://www.bea.gov/news/2025/gross-domestic-product-4th-quarter-and-year-2024-second-estimate",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-02-28",
+      "evidence": {
+        "page_sha256": "aa770b815a55a43066a4eec9aa505a6b2f5f47d8cb0be7d4931213cf583a9478",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:38Z"
+      },
+      "note": "Personal Income and Outlays, January 2025",
+      "source_url": "https://www.bea.gov/news/2025/personal-income-and-outlays-january-2025",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-03-19",
+      "evidence": {
+        "page_sha256": "b17d72f92e1c77c45c52606498c141fb3edb84478adc53ef22a4ca79dde89072",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250319a.htm",
+        "retrieved_at": "2026-12-23T15:42:57Z"
+      },
+      "note": "FOMC statement (March 18-19*)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250319a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-03-27",
+      "evidence": {
+        "page_sha256": "c396e6ede59d2eb81c9534aab9890de79aad5b67aee78a537c936adb97b52bdd",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:35Z"
+      },
+      "note": "Gross Domestic Product, 4th Quarter and Year 2024 (Third Estimate), GDP by Industry, and Corporate Profits",
+      "source_url": "https://www.bea.gov/news/2025/gross-domestic-product-4th-quarter-and-year-2024-third-estimate-gdp-industry-and",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-03-28",
+      "evidence": {
+        "page_sha256": "aa770b815a55a43066a4eec9aa505a6b2f5f47d8cb0be7d4931213cf583a9478",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:38Z"
+      },
+      "note": "Personal Income and Outlays, February 2025",
+      "source_url": "https://www.bea.gov/news/2025/personal-income-and-outlays-february-2025",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-04-09",
+      "evidence": {
+        "page_sha256": "1c619a4b93f6f299a7bc2620ebecd9cdbd6c46d5e0dc7d456379eb511977a320",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250409a.htm",
+        "retrieved_at": "2026-12-23T15:42:58Z"
+      },
+      "note": "minutes of the March 18-19* 2025 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250409a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-04-30",
+      "evidence": {
+        "page_sha256": "c396e6ede59d2eb81c9534aab9890de79aad5b67aee78a537c936adb97b52bdd",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:35Z"
+      },
+      "note": "Gross Domestic Product, 1st Quarter 2025 (Advance Estimate)",
+      "source_url": "https://www.bea.gov/news/2025/gross-domestic-product-1st-quarter-2025-advance-estimate",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-04-30",
+      "evidence": {
+        "page_sha256": "aa770b815a55a43066a4eec9aa505a6b2f5f47d8cb0be7d4931213cf583a9478",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:38Z"
+      },
+      "note": "Personal Income and Outlays, March 2025",
+      "source_url": "https://www.bea.gov/news/2025/personal-income-and-outlays-march-2025",
+      "status": "verified",
+      "time_et": "10:00",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-05-07",
+      "evidence": {
+        "page_sha256": "67c81742baf97890b1c8a35dd87057d75eaecd2844a96534e49f32fd7b1db394",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250507a.htm",
+        "retrieved_at": "2026-12-23T15:42:59Z"
+      },
+      "note": "FOMC statement (May 6-7)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250507a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-05-28",
+      "evidence": {
+        "page_sha256": "c4e7e0e6a83c695a626b73aca0abb55d7b6ae19fb69569415e229834fcbaaf2d",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250528a.htm",
+        "retrieved_at": "2026-12-23T15:43:00Z"
+      },
+      "note": "minutes of the May 6-7 2025 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250528a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-05-29",
+      "evidence": {
+        "page_sha256": "c396e6ede59d2eb81c9534aab9890de79aad5b67aee78a537c936adb97b52bdd",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:35Z"
+      },
+      "note": "Gross Domestic Product (Second Estimate), Corporate Profits (Preliminary Estimate), 1st Quarter 2025",
+      "source_url": "https://www.bea.gov/news/2025/gross-domestic-product-second-estimate-corporate-profits-preliminary-estimate-1st-quarter",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-05-30",
+      "evidence": {
+        "page_sha256": "aa770b815a55a43066a4eec9aa505a6b2f5f47d8cb0be7d4931213cf583a9478",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:38Z"
+      },
+      "note": "Personal Income and Outlays, April 2025",
+      "source_url": "https://www.bea.gov/news/2025/personal-income-and-outlays-april-2025",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-06-18",
+      "evidence": {
+        "page_sha256": "d5441d1e4f64d9981952cd2abaf625d510bd51371b02e9acdefc3b32b8053f43",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250618a.htm",
+        "retrieved_at": "2026-12-23T15:43:01Z"
+      },
+      "note": "FOMC statement (June 17-18*)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250618a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-06-26",
+      "evidence": {
+        "page_sha256": "c396e6ede59d2eb81c9534aab9890de79aad5b67aee78a537c936adb97b52bdd",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:35Z"
+      },
+      "note": "Gross Domestic Product, 1st Quarter 2025 (Third Estimate), GDP by Industry, and Corporate Profits (Revised)",
+      "source_url": "https://www.bea.gov/news/2025/gross-domestic-product-1st-quarter-2025-third-estimate-gdp-industry-and-corporate-profits",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-06-27",
+      "evidence": {
+        "page_sha256": "aa770b815a55a43066a4eec9aa505a6b2f5f47d8cb0be7d4931213cf583a9478",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:38Z"
+      },
+      "note": "Personal Income and Outlays, May 2025",
+      "source_url": "https://www.bea.gov/news/2025/personal-income-and-outlays-may-2025",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-07-09",
+      "evidence": {
+        "page_sha256": "9f18337ad9c0fc33d6b7bf358dbd60b9d8c890de48cb842d2b552c83d3fdd879",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250709a.htm",
+        "retrieved_at": "2026-12-23T15:43:02Z"
+      },
+      "note": "minutes of the June 17-18* 2025 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250709a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-07-30",
+      "evidence": {
+        "page_sha256": "c396e6ede59d2eb81c9534aab9890de79aad5b67aee78a537c936adb97b52bdd",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:35Z"
+      },
+      "note": "Gross Domestic Product, 2nd Quarter 2025 (Advance Estimate)",
+      "source_url": "https://www.bea.gov/news/2025/gross-domestic-product-2nd-quarter-2025-advance-estimate",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-07-30",
+      "evidence": {
+        "page_sha256": "7aad16f4d6f2904ff5850e4df568078c21e15d3eb05c5084dad143c6d8cd8814",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250730a.htm",
+        "retrieved_at": "2026-12-23T15:43:03Z"
+      },
+      "note": "FOMC statement (July 29-30)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250730a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-07-31",
+      "evidence": {
+        "page_sha256": "aa770b815a55a43066a4eec9aa505a6b2f5f47d8cb0be7d4931213cf583a9478",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:38Z"
+      },
+      "note": "Personal Income and Outlays, June 2025",
+      "source_url": "https://www.bea.gov/news/2025/personal-income-and-outlays-june-2025",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-08-20",
+      "evidence": {
+        "page_sha256": "1e700d67abc92af3b741b73cbef5019fef9960160081fa5dc6dbaee808f26703",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250820a.htm",
+        "retrieved_at": "2026-12-23T15:43:04Z"
+      },
+      "note": "minutes of the July 29-30 2025 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250820a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-08-28",
+      "evidence": {
+        "page_sha256": "c396e6ede59d2eb81c9534aab9890de79aad5b67aee78a537c936adb97b52bdd",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:35Z"
+      },
+      "note": "Gross Domestic Product, 2nd Quarter 2025 (Second Estimate) and Corporate Profits (Preliminary)",
+      "source_url": "https://www.bea.gov/news/2025/gross-domestic-product-2nd-quarter-2025-second-estimate-and-corporate-profits-preliminary",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-08-29",
+      "evidence": {
+        "page_sha256": "aa770b815a55a43066a4eec9aa505a6b2f5f47d8cb0be7d4931213cf583a9478",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:38Z"
+      },
+      "note": "Personal Income and Outlays, July 2025",
+      "source_url": "https://www.bea.gov/news/2025/personal-income-and-outlays-july-2025",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-09-17",
+      "evidence": {
+        "page_sha256": "192a7282ec4bf742a641062fa39f270a31c375465a3fa4559c08b417d435b589",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250917a.htm",
+        "retrieved_at": "2026-12-23T15:43:05Z"
+      },
+      "note": "FOMC statement (September 16-17*)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250917a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-09-25",
+      "evidence": {
+        "page_sha256": "c396e6ede59d2eb81c9534aab9890de79aad5b67aee78a537c936adb97b52bdd",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:35Z"
+      },
+      "note": "Gross Domestic Product, 2nd Quarter 2025 (Third Estimate), GDP by Industry, Corporate Profits (Revised), and Annual Update",
+      "source_url": "https://www.bea.gov/news/2025/gross-domestic-product-2nd-quarter-2025-third-estimate-gdp-industry-corporate-profits",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-09-26",
+      "evidence": {
+        "page_sha256": "aa770b815a55a43066a4eec9aa505a6b2f5f47d8cb0be7d4931213cf583a9478",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:38Z"
+      },
+      "note": "Personal Income and Outlays, August 2025",
+      "source_url": "https://www.bea.gov/news/2025/personal-income-and-outlays-august-2025",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-10-08",
+      "evidence": {
+        "page_sha256": "d6a1641cfb0061cf16facdcbc9fed3205affec2017ca5aeded181f5517e5c67e",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251008a.htm",
+        "retrieved_at": "2026-12-23T15:43:06Z"
+      },
+      "note": "minutes of the September 16-17* 2025 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251008a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-10-29",
+      "evidence": {
+        "page_sha256": "6a16996d020abd9de57b38879f250e62e955a86a3d332d4609a6f66d6fb822fe",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251029a.htm",
+        "retrieved_at": "2026-12-23T15:43:07Z"
+      },
+      "note": "FOMC statement (October 28-29)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251029a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-11-19",
+      "evidence": {
+        "page_sha256": "f0803a2c5beed0f13530758965c829366e69cfb70b93225bca89ad5256d12938",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251119a.htm",
+        "retrieved_at": "2026-12-23T15:43:08Z"
+      },
+      "note": "minutes of the October 28-29 2025 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251119a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-12-05",
+      "evidence": {
+        "page_sha256": "aa770b815a55a43066a4eec9aa505a6b2f5f47d8cb0be7d4931213cf583a9478",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:38Z"
+      },
+      "note": "Personal Income and Outlays, September 2025",
+      "source_url": "https://www.bea.gov/news/2025/personal-income-and-outlays-september-2025",
+      "status": "verified",
+      "time_et": "10:00",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-12-10",
+      "evidence": {
+        "page_sha256": "fc0675311fec04305a5b38bde63a0201cfc9d34a3c50d46c46c99c514991cf88",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251210a.htm",
+        "retrieved_at": "2026-12-23T15:43:08Z"
+      },
+      "note": "FOMC statement (December 9-10*)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251210a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-12-23",
+      "evidence": {
+        "page_sha256": "c396e6ede59d2eb81c9534aab9890de79aad5b67aee78a537c936adb97b52bdd",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:35Z"
+      },
+      "note": "Gross Domestic Product, 3rd Quarter 2025 (Initial Estimate) and Corporate Profits (Preliminary)",
+      "source_url": "https://www.bea.gov/news/2025/gross-domestic-product-3rd-quarter-2025-initial-estimate-and-corporate-profits",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-12-23",
+      "evidence": {
+        "page_sha256": "aa770b815a55a43066a4eec9aa505a6b2f5f47d8cb0be7d4931213cf583a9478",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=2&title=",
+        "retrieved_at": "2026-12-23T15:41:38Z"
+      },
+      "note": "Personal Income and Outlays, Data Update, September 2025",
+      "source_url": "https://www.bea.gov/news/2025/personal-income-and-outlays-data-update-september-2025",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-12-30",
+      "evidence": {
+        "page_sha256": "041679cb88f5189cf6791d4c67f883387cadb41a9a5fa2fd72759debf5ce3f97",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251230a.htm",
+        "retrieved_at": "2026-12-23T15:43:09Z"
+      },
+      "note": "minutes of the December 9-10* 2025 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251230a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-01-22",
+      "evidence": {
+        "page_sha256": "a76ec0ef029b421a149f2612115fb7a348e80d3fc6c00193699bc401a1e0dd58",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:40Z"
+      },
+      "note": "Gross Domestic Product, 3rd Quarter 2025 (Updated Estimate), GDP by Industry, and Corporate Profits (Revised)",
+      "source_url": "https://www.bea.gov/news/2026/gross-domestic-product-3rd-quarter-2025-updated-estimate-gdp-industry-and-corporate",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-01-22",
+      "evidence": {
+        "page_sha256": "1797addc6f21468a2a16d0d96661412e680b300861d03cbdc600c70939de5f78",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:43Z"
+      },
+      "note": "Personal Income and Outlays, October and November 2025",
+      "source_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-october-and-november-2025",
+      "status": "verified",
+      "time_et": "10:00",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-01-28",
+      "evidence": {
+        "page_sha256": "af120aff398d6eb32214458809e4ead91a42bb111a2b504ad10a68c788874013",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260128a.htm",
+        "retrieved_at": "2026-12-23T15:42:42Z"
+      },
+      "note": "FOMC statement (January 27-28)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260128a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-02-18",
+      "evidence": {
+        "page_sha256": "c284d4438d2c6157a0f2c27afe649f8eeaa084033389cbebd6caea58266a7ff6",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260218a.htm",
+        "retrieved_at": "2026-12-23T15:42:43Z"
+      },
+      "note": "minutes of the January 27-28 2026 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260218a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-02-20",
+      "evidence": {
+        "page_sha256": "a76ec0ef029b421a149f2612115fb7a348e80d3fc6c00193699bc401a1e0dd58",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:40Z"
+      },
+      "note": "GDP (Advance Estimate), 4th Quarter and Year 2025",
+      "source_url": "https://www.bea.gov/news/2026/gdp-advance-estimate-4th-quarter-and-year-2025",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-02-20",
+      "evidence": {
+        "page_sha256": "1797addc6f21468a2a16d0d96661412e680b300861d03cbdc600c70939de5f78",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:43Z"
+      },
+      "note": "Personal Income and Outlays, December 2025",
+      "source_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-december-2025",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-03-13",
+      "evidence": {
+        "page_sha256": "a76ec0ef029b421a149f2612115fb7a348e80d3fc6c00193699bc401a1e0dd58",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:40Z"
+      },
+      "note": "GDP (Second Estimate), 4th Quarter and Year 2025",
+      "source_url": "https://www.bea.gov/news/2026/gdp-second-estimate-4th-quarter-and-year-2025",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-03-13",
+      "evidence": {
+        "page_sha256": "1797addc6f21468a2a16d0d96661412e680b300861d03cbdc600c70939de5f78",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:43Z"
+      },
+      "note": "Personal Income and Outlays, January 2026",
+      "source_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-january-2026",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-03-18",
+      "evidence": {
+        "page_sha256": "e0d1654e3e35205089f277581f6ff01243cb27f4fa8d4d54132ebe1611247ce2",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260318a.htm",
+        "retrieved_at": "2026-12-23T15:42:44Z"
+      },
+      "note": "FOMC statement (March 17-18*)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260318a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-04-08",
+      "evidence": {
+        "page_sha256": "5f4554ef5bf9e078a820abf36a751d03fc4555502847a7bce25d1a5a1b44d5ca",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260408a.htm",
+        "retrieved_at": "2026-12-23T15:42:45Z"
+      },
+      "note": "minutes of the March 17-18* 2026 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260408a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-04-09",
+      "evidence": {
+        "page_sha256": "a76ec0ef029b421a149f2612115fb7a348e80d3fc6c00193699bc401a1e0dd58",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:40Z"
+      },
+      "note": "GDP (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 4th Quarter and Year 2025",
+      "source_url": "https://www.bea.gov/news/2026/gdp-third-estimate-industries-corporate-profits-state-gdp-and-state-personal-income-4th",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-04-09",
+      "evidence": {
+        "page_sha256": "1797addc6f21468a2a16d0d96661412e680b300861d03cbdc600c70939de5f78",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:43Z"
+      },
+      "note": "Personal Income and Outlays, February 2026",
+      "source_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-february-2026",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-04-29",
+      "evidence": {
+        "page_sha256": "b1cf2bc8ea4897ee47c629840a227a36e249d83fd6c0cd781c40d33cbdd5a305",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260429a.htm",
+        "retrieved_at": "2026-12-23T15:42:46Z"
+      },
+      "note": "FOMC statement (April 28-29)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260429a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-04-30",
+      "evidence": {
+        "page_sha256": "a76ec0ef029b421a149f2612115fb7a348e80d3fc6c00193699bc401a1e0dd58",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:40Z"
+      },
+      "note": "GDP (Advance Estimate), 1st Quarter 2026",
+      "source_url": "https://www.bea.gov/news/2026/gdp-advance-estimate-1st-quarter-2026",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-04-30",
+      "evidence": {
+        "page_sha256": "1797addc6f21468a2a16d0d96661412e680b300861d03cbdc600c70939de5f78",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:43Z"
+      },
+      "note": "Personal Income and Outlays, March 2026",
+      "source_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-march-2026",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-05-20",
+      "evidence": {
+        "page_sha256": "2eae1e717e4d71b109244c12dfd1c9dda6475f67a53af29b0d0d49629f1941da",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260520a.htm",
+        "retrieved_at": "2026-12-23T15:42:47Z"
+      },
+      "note": "minutes of the April 28-29 2026 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260520a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-05-28",
+      "evidence": {
+        "page_sha256": "a76ec0ef029b421a149f2612115fb7a348e80d3fc6c00193699bc401a1e0dd58",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:40Z"
+      },
+      "note": "GDP (Second Estimate) and Corporate Profits, 1st Quarter 2026",
+      "source_url": "https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-1st-quarter-2026",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-05-28",
+      "evidence": {
+        "page_sha256": "1797addc6f21468a2a16d0d96661412e680b300861d03cbdc600c70939de5f78",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:43Z"
+      },
+      "note": "Personal Income and Outlays, April 2026",
+      "source_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-april-2026",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-06-17",
+      "evidence": {
+        "page_sha256": "6b9d45c2748225a01020b0a8eed3faedf037e32d98469761658503a567ed844f",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260617a.htm",
+        "retrieved_at": "2026-12-23T15:42:48Z"
+      },
+      "note": "FOMC statement (June 16-17*)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260617a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-06-25",
+      "evidence": {
+        "page_sha256": "a76ec0ef029b421a149f2612115fb7a348e80d3fc6c00193699bc401a1e0dd58",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:40Z"
+      },
+      "note": "GDP (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 1st Quarter 2026",
+      "source_url": "https://www.bea.gov/news/2026/gdp-third-estimate-industries-corporate-profits-state-gdp-and-state-personal-income-1st",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-06-25",
+      "evidence": {
+        "page_sha256": "1797addc6f21468a2a16d0d96661412e680b300861d03cbdc600c70939de5f78",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:43Z"
+      },
+      "note": "Personal Income and Outlays, May 2026",
+      "source_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-may-2026",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-07-08",
+      "evidence": {
+        "page_sha256": "2a455c2d961a498be781f80a733b70e30a0f34bc9f4e6ebcd5ab00e47b95c89f",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260708a.htm",
+        "retrieved_at": "2026-12-23T15:42:49Z"
+      },
+      "note": "minutes of the June 16-17* 2026 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260708a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-07-29",
+      "evidence": {
+        "page_sha256": "24be935ca911c242776d802cc0907872871130a14d2ad36a2d59f5130afd14f5",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260729a.htm",
+        "retrieved_at": "2026-12-23T15:42:49Z"
+      },
+      "note": "FOMC statement (July 28-29)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260729a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-07-30",
+      "evidence": {
+        "page_sha256": "a76ec0ef029b421a149f2612115fb7a348e80d3fc6c00193699bc401a1e0dd58",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:40Z"
+      },
+      "note": "GDP (Advance Estimate), 2nd Quarter 2026 (archive stamp 08:31, schedule 08:30: the earlier is kept)",
+      "source_url": "https://www.bea.gov/news/2026/gdp-advance-estimate-2nd-quarter-2026",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-07-30",
+      "evidence": {
+        "page_sha256": "1797addc6f21468a2a16d0d96661412e680b300861d03cbdc600c70939de5f78",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:43Z"
+      },
+      "note": "Personal Income and Outlays, June 2026",
+      "source_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-june-2026",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-08-19",
+      "evidence": {
+        "page_sha256": "7307c4f86aeb9f6fefc7a4a3479e1114ba3a51a23629b05aadf48704209852de",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260819a.htm",
+        "retrieved_at": "2026-12-23T15:42:50Z"
+      },
+      "note": "minutes of the July 28-29 2026 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260819a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-08-26",
+      "evidence": {
+        "page_sha256": "a76ec0ef029b421a149f2612115fb7a348e80d3fc6c00193699bc401a1e0dd58",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:40Z"
+      },
+      "note": "GDP (Second Estimate) and Corporate Profits, 2nd Quarter 2026",
+      "source_url": "https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-2nd-quarter-2026",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-08-26",
+      "evidence": {
+        "page_sha256": "1797addc6f21468a2a16d0d96661412e680b300861d03cbdc600c70939de5f78",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:43Z"
+      },
+      "note": "Personal Income and Outlays, July 2026",
+      "source_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-july-2026",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-09-16",
+      "evidence": {
+        "page_sha256": "f38b7d74f932f9a0fb06b53f18d277d1c8e9067e95273e175690fabca1ada126",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm",
+        "retrieved_at": "2026-12-23T15:42:51Z"
+      },
+      "note": "FOMC statement (September 15-16*)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-09-30",
+      "evidence": {
+        "page_sha256": "a76ec0ef029b421a149f2612115fb7a348e80d3fc6c00193699bc401a1e0dd58",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:40Z"
+      },
+      "note": "GDP (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 2nd Quarter 2026; State PCE, 2025",
+      "source_url": "https://www.bea.gov/news/2026/gdp-third-estimate-industries-corporate-profits-state-gdp-and-state-personal-income-2nd",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-09-30",
+      "evidence": {
+        "page_sha256": "1797addc6f21468a2a16d0d96661412e680b300861d03cbdc600c70939de5f78",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:43Z"
+      },
+      "note": "Personal Income and Outlays, August 2026",
+      "source_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-august-2026",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-10-07",
+      "evidence": {
+        "page_sha256": "ee51388ecbf77a2767c742f0280216a852d7c40130cdc7f78606b05c30d07b5b",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261007a.htm",
+        "retrieved_at": "2026-12-23T15:42:52Z"
+      },
+      "note": "minutes of the September 15-16* 2026 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261007a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-10-28",
+      "evidence": {
+        "page_sha256": "641d26829d1dd60b68288fa7152a8bb16030e072f39b03ae973283ca77d0ebe1",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm",
+        "retrieved_at": "2026-12-23T15:42:53Z"
+      },
+      "note": "FOMC statement (October 27-28)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-10-29",
+      "evidence": {
+        "page_sha256": "a76ec0ef029b421a149f2612115fb7a348e80d3fc6c00193699bc401a1e0dd58",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:40Z"
+      },
+      "note": "GDP (Advance Estimate), 3rd Quarter 2026",
+      "source_url": "https://www.bea.gov/news/2026/gdp-advance-estimate-3rd-quarter-2026",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-10-29",
+      "evidence": {
+        "page_sha256": "1797addc6f21468a2a16d0d96661412e680b300861d03cbdc600c70939de5f78",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:43Z"
+      },
+      "note": "Personal Income and Outlays, September 2026",
+      "source_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-september-2026",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-11-18",
+      "evidence": {
+        "page_sha256": "eca73683552d0fe1a3a25bffaa968f9fc317eaec957c7ca4650c5fdac4cb0f10",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261118a.htm",
+        "retrieved_at": "2026-12-23T15:42:54Z"
+      },
+      "note": "minutes of the October 27-28 2026 meeting",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261118a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-11-25",
+      "evidence": {
+        "page_sha256": "a76ec0ef029b421a149f2612115fb7a348e80d3fc6c00193699bc401a1e0dd58",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:40Z"
+      },
+      "note": "GDP (Second Estimate) and Corporate Profits, 3rd Quarter 2026",
+      "source_url": "https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-11-25",
+      "evidence": {
+        "page_sha256": "1797addc6f21468a2a16d0d96661412e680b300861d03cbdc600c70939de5f78",
+        "page_url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=1&title=",
+        "retrieved_at": "2026-12-23T15:41:43Z"
+      },
+      "note": "Personal Income and Outlays, October 2026",
+      "source_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-12-09",
+      "evidence": {
+        "page_sha256": "23aaca18b3019840d91276416735eeaad2194d8659e332203e84830f799e51db",
+        "page_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+        "retrieved_at": "2026-12-23T15:42:55Z"
+      },
+      "note": "FOMC statement (December 8-9*)",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+      "status": "verified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-12-23",
+      "evidence": {
+        "page_sha256": "8b58e5998fe0b28afcf3416be49aa66f751c1b0e927eefc46c522d607a1b7979",
+        "page_url": "https://www.bea.gov/news/schedule/full",
+        "retrieved_at": "2026-12-23T15:39:33Z"
+      },
+      "note": "GDP (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 3rd Quarter 2026",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/2026/gdp-third-estimate-industries-corporate-profits-state-gdp-and-state-personal-income-3rd",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-12-23",
+      "evidence": {
+        "page_sha256": "8b58e5998fe0b28afcf3416be49aa66f751c1b0e927eefc46c522d607a1b7979",
+        "page_url": "https://www.bea.gov/news/schedule/full",
+        "retrieved_at": "2026-12-23T15:39:33Z"
+      },
+      "note": "Personal Income and Outlays, November 2026",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-01-27",
+      "evidence": {
+        "page_sha256": "d8132be74626c97c39a881de3254e070509e263af22dd6731198a8469c65e6a3",
+        "page_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+        "retrieved_at": "2026-12-23T15:38:25Z"
+      },
+      "note": "tentative meeting date on the Fed calendar; the time is not published yet (2:00 p.m. on every 2022-2026 statement)",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "status": "unverified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-01-28",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "GDP (Advance Estimate), 4th Quarter and Year 2026",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-01-28",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "Personal Income and Outlays, December 2026",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-02-25",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "GDP (Second Estimate), 4th Quarter and Year 2026",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-02-25",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "Personal Income and Outlays, January 2027",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-03-17",
+      "evidence": {
+        "page_sha256": "d8132be74626c97c39a881de3254e070509e263af22dd6731198a8469c65e6a3",
+        "page_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+        "retrieved_at": "2026-12-23T15:38:25Z"
+      },
+      "note": "tentative meeting date on the Fed calendar; the time is not published yet (2:00 p.m. on every 2022-2026 statement)",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "status": "unverified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-03-31",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "GDP (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 4th Quarter and Year 2026",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-03-31",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "Personal Income and Outlays, February 2027",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-04-28",
+      "evidence": {
+        "page_sha256": "d8132be74626c97c39a881de3254e070509e263af22dd6731198a8469c65e6a3",
+        "page_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+        "retrieved_at": "2026-12-23T15:38:25Z"
+      },
+      "note": "tentative meeting date on the Fed calendar; the time is not published yet (2:00 p.m. on every 2022-2026 statement)",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "status": "unverified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-04-29",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "GDP (Advance Estimate), 1st Quarter 2027",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-04-29",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "Personal Income and Outlays, March 2027",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-05-27",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "GDP (Second Estimate) and Corporate Profits, 1st Quarter 2027",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-05-27",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "Personal Income and Outlays, April 2027",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-06-09",
+      "evidence": {
+        "page_sha256": "d8132be74626c97c39a881de3254e070509e263af22dd6731198a8469c65e6a3",
+        "page_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+        "retrieved_at": "2026-12-23T15:38:25Z"
+      },
+      "note": "tentative meeting date on the Fed calendar; the time is not published yet (2:00 p.m. on every 2022-2026 statement)",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "status": "unverified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-06-25",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "GDP (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 1st Quarter 2027",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-06-25",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "Personal Income and Outlays, May 2027",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-07-28",
+      "evidence": {
+        "page_sha256": "d8132be74626c97c39a881de3254e070509e263af22dd6731198a8469c65e6a3",
+        "page_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+        "retrieved_at": "2026-12-23T15:38:25Z"
+      },
+      "note": "tentative meeting date on the Fed calendar; the time is not published yet (2:00 p.m. on every 2022-2026 statement)",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "status": "unverified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-07-29",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "GDP (Advance Estimate), 2nd Quarter 2027",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-07-29",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "Personal Income and Outlays, June 2027",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-08-25",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "GDP (Second Estimate) and Corporate Profits, 2nd Quarter 2027",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-08-25",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "Personal Income and Outlays, July 2027",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-09-15",
+      "evidence": {
+        "page_sha256": "d8132be74626c97c39a881de3254e070509e263af22dd6731198a8469c65e6a3",
+        "page_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+        "retrieved_at": "2026-12-23T15:38:25Z"
+      },
+      "note": "tentative meeting date on the Fed calendar; the time is not published yet (2:00 p.m. on every 2022-2026 statement)",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "status": "unverified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-09-30",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "GDP (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 2nd Quarter 2027; State Consumer Spending, 2026",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-09-30",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "Personal Income and Outlays, August 2027",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-10-27",
+      "evidence": {
+        "page_sha256": "d8132be74626c97c39a881de3254e070509e263af22dd6731198a8469c65e6a3",
+        "page_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+        "retrieved_at": "2026-12-23T15:38:25Z"
+      },
+      "note": "tentative meeting date on the Fed calendar; the time is not published yet (2:00 p.m. on every 2022-2026 statement)",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "status": "unverified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-10-28",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "GDP (Advance Estimate), 3rd Quarter 2027",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-10-28",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "Personal Income and Outlays, September 2027",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-11-17",
+      "evidence": {
+        "page_sha256": "d8132be74626c97c39a881de3254e070509e263af22dd6731198a8469c65e6a3",
+        "page_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+        "retrieved_at": "2026-12-23T15:38:25Z"
+      },
+      "note": "tentative meeting date on the Fed calendar; the time is not published yet (2:00 p.m. on every 2022-2026 statement)",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "status": "unverified",
+      "time_et": "14:00",
+      "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-11-24",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "GDP (Second Estimate) and Corporate Profits, 3rd Quarter 2027",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-11-24",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "Personal Income and Outlays, October 2027",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-12-22",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "GDP (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 3rd Quarter 2027",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "GDP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2027-12-22",
+      "evidence": {
+        "page_sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+        "page_url": "https://www.bea.gov/news/schedule/next-year",
+        "retrieved_at": "2026-12-23T15:39:45Z"
+      },
+      "note": "Personal Income and Outlays, November 2027",
+      "scheduled_only": true,
+      "source_url": "https://www.bea.gov/news/schedule/next-year",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    }
+  ],
+  "excluded": [
+    {
+      "date": "2025-08-22",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "type": "FOMC",
+      "why": "notation vote (22 (notation vote)): no meeting statement with a rate decision listed"
+    }
+  ],
+  "generated_at": "2026-12-23T15:48:05Z",
+  "official_schedules_to_check": {
+    "CPI": "bls.gov (release schedule)",
+    "FOMC_RATE_DECISION": "federalreserve.gov (FOMC meeting calendar)",
+    "GDP": "bea.gov (release schedule)",
+    "NFP": "bls.gov (release schedule)",
+    "PCE": "bea.gov (release schedule)"
+  },
+  "pending": [
+    "CPI and NFP (BLS): bls.gov refuses automated reads; no event and no coverage yet"
+  ],
+  "schedule_changes": [
+    {
+      "original_date": "2025-10-30",
+      "original_time_et": "08:30",
+      "outcome": "in BEA's original 2025 schedule (PDF) but no GDP release that day: postponed or cancelled",
+      "pdf_sha256": "dfb73c8a4a9e159a27d136d33d30336500675bbc2689e27d41356a3102d726e5",
+      "source_url": "https://www.bea.gov/sites/default/files/2024-09/2025-News-Release-Schedule.pdf",
+      "title": "Gross Domestic Product, 3rd Quarter",
+      "type": "GDP"
+    },
+    {
+      "original_date": "2025-10-31",
+      "original_time_et": "08:30",
+      "outcome": "in BEA's original 2025 schedule (PDF) but no PCE release that day: postponed or cancelled",
+      "pdf_sha256": "dfb73c8a4a9e159a27d136d33d30336500675bbc2689e27d41356a3102d726e5",
+      "source_url": "https://www.bea.gov/sites/default/files/2024-09/2025-News-Release-Schedule.pdf",
+      "title": "Personal Income and Outlays,",
+      "type": "PCE"
+    },
+    {
+      "original_date": "2025-11-26",
+      "original_time_et": "08:30",
+      "outcome": "in BEA's original 2025 schedule (PDF) but no GDP release that day: postponed or cancelled",
+      "pdf_sha256": "dfb73c8a4a9e159a27d136d33d30336500675bbc2689e27d41356a3102d726e5",
+      "source_url": "https://www.bea.gov/sites/default/files/2024-09/2025-News-Release-Schedule.pdf",
+      "title": "Gross Domestic Product, 3rd Quarter",
+      "type": "GDP"
+    },
+    {
+      "original_date": "2025-11-26",
+      "original_time_et": "10:00",
+      "outcome": "in BEA's original 2025 schedule (PDF) but no PCE release that day: postponed or cancelled",
+      "pdf_sha256": "dfb73c8a4a9e159a27d136d33d30336500675bbc2689e27d41356a3102d726e5",
+      "source_url": "https://www.bea.gov/sites/default/files/2024-09/2025-News-Release-Schedule.pdf",
+      "title": "Personal Income and Outlays, October",
+      "type": "PCE"
+    },
+    {
+      "original_date": "2025-12-19",
+      "original_time_et": "08:30",
+      "outcome": "in BEA's original 2025 schedule (PDF) but no GDP release that day: postponed or cancelled",
+      "pdf_sha256": "dfb73c8a4a9e159a27d136d33d30336500675bbc2689e27d41356a3102d726e5",
+      "source_url": "https://www.bea.gov/sites/default/files/2024-09/2025-News-Release-Schedule.pdf",
+      "title": "Gross Domestic Product, 3rd Quarter",
+      "type": "GDP"
+    },
+    {
+      "original_date": "2025-12-19",
+      "original_time_et": "10:00",
+      "outcome": "in BEA's original 2025 schedule (PDF) but no PCE release that day: postponed or cancelled",
+      "pdf_sha256": "dfb73c8a4a9e159a27d136d33d30336500675bbc2689e27d41356a3102d726e5",
+      "source_url": "https://www.bea.gov/sites/default/files/2024-09/2025-News-Release-Schedule.pdf",
+      "title": "Personal Income and Outlays,",
+      "type": "PCE"
+    }
+  ],
+  "schema": "tradercore.econcal/1",
+  "sources": [
+    {
+      "retrieved_at": "2026-12-23T15:38:25Z",
+      "role": "fomc_calendar",
+      "sha256": "d8132be74626c97c39a881de3254e070509e263af22dd6731198a8469c65e6a3",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:42:42Z",
+      "role": "fed_release",
+      "sha256": "af120aff398d6eb32214458809e4ead91a42bb111a2b504ad10a68c788874013",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260128a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:42:43Z",
+      "role": "fed_release",
+      "sha256": "c284d4438d2c6157a0f2c27afe649f8eeaa084033389cbebd6caea58266a7ff6",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260218a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:42:44Z",
+      "role": "fed_release",
+      "sha256": "e0d1654e3e35205089f277581f6ff01243cb27f4fa8d4d54132ebe1611247ce2",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260318a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:42:45Z",
+      "role": "fed_release",
+      "sha256": "5f4554ef5bf9e078a820abf36a751d03fc4555502847a7bce25d1a5a1b44d5ca",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260408a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:42:46Z",
+      "role": "fed_release",
+      "sha256": "b1cf2bc8ea4897ee47c629840a227a36e249d83fd6c0cd781c40d33cbdd5a305",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260429a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:42:47Z",
+      "role": "fed_release",
+      "sha256": "2eae1e717e4d71b109244c12dfd1c9dda6475f67a53af29b0d0d49629f1941da",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260520a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:42:48Z",
+      "role": "fed_release",
+      "sha256": "6b9d45c2748225a01020b0a8eed3faedf037e32d98469761658503a567ed844f",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260617a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:42:49Z",
+      "role": "fed_release",
+      "sha256": "2a455c2d961a498be781f80a733b70e30a0f34bc9f4e6ebcd5ab00e47b95c89f",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260708a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:42:49Z",
+      "role": "fed_release",
+      "sha256": "24be935ca911c242776d802cc0907872871130a14d2ad36a2d59f5130afd14f5",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260729a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:42:50Z",
+      "role": "fed_release",
+      "sha256": "7307c4f86aeb9f6fefc7a4a3479e1114ba3a51a23629b05aadf48704209852de",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260819a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:42:51Z",
+      "role": "fed_release",
+      "sha256": "f38b7d74f932f9a0fb06b53f18d277d1c8e9067e95273e175690fabca1ada126",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:42:52Z",
+      "role": "fed_release",
+      "sha256": "ee51388ecbf77a2767c742f0280216a852d7c40130cdc7f78606b05c30d07b5b",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261007a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:42:53Z",
+      "role": "fed_release",
+      "sha256": "641d26829d1dd60b68288fa7152a8bb16030e072f39b03ae973283ca77d0ebe1",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:42:54Z",
+      "role": "fed_release",
+      "sha256": "eca73683552d0fe1a3a25bffaa968f9fc317eaec957c7ca4650c5fdac4cb0f10",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261118a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:42:55Z",
+      "role": "fed_release",
+      "sha256": "23aaca18b3019840d91276416735eeaad2194d8659e332203e84830f799e51db",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:42:56Z",
+      "role": "fed_release",
+      "sha256": "ad0edbf0a81382a473749ccb0421075991e25435b139088045891f57f1e6960f",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250129a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:42:57Z",
+      "role": "fed_release",
+      "sha256": "9b795c85ba9bf7997309ccb9e1100a5b043ad6daf3eb6a568ab25b4765807d6e",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250219a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:42:57Z",
+      "role": "fed_release",
+      "sha256": "b17d72f92e1c77c45c52606498c141fb3edb84478adc53ef22a4ca79dde89072",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250319a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:42:58Z",
+      "role": "fed_release",
+      "sha256": "1c619a4b93f6f299a7bc2620ebecd9cdbd6c46d5e0dc7d456379eb511977a320",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250409a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:42:59Z",
+      "role": "fed_release",
+      "sha256": "67c81742baf97890b1c8a35dd87057d75eaecd2844a96534e49f32fd7b1db394",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250507a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:00Z",
+      "role": "fed_release",
+      "sha256": "c4e7e0e6a83c695a626b73aca0abb55d7b6ae19fb69569415e229834fcbaaf2d",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250528a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:01Z",
+      "role": "fed_release",
+      "sha256": "d5441d1e4f64d9981952cd2abaf625d510bd51371b02e9acdefc3b32b8053f43",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250618a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:02Z",
+      "role": "fed_release",
+      "sha256": "9f18337ad9c0fc33d6b7bf358dbd60b9d8c890de48cb842d2b552c83d3fdd879",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250709a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:03Z",
+      "role": "fed_release",
+      "sha256": "7aad16f4d6f2904ff5850e4df568078c21e15d3eb05c5084dad143c6d8cd8814",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250730a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:04Z",
+      "role": "fed_release",
+      "sha256": "1e700d67abc92af3b741b73cbef5019fef9960160081fa5dc6dbaee808f26703",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250820a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:05Z",
+      "role": "fed_release",
+      "sha256": "192a7282ec4bf742a641062fa39f270a31c375465a3fa4559c08b417d435b589",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250917a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:06Z",
+      "role": "fed_release",
+      "sha256": "d6a1641cfb0061cf16facdcbc9fed3205affec2017ca5aeded181f5517e5c67e",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251008a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:07Z",
+      "role": "fed_release",
+      "sha256": "6a16996d020abd9de57b38879f250e62e955a86a3d332d4609a6f66d6fb822fe",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251029a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:08Z",
+      "role": "fed_release",
+      "sha256": "f0803a2c5beed0f13530758965c829366e69cfb70b93225bca89ad5256d12938",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251119a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:08Z",
+      "role": "fed_release",
+      "sha256": "fc0675311fec04305a5b38bde63a0201cfc9d34a3c50d46c46c99c514991cf88",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251210a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:09Z",
+      "role": "fed_release",
+      "sha256": "041679cb88f5189cf6791d4c67f883387cadb41a9a5fa2fd72759debf5ce3f97",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20251230a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:10Z",
+      "role": "fed_release",
+      "sha256": "fc8731a80209af499ee56eb899c5774188b74a0fde0246815c5e43a1f307a639",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240131a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:11Z",
+      "role": "fed_release",
+      "sha256": "aed8e42f252d1c26d24081e5ebbe07eb408d55150b99463124c4dd2fa1a29008",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240221a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:12Z",
+      "role": "fed_release",
+      "sha256": "656d2d2720885becb464e51326a99f579964dc11db8e1d8c09cf98d2178f4b1e",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240320a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:13Z",
+      "role": "fed_release",
+      "sha256": "0af6a29716b6246d3056f4c163621909a2cd8d6878328c5df0dbbded916eab7e",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240410a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:14Z",
+      "role": "fed_release",
+      "sha256": "f0e59d73128d5cf05535eae9cad7cd2f35f148520609dd861663c0026eb085ec",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240501a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:15Z",
+      "role": "fed_release",
+      "sha256": "cfd716552bb764e67235afe8179dd4afcd0fbd3b7f063cf5d1c5c8e362f6eaf5",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240522a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:16Z",
+      "role": "fed_release",
+      "sha256": "ee402387afcedd26dbe0379668ca13fdbeb32b0ae95d1747c92c28304abf0c41",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240612a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:17Z",
+      "role": "fed_release",
+      "sha256": "2699007a8e03214b6f3be4c67faafedd02cebb0c0af010607d18923255d7ad4a",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240703a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:18Z",
+      "role": "fed_release",
+      "sha256": "96aff93ee2e810a5edde5f6d4dde1d672fa651dfaacb7e9ec56f9d38322d4893",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240731a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:18Z",
+      "role": "fed_release",
+      "sha256": "418e7e117a1fcc03e4e71daa710203ca37843ad5d70d0cf7ef3f3e10d336131b",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240821a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:19Z",
+      "role": "fed_release",
+      "sha256": "7450730c804d2af0b4a02d906e66f76be515ec2e10873f792a0ba8f11ab66b8f",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240918a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:20Z",
+      "role": "fed_release",
+      "sha256": "28adb048f890b0593fd19ae1ead0095f2c1e190e26c78c74b2e509d839bab2a6",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241009a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:21Z",
+      "role": "fed_release",
+      "sha256": "cefba4e9308996f0a857f3cedce3c199ea985b2f56f8aed15be664cee695ce37",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241107a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:22Z",
+      "role": "fed_release",
+      "sha256": "b1337881d8b92ea8d264d6a0b3e790964e169ba1257ba15f4f51c91eae87805e",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241126a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:23Z",
+      "role": "fed_release",
+      "sha256": "bf6c5b40b524edc975487a1714e2a3f5e70f90f97b2e15ee0e56d2ccdb1ac098",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20241218a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:24Z",
+      "role": "fed_release",
+      "sha256": "6f72dbed43d4ba420aba4e85879b8a731eec4f8f03c0d0d93c6850d91535d57f",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250108a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:25Z",
+      "role": "fed_release",
+      "sha256": "72790a28ac43a6223477bcbd76fd6692bc2588f6d169a6cd47ff7f72f286b291",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230201a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:26Z",
+      "role": "fed_release",
+      "sha256": "4dd605e71e42cc0f5da24ca28de760ae24fb08a35d561713cd940334991a2795",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230222a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:27Z",
+      "role": "fed_release",
+      "sha256": "26b448651a9d308817ff92c6944fe317c4128902ddcbcf33cc6cefc8681e90df",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230322a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:27Z",
+      "role": "fed_release",
+      "sha256": "3ae50eb085083e8e513e6c350e8e6433ba011b0a6e068f50f9f65507c811cbda",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230412a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:28Z",
+      "role": "fed_release",
+      "sha256": "917429e0017cd3d30d3cd1dddc6052efd5d8ae9dc8cc02c8b1a53a0251c9a241",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230503a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:29Z",
+      "role": "fed_release",
+      "sha256": "bc8aa9834c383f630c8f3e9682ee8161638689a5b08b64dc62d7e55eae6aafe3",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230524a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:30Z",
+      "role": "fed_release",
+      "sha256": "9213ccedaae0a30ba1df31654ce4fd1b7807a275fc08d79814bb6550f96ab17a",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230614a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:31Z",
+      "role": "fed_release",
+      "sha256": "c6d5020e07f4e23a3bb7e91a5ca94a98edd86ca93525b3873893b64418f93133",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230705a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:32Z",
+      "role": "fed_release",
+      "sha256": "d36df86d17f608eb35df2ce5510698929e5da57e59779ea97a0ef6fe994237a6",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230726a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:33Z",
+      "role": "fed_release",
+      "sha256": "7bb7659b30b7a7335cdf29e6980996459be4f720afd4f70e011b104bfb1c9b87",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230816a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:34Z",
+      "role": "fed_release",
+      "sha256": "5a43ec651bfb83c14cf603d84ab9a06e15d7bfc016fcf77ad755e8802cf4a81d",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230920a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:35Z",
+      "role": "fed_release",
+      "sha256": "e4078f31ff0e0060da197aef2546f52484c5b4e56b0571d1bd32efe28c00fcbf",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20231011a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:36Z",
+      "role": "fed_release",
+      "sha256": "c7322184c11f3595f07c52bb8deebde8e3367c74fac8272c8df39098c9c6ddcd",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20231101a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:37Z",
+      "role": "fed_release",
+      "sha256": "4fcf43a2030b0101ec767ea0ae475c3887166e43796ee6396fa4111ac4eb4270",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20231121a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:38Z",
+      "role": "fed_release",
+      "sha256": "d44a03295e9b5d040ea63271bf1046f6dfc282db5aa778ef264f9f1ae08ee515",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20231213a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:39Z",
+      "role": "fed_release",
+      "sha256": "649d4e173da039d5fc722301e9fb9572b6a19634e820690167905b698d5312ca",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20240103a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:39Z",
+      "role": "fed_release",
+      "sha256": "89e15549d081fca69a6134547661bfcd703536ded33e6fc57d7e78b10ab748fe",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220126a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:40Z",
+      "role": "fed_release",
+      "sha256": "8ce97997cec401a1a3e03e7bbfbc3de3089cfc74b1190f2808792b85b1f29791",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220216a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:41Z",
+      "role": "fed_release",
+      "sha256": "ef08ecbdc075d2accd61765f9079ffc4719cfa585c15d8e682858d80a3fa7054",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220316a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:42Z",
+      "role": "fed_release",
+      "sha256": "07943fe0b72f59d86dcff40c0be5e8e2ec1832f389e6e96b6cef9c28d311c94b",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220406a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:43Z",
+      "role": "fed_release",
+      "sha256": "e703057cf70e0f3a734142b386f207162ebdfda833372681d5e69893bdc67dd8",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220504a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:44Z",
+      "role": "fed_release",
+      "sha256": "ab164a23c0b67d27efffeca6a9d68c7f384e33beeec186dcb6879b74245cda4a",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220525a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:45Z",
+      "role": "fed_release",
+      "sha256": "551391ca34e345a123657a4c6009d868fc362d1c5106acc8345a0b3ac32db00c",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220615a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:46Z",
+      "role": "fed_release",
+      "sha256": "0f79d030bef96f3acf138c7949bd3790d6e41a9092db5f32474cc1e9e50b3edf",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220706a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:47Z",
+      "role": "fed_release",
+      "sha256": "ac7c0b3b2b01d5c3645b45b4aaf5650233deb2d3162a59d4c47541dae118db2d",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220727a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:48Z",
+      "role": "fed_release",
+      "sha256": "75d709143e660dd13d68277c72c273fbe6897907a07f6c6c58ab665bead97da3",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220817a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:49Z",
+      "role": "fed_release",
+      "sha256": "7bea4bdd92688872bd5fe91a9f94f1ecfd077891c0836f2ddb568eea14add77f",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220921a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:49Z",
+      "role": "fed_release",
+      "sha256": "b10734baae5a80eaca91f075b0794715698062304c35a2d49aa188af24cd384c",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20221012a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:50Z",
+      "role": "fed_release",
+      "sha256": "30a52bf68b7eaf0d15dc729c3d0c8aed42cb16fef3b0ccbb38163bfe1082f410",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20221102a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:51Z",
+      "role": "fed_release",
+      "sha256": "6f77f47285ea9f5232f919aa3106de23edb7534684cd55a58aa1fd9644ce1a73",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20221123a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:52Z",
+      "role": "fed_release",
+      "sha256": "8eb655310dd7864ae12072d0ae3764f457018681526bd4815f5852dd2d4f5537",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20221214a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:43:53Z",
+      "role": "fed_release",
+      "sha256": "2451a3a3509554936f1a61c065756ed19a4fd3528d4383c76d37856cba695383",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20230104a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:40:59Z",
+      "role": "bea_archive",
+      "sha256": "fe8c4a765c35cec830bfdc78f78cb0afbddeeda29d07cb052937902ede4e9e2c",
+      "url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=5&title="
+    },
+    {
+      "retrieved_at": "2026-12-23T15:41:02Z",
+      "role": "bea_archive",
+      "sha256": "d2c3db1b08636af359ed9133bd0d6f9b539e068ff27087a2274d15b4f78ddd38",
+      "url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=5&title="
+    },
+    {
+      "retrieved_at": "2026-12-23T15:41:04Z",
+      "role": "bea_archive",
+      "sha256": "27bc3eaa9f5347c6c6c852a40e642676d12e6dc51a5a58a7520aaaf972b4f5e3",
+      "url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=4&title="
+    },
+    {
+      "retrieved_at": "2026-12-23T15:41:07Z",
+      "role": "bea_archive",
+      "sha256": "d1eb25a1f8d997adc56e9ed0d6c9ab9c068f5699bd18e885d6772252ab48bed8",
+      "url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=4&title="
+    },
+    {
+      "retrieved_at": "2026-12-23T15:41:09Z",
+      "role": "bea_archive",
+      "sha256": "71182047a5d9a1fbe93a8607398f3ee6027cfcadb529b54eb2ae196a35b21b33",
+      "url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=3&title="
+    },
+    {
+      "retrieved_at": "2026-12-23T15:41:12Z",
+      "role": "bea_archive",
+      "sha256": "962f184e6a07fbf376a536da5262ee641be873aa0c9d7464610306de9ed80b14",
+      "url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=3&title="
+    },
+    {
+      "retrieved_at": "2026-12-23T15:41:35Z",
+      "role": "bea_archive",
+      "sha256": "c396e6ede59d2eb81c9534aab9890de79aad5b67aee78a537c936adb97b52bdd",
+      "url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=2&title="
+    },
+    {
+      "retrieved_at": "2026-12-23T15:41:38Z",
+      "role": "bea_archive",
+      "sha256": "aa770b815a55a43066a4eec9aa505a6b2f5f47d8cb0be7d4931213cf583a9478",
+      "url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=2&title="
+    },
+    {
+      "retrieved_at": "2026-12-23T15:41:40Z",
+      "role": "bea_archive",
+      "sha256": "a76ec0ef029b421a149f2612115fb7a348e80d3fc6c00193699bc401a1e0dd58",
+      "url": "https://www.bea.gov/news/archive?field_related_product_target_id=451&created_1=1&title="
+    },
+    {
+      "retrieved_at": "2026-12-23T15:41:43Z",
+      "role": "bea_archive",
+      "sha256": "1797addc6f21468a2a16d0d96661412e680b300861d03cbdc600c70939de5f78",
+      "url": "https://www.bea.gov/news/archive?field_related_product_target_id=476&created_1=1&title="
+    },
+    {
+      "retrieved_at": "2026-12-23T15:39:35Z",
+      "role": "bea_schedule",
+      "sha256": "9ed8235f6e027eb2e63b51e2e582e9433d267f1f36784f94cca3c503a27ac353",
+      "url": "https://www.bea.gov/news/schedule/full-2025"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:39:33Z",
+      "role": "bea_schedule",
+      "sha256": "8b58e5998fe0b28afcf3416be49aa66f751c1b0e927eefc46c522d607a1b7979",
+      "url": "https://www.bea.gov/news/schedule/full"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:39:45Z",
+      "role": "bea_schedule",
+      "sha256": "2f77eb7ddfb91eaf85805090c37b7a2a574c323feccddf35cfc3a3807d6552c6",
+      "url": "https://www.bea.gov/news/schedule/next-year"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:45:12Z",
+      "role": "bea_pdf_text",
+      "sha256": "f3ce5feba9a166a4e5ff798fb86d8e6afd9043ea8c2575cc55b85e1a4322e6a6",
+      "url": "https://www.bea.gov/sites/default/files/2024-06/2024-News-Release-Schedule.pdf#text"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:45:12Z",
+      "role": "bea_pdf_text",
+      "sha256": "1b32279d95dde29121507836585336a6db5c1c212900567b959dca7cf776f0b2",
+      "url": "https://www.bea.gov/sites/default/files/2024-09/2025-News-Release-Schedule.pdf#text"
+    },
+    {
+      "retrieved_at": "2026-12-23T15:46:48Z",
+      "role": "fed_release",
+      "sha256": "9f800d6c3b040cb2abd6b9a6c09cee5b38710c5dcd3d5304c3b6cf71dc09f5f5",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220105a.htm"
+    }
+  ],
+  "windows": {
+    "CPI": {
+      "after_min": 30,
+      "before_min": 30
+    },
+    "FOMC_MINUTES": {
+      "after_min": 30,
+      "before_min": 15
+    },
+    "FOMC_RATE_DECISION": {
+      "after_min": 90,
+      "before_min": 60
+    },
+    "GDP": {
+      "after_min": 30,
+      "before_min": 30
+    },
+    "NFP": {
+      "after_min": 30,
+      "before_min": 30
+    },
+    "PCE": {
+      "after_min": 30,
+      "before_min": 30
+    }
+  },
+  "windows_read_me": "PROPOSAL, the user's policy to confirm: minutes with no new entries before and after each release. Exits are never blocked."
+}

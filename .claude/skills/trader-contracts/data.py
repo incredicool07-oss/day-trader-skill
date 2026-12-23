@@ -210,17 +210,36 @@ def cmd_import_nt(a):
     if not symbol:
         raise DataCliError("say the contract (--symbol MNQH27): the file name does not say it")
     root = _root(symbol)
+    dtype = a.data_type or NT.data_type_from_name(a.file) or "Last"
     try:
-        kind, recs = NT.parse(text, a.tz, a.stamp)
+        kind, recs = NT.parse(text, a.tz, a.stamp, data_type=dtype)
         prov = NT.provenance(a.file, a.provider, a.tz, a.stamp if kind == "bars" else None, kind)
+        quotes = NT.ticks_to_quotes(recs) if kind == "ticks" else []
+        if a.bid or a.ask:
+            if not (a.bid and a.ask):
+                raise NT.NinjaError("give both --bid and --ask files (one side alone is not a quote)")
+            sides = []
+            for path, want in ((a.bid, "Bid"), (a.ask, "Ask")):
+                with open(path, encoding="utf-8-sig") as fh:
+                    k2, r2 = NT.parse(fh.read(), a.tz, a.stamp, data_type=want)
+                if k2 != "ticks":
+                    raise NT.NinjaError("%s must be a %s tick file" % (os.path.basename(path), want))
+                sides.append(r2)
+            quotes = NT.merge_bid_ask(sides[0], sides[1])
+            prov["quotes_from"] = [os.path.basename(a.bid), os.path.basename(a.ask)]
     except NT.NinjaError as e:
         dest = _quarantine(a, a.file, "unreadable NinjaTrader export: %s" % e, None)
         raise DataCliError("not imported: %s (quarantined: %s)" % (e, dest))
+    if dtype != "Last":
+        raise DataCliError("%s is a %s file: give it with --bid/--ask next to the .Last.txt file" % (
+            os.path.basename(a.file), dtype))
+    for w in NT.convention_warnings(a.tz, a.stamp if kind == "bars" else None):
+        print("warning: " + w)
     bars = recs if kind == "bars" else NT.ticks_to_bars(recs)
     for b in bars:
         b["symbol"] = symbol
     rep = Q.check_bars(bars, root=root)
-    qrep = Q.check_quotes(NT.ticks_to_quotes(recs), root, a.max_spread_ticks) if kind == "ticks" else None
+    qrep = Q.check_quotes(quotes, root, a.max_spread_ticks) if quotes else None
     rejected = rep["verdict"] == "rejected" or (qrep is not None and qrep["verdict"] == "rejected")
     print("%s: %d %s -> %d one-minute bars; bars %s%s" % (os.path.basename(a.file), len(recs), kind, len(bars),
                                                          rep["verdict"], "; quotes %s" % qrep["verdict"]
@@ -232,7 +251,9 @@ def cmd_import_nt(a):
         F.atomic_write_json(a.out, {"schema": "tradercore.records/1", "symbol": symbol, "root": root,
                                     "provenance": dict(prov, quality=rep["verdict"]),
                                     "bars": [dict(b, **{k: str(b[k]) for k in ("open", "high", "low", "close")})
-                                             for b in bars]})
+                                             for b in bars],
+                                    "spread_by_minute": None if qrep is None else
+                                    dict((str(k), v) for k, v in sorted(qrep["spread_by_minute"].items()))})
         print("written: %s" % a.out)
     return 0
 
@@ -311,6 +332,9 @@ def build():
     p.add_argument("--provider", required=True, help="the data connection that recorded the export")
     p.add_argument("--symbol", help="the contract, e.g. MNQH27 (else read from the file name)")
     p.add_argument("--max-spread-ticks", type=int, default=Q.MAX_SPREAD_TICKS)
+    p.add_argument("--data-type", choices=NT.DATA_TYPES, help="Last, Bid or Ask (default: from the file name)")
+    p.add_argument("--bid", help="the matching .Bid.txt tick file (quotes for the spread check)")
+    p.add_argument("--ask", help="the matching .Ask.txt tick file")
     p.add_argument("--out", help="write the checked bars here (tradercore.records/1)")
     return ap
 

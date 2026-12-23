@@ -41,6 +41,7 @@ from tradercore import firms as FI       # noqa: E402
 from tradercore import incidents as INC  # noqa: E402
 from tradercore import backtest as BT    # noqa: E402
 from tradercore import audit as AU       # noqa: E402
+from tradercore import officialcal as OC  # noqa: E402
 from tradercore import econcal as EC     # noqa: E402
 from tradercore import strategy as STG   # noqa: E402
 
@@ -241,6 +242,45 @@ def cmd_close_day(a, p):
     return 0
 
 
+def cmd_calendar(a, p):
+    """Build the economic calendar from official pages saved to disk (no network here)."""
+    if a.action == "status":
+        cal = EC.load(os.path.join(a.root, "calendar.json"))
+        if cal is None:
+            print("no trader/calendar.json")
+            return 1
+        by = {}
+        for e in cal.get("events") or []:
+            by.setdefault(e["type"], {"verified": 0, "unverified": 0})[e["status"]] += 1
+        for t in EC.TYPES:
+            cov = [c for c in cal.get("coverage") or [] if t in c["types"]]
+            print("%-19s events %s; coverage %s" % (t, by.get(t, {}), ", ".join("%s..%s" % (c["from"], c["to"])
+                                                                         for c in cov) or "NONE"))
+        for x in cal.get("pending") or []:
+            print("pending: " + x)
+        return 0
+    man = F.read_json(a.manifest)
+    base = os.path.dirname(os.path.abspath(a.manifest))
+    pages = []
+    for row in man["pages"]:
+        path = os.path.join(base, row["file"])
+        with open(path, "rb") as fh:
+            raw = fh.read()
+        pages.append(dict(row, text=raw.decode("utf-8", "replace"), sha256=OC.sha256(raw)))
+    body = OC.build(pages, start=a.start)
+    gen = datetime.datetime.now(datetime.timezone.utc).isoformat()[:19] + "Z"
+    doc = OC.calendar_doc(body, gen)
+    doc["sources"] = [{"url": x["url"], "role": x["role"], "sha256": x["sha256"], "retrieved_at": x["retrieved_at"]}
+                      for x in pages]
+    F.atomic_write_json(a.out, doc)
+    n = {}
+    for e in doc["events"]:
+        n[e["type"]] = n.get(e["type"], 0) + 1
+    print("written %s: %s events %s; %d coverage blocks; %d schedule changes; %d pending" % (
+        a.out, len(doc["events"]), n, len(doc["coverage"]), len(doc["schedule_changes"]), len(doc["pending"])))
+    return 0
+
+
 def cmd_audit(a, p):
     utc = now_utc(a)
     td = datetime.date.fromisoformat(a.date or S.session_info(utc)["trade_date"])
@@ -423,12 +463,15 @@ def _load_bars(a):
     """Bars from tradercore.records/1 files (data.py import-nt) or Databento CSV (--kind/--source)."""
     from tradercore import databento as DB
     bars, provs = [], []
+    a._quotes = {}
     for path in a.bars:
         if path.endswith(".json"):
             doc = F.read_json(path)
             if doc.get("schema") != "tradercore.records/1":
                 raise PropError("%s is not a tradercore.records/1 file" % path)
             provs.append(doc.get("provenance") or {})
+            for k, v in (doc.get("spread_by_minute") or {}).items():
+                a._quotes.setdefault(BT._et_date(int(k)), {})[int(k)] = v
             for b in doc["bars"]:
                 bars.append(dict(b, ts_event=int(b["ts_event"]),
                                  **{k: C.dec(str(b[k]), k) for k in ("open", "high", "low", "close")}))
@@ -456,6 +499,7 @@ def cmd_backtest(a, p):
     bars, prov = _load_bars(a)
     if prov["kind"] == "synthetic" and not a.allow_synthetic:
         raise PropError("synthetic bars only test the software: add --allow-synthetic (never evidence)")
+    bars, roll = BT.front_only(bars, a.root_symbol)
     cal = EC.load(os.path.join(a.root, "calendar.json"))
     if cal is None:
         raise PropError("no economic calendar (trader/calendar.json) covering the backtest dates: every day "
@@ -472,7 +516,8 @@ def cmd_backtest(a, p):
             raise PropError("the final holdout of this data was already used (%s, %s): it is no longer independent. "
                             "--reuse-holdout runs it anyway, labelled NOT INDEPENDENT" % (used[0]["at"],
                                                                                          used[0]["version"]))
-    res = BT.run(spec, a.root_symbol, bars, cal, None, a.policy, seg_days)
+    quotes = a._quotes or None                 # spread per minute, when the bars came with bid/ask quotes
+    res = BT.run(spec, a.root_symbol, bars, cal, quotes, a.policy, seg_days)
     m = BT.metrics(res["trades"], costs)
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()[:19] + "Z"
     seg = "holdout" if a.holdout else "development"
@@ -480,7 +525,8 @@ def cmd_backtest(a, p):
     out = {"simulation": True, "evidence": prov["kind"] != "synthetic", "strategy": res["strategy"],
            "spec_sha256": res["spec_sha256"], "data_sha256": dsha, "segment": seg,
            "days": len(seg_days), "development_days": len(dev), "holdout_days": len(hold),
-           "metrics": m, "no_trade": res["no_trade"], "overfitting": BT.overfit_report(reg, dsha, m)}
+           "metrics": m, "no_trade": res["no_trade"], "overfitting": BT.overfit_report(reg, dsha, m),
+           "front_contract": roll}
     if a.holdout and reg.holdout_uses(dsha)[:-1]:
         out["holdout_note"] = "NOT INDEPENDENT: this holdout was looked at before"
     if not a.holdout:
@@ -493,7 +539,7 @@ def cmd_backtest(a, p):
         for item in a.vary:
             k, vals = item.split("=", 1)
             grid[k] = [_value(v) for v in vals.split(",")]
-        sens = BT.sensitivity(spec, a.root_symbol, bars, grid, cal, costs, None, a.policy, dev)
+        sens = BT.sensitivity(spec, a.root_symbol, bars, grid, cal, costs, quotes, a.policy, dev)
         for var, vm in sens.pop("variants"):
             reg.record(var, dsha, "development", vm, now, "%s..%s" % (dev[0], dev[-1]))
         out["sensitivity"] = sens
@@ -692,6 +738,11 @@ def build():
     p.add_argument("--date")
     p.add_argument("--dry-run", action="store_true", help="check only: write no report, log no incident")
     p.add_argument("--json", action="store_true")
+    p = sub.add_parser("calendar", help="build the economic calendar from saved official pages; status")
+    p.add_argument("action", choices=["build", "status"])
+    p.add_argument("--manifest", help="JSON list of saved pages: file, url, role, retrieved_at")
+    p.add_argument("--start", default="2022-01-01")
+    p.add_argument("--out", help="calendar file to write (e.g. trader/calendar.json)")
     p = sub.add_parser("breaker", help="the circuit breaker; reset only after the checks pass")
     p.add_argument("action", choices=["status", "reset"])
     p.add_argument("--reason", default="")
@@ -766,11 +817,12 @@ def main(argv=None):
     fn = {"init": cmd_init, "status": cmd_status, "size": cmd_size, "record": cmd_record,
           "close-day": cmd_close_day, "kill": cmd_kill, "stress": cmd_stress, "ledger": cmd_ledger,
           "positions": cmd_positions, "mark": cmd_mark, "recover": cmd_recover, "cancel-lost": cmd_cancel_lost, "review-done": cmd_review_done, "compare": cmd_compare, "firms": cmd_firms, "incidents": cmd_incidents,
-          "backtest": cmd_backtest, "audit": cmd_audit, "breaker": cmd_breaker}[a.cmd]
+          "backtest": cmd_backtest, "audit": cmd_audit, "breaker": cmd_breaker,
+          "calendar": cmd_calendar}[a.cmd]
     try:
         return fn(a, p)
     except (PropError, R.RiskError, C.ContractError, S.SessionError, F.SafetyError, PC.PropContextError,
-            FC.FutCheckError, KeyError, ValueError, BT.BacktestError, STG.StrategyError, EC.CalendarError) as exc:
+            FC.FutCheckError, KeyError, ValueError, BT.BacktestError, STG.StrategyError, EC.CalendarError, OC.OfficialPageError) as exc:
         print("prop.py: %s" % exc, file=sys.stderr)
         return 1
 

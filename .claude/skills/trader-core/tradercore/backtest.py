@@ -63,6 +63,26 @@ def by_day(bars):
     return out
 
 
+def front_only(bars, root):
+    """Keep, each day, only the bars of the front contract (tradercore.contracts
+    roll rule). Bars without a contract symbol are kept as they are (a single
+    continuous series). -> (kept, {"dropped": n, "days_without_front": [...]})."""
+    if not any(b.get("symbol") for b in bars):
+        return list(bars), {"dropped": 0, "days_without_front": []}
+    keep, dropped, seen, days = [], 0, {}, set()
+    for b in bars:
+        d = _et_date(b["ts_event"])
+        days.add(d)
+        if d not in seen:
+            seen[d] = C.front_contract(root, d).code
+        if str(b.get("symbol", "")).upper() == seen[d]:
+            keep.append(b)
+        else:
+            dropped += 1
+    have = set(_et_date(b["ts_event"]) for b in keep)
+    return keep, {"dropped": dropped, "days_without_front": sorted(d.isoformat() for d in days - have)}
+
+
 def data_hash(bars):
     h = hashlib.sha256()
     for b in sorted(bars, key=lambda x: int(x["ts_event"])):

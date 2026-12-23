@@ -2,6 +2,29 @@
 
 Cambios de este fork respecto al repositorio original. Solo simulación.
 
+## Preparación de la fase 2B (23 de diciembre de 2026)
+
+- `docs/FASE-2B-PREPARACION.md`: calendario, guía de NinjaTrader para Windows, parámetros justificados y
+  requisitos para el primer backtest real.
+- Calendario:
+  - `tradercore/officialcal.py` y `prop.py calendar build|status` construyen el calendario a partir de páginas
+    oficiales guardadas, sin conectarse a la red;
+  - `trader-prop/calendar/official-calendar-2022-2026.json` contiene FOMC (40 decisiones, 40 actas), PIB (58) y
+    PCE (59) con su evidencia (SHA-256) y los aplazamientos de 2025;
+  - CPI y NFP quedan pendientes porque bls.gov rechaza la lectura automatizada;
+  - `econcal` admite la zona horaria, la evidencia y los cambios (aplazado, reprogramado o cancelado). Una
+    cancelación solo deja de bloquear si está verificada.
+- NinjaTrader:
+  - formatos de la guía oficial de NinjaTrader 8: ticks con precio y volumen (al segundo o con fracción) y
+    Tick Replay al segundo;
+  - el tipo de dato Last, Bid o Ask se lee del nombre del archivo;
+  - `import-nt --bid --ask` combina los archivos de bid y ask;
+  - aviso si no se usa la convención de exportación (UTC, fin de barra).
+- Backtest: `front_only` conserva solo el contrato principal de cada día; la información de spread de los
+  archivos importados llega al motor.
+- Pruebas: `test_phase2b_prep_calendar` (13) y `test_phase2b_prep_ninjatrader` (9).
+- No se ha ejecutado el backtest definitivo ni se ha usado la muestra final.
+
 ## Fase 2A.1: prioridades P0 (23 de diciembre de 2026)
 
 - `docs/AUDITORIA-2A.1.md`: la auditoría completa. `docs/FASE-2A.1.md`: lo implementado y sus limitaciones.

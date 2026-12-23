@@ -22,6 +22,13 @@ Each event: {"type", "date" YYYY-MM-DD, "time_et" HH:MM, "source_url",
 source on the agency's own domain and a date it was checked. An unverified
 event (typed in, not checked yet) still BLOCKS: the safe side.
 
+Optional per event: "tz": "America/New_York" (time_et is always New York
+time), "evidence": {"page_sha256", "retrieved_at"} (the official page as
+read), and "change": {"kind": postponed | rescheduled | cancelled,
+"original_date", "original_time_et", "note"} for a release that moved (the
+event's date is the NEW one) or was cancelled. A cancellation only stops
+blocking when it is verified on the agency's page.
+
 Coverage: {"from", "to", "types", "source_url", "verified_on"} says the user
 checked that the calendar lists EVERY event of those types between the two
 dates. A trade date outside a verified coverage of every required type is
@@ -42,6 +49,7 @@ AGENCY = {"FOMC_RATE_DECISION": "federalreserve.gov", "FOMC_MINUTES": "federalre
           "CPI": "bls.gov", "NFP": "bls.gov", "PCE": "bea.gov", "GDP": "bea.gov"}
 REQUIRED_TYPES = TYPES
 SCHEMA = "tradercore.econcal/1"
+CHANGES = ("postponed", "rescheduled", "cancelled")
 _URL = re.compile(r"^https://([A-Za-z0-9.-]+)(/|$)")
 
 
@@ -81,10 +89,21 @@ def validate(cal):
             raise CalendarError("%s: time_et must be HH:MM (New York time)" % what)
         if e.get("status") not in ("verified", "unverified"):
             raise CalendarError("%s: status must be verified or unverified" % what)
+        if e.get("tz", "America/New_York") != "America/New_York":
+            raise CalendarError("%s: time_et is New York time; tz must be America/New_York" % what)
         if e["status"] == "verified":
             _official(e.get("source_url"), AGENCY[e["type"]], what)
             if not e.get("verified_on"):
                 raise CalendarError("%s: a verified event needs verified_on" % what)
+        ch = e.get("change")
+        if ch is not None:
+            if not isinstance(ch, dict) or ch.get("kind") not in CHANGES:
+                raise CalendarError("%s: change.kind must be one of %s" % (what, ", ".join(CHANGES)))
+            if ch.get("original_date") is not None:
+                _date(ch["original_date"], what + " change.original_date")
+            if ch["kind"] == "cancelled" and e["status"] != "verified":
+                raise CalendarError("%s: a cancellation must be verified on the agency's page; until then the "
+                                    "event stays scheduled (it blocks)" % what)
     for i, c in enumerate(cal.get("coverage") or []):
         what = "coverage %d" % (i + 1)
         a, b = _date(c.get("from"), what), _date(c.get("to"), what)
@@ -136,6 +155,8 @@ def check(cal, now_utc, trade_date, required=REQUIRED_TYPES):
         return False, "the calendar does not cover %s for %s (verified coverage needed)" % (", ".join(missing), td)
     win = cal["windows"]
     for e in cal.get("events") or []:
+        if (e.get("change") or {}).get("kind") == "cancelled":
+            continue                    # verified cancelled: no release, nothing to block
         at = _event_utc(e)
         w = win[e["type"]]
         if at - datetime.timedelta(minutes=w["before_min"]) <= now_utc <= at + datetime.timedelta(minutes=w["after_min"]):

@@ -129,8 +129,11 @@ python3 "${CLAUDE_SKILL_DIR}/data.py" store --csv bars.csv --schema ohlcv-1m --s
   --provider "..."`: reads a NinjaTrader Desktop export file (bars or ticks)
   without connecting to anything. The time zone and the bar stamp must be
   said; a bad line rejects the whole file. Minutes without trades are never
-  invented. The format is as declared by the user: `format_verified` is
-  false until checked on the platform.
+  invented. The layouts follow the official NinjaTrader 8 help guide (bars,
+  ticks with or without a fraction, Tick Replay; the data type Last, Bid or
+  Ask from the file name; exports are UTC with end-of-bar stamps). Bid and
+  Ask tick files can be added with `--bid` and `--ask` for the spread check.
+  `format_verified` stays false until a real export is checked.
 
 ## Verification status
 
