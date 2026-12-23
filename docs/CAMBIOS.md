@@ -2,6 +2,23 @@
 
 Cambios de este fork respecto al repositorio original. Solo simulación.
 
+## Preparación del primer backtest (23 de diciembre de 2026)
+
+- Calendario instalado en `trader/calendar.json` (local, fuera de Git). `prop.py calendar verify` lo comprueba
+  completo.
+- **Sin información futura**: el backtest usa `econcal.as_known`. Toda fecha u hora para la que una publicación
+  estuvo programada sigue bloqueando aunque luego se moviera o se cancelara. Si la hora original no consta, se
+  bloquea el día entero. Las cancelaciones de BLS ya no llevan una hora supuesta de 08:30: la página de fechas
+  revisadas no la da.
+- **ORB v2** (`trader-prop/strategies/orb-v2.json`): igual que ORB v1, pero sin operar los días de decisión de
+  tipos del FOMC. ORB v1 no cambia (SHA-256 `c9e348314d47a90c…`).
+- **`cost_model` solo exploratorio**: el resultado lleva la marca EXPLORATORY y la muestra final lo rechaza con
+  datos reales. Cada backtest muestra los costes estimados (sin verificar) y los mismos trades con costes
+  superiores. El registro de variantes anota la política de spread de cada ejecución.
+- `docs/GUIA-NINJATRADER-PRINCIPIANTES.md`: guía paso a paso para Windows, con los 20 contratos por instrumento y
+  sus fechas.
+- Pruebas: `test_phase2b_prep_backtest` (16).
+
 ## Calendario: CPI y NFP desde BLS (23 de diciembre de 2026)
 
 - `officialcal.bls_schedule` y `bls_revised` leen las páginas de BLS que el usuario guardó desde el navegador:

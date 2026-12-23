@@ -244,6 +244,26 @@ def cmd_close_day(a, p):
 
 def cmd_calendar(a, p):
     """Build the economic calendar from official pages saved to disk (no network here)."""
+    if a.action == "verify":
+        cal = EC.load(os.path.join(a.root, "calendar.json"))
+        if cal is None:
+            print("no trader/calendar.json: every new entry is blocked")
+            return 1
+        rep = EC.verify(cal)
+        known = EC.as_known(cal)
+        extra = [e for e in known["events"] if e.get("as_originally_scheduled")]
+        print("calendar %s" % ("OK" if rep["ok"] else "FAILED"))
+        print("  every type covered: %s" % (" .. ".join(rep["full_coverage"]) if rep["full_coverage"] else "NONE"))
+        print("  outside that range: new entries blocked")
+        print("  %d releases each blocked at their own time (live and backtest views); %d quiet days allowed at "
+              "10:00" % (rep["counts"]["events_checked"], rep["counts"].get("quiet_days_checked", 0)))
+        print("  backtest view (no look-ahead from revisions): %d originally scheduled dates/times also block:"
+              % len(extra))
+        for e in extra:
+            print("    %s %-18s %s" % (e["date"], e["type"], e["time_et"] or "whole day (time not stated)"))
+        for f in rep["failures"]:
+            print("  FAIL: " + f)
+        return 0 if rep["ok"] else 1
     if a.action == "status":
         cal = EC.load(os.path.join(a.root, "calendar.json"))
         if cal is None:
@@ -504,6 +524,11 @@ def cmd_backtest(a, p):
     if cal is None:
         raise PropError("no economic calendar (trader/calendar.json) covering the backtest dates: every day "
                         "would be blocked; fill it from the official schedules first")
+    cal = EC.as_known(cal)                 # no look-ahead from later revisions of the calendar
+    exploratory = a.policy == "cost_model"
+    if exploratory and a.holdout and prov["kind"] != "synthetic":       # synthetic: a software test only
+        raise PropError("the final holdout is never run with policy cost_model: the spread must be checked "
+                        "from bid/ask quotes (cost_model is for exploratory backtests only)")
     dsha = BT.data_hash(bars)
     days = sorted(BT.by_day(bars))
     dev, hold = BT.split(days, a.holdout_fraction)
@@ -521,8 +546,10 @@ def cmd_backtest(a, p):
     m = BT.metrics(res["trades"], costs)
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()[:19] + "Z"
     seg = "holdout" if a.holdout else "development"
-    reg.record(spec, dsha, seg, m, now, "%s..%s" % (seg_days[0], seg_days[-1]))
+    reg.record(spec, dsha, seg, m, now, "%s..%s" % (seg_days[0], seg_days[-1]), policy=a.policy)
     out = {"simulation": True, "evidence": prov["kind"] != "synthetic", "strategy": res["strategy"],
+           "policy": a.policy, "calendar_view": cal["view"],
+           "cost_sensitivity": BT.cost_sensitivity(res["trades"], costs, [a.root_symbol]),
            "spec_sha256": res["spec_sha256"], "data_sha256": dsha, "segment": seg,
            "days": len(seg_days), "development_days": len(dev), "holdout_days": len(hold),
            "metrics": m, "no_trade": res["no_trade"], "overfitting": BT.overfit_report(reg, dsha, m),
@@ -541,7 +568,7 @@ def cmd_backtest(a, p):
             grid[k] = [_value(v) for v in vals.split(",")]
         sens = BT.sensitivity(spec, a.root_symbol, bars, grid, cal, costs, quotes, a.policy, dev)
         for var, vm in sens.pop("variants"):
-            reg.record(var, dsha, "development", vm, now, "%s..%s" % (dev[0], dev[-1]))
+            reg.record(var, dsha, "development", vm, now, "%s..%s" % (dev[0], dev[-1]), policy=a.policy)
         out["sensitivity"] = sens
         out["overfitting"] = BT.overfit_report(reg, dsha, m)
     doc = BT.trades_doc(res, prov)
@@ -556,14 +583,29 @@ def cmd_backtest(a, p):
             raise PropError("profiles not compared: %s" % e)
     if not out["evidence"]:
         out["label"] = "SYNTHETIC: software test only, NOT evidence of any result"
+    if exploratory:
+        out["exploratory"] = ("EXPLORATORY: policy cost_model, the spread was NOT checked (no bid/ask quotes); "
+                              "the cost model's estimated spread was charged instead. Not a final result.")
     if a.json:
         print(json.dumps(out, indent=2, default=str))
         return 0
     print("SIMULATION. %s on %s days (%s), %s" % (out["strategy"], out["days"], seg, prov["source"]))
     if not out["evidence"]:
         print(out["label"])
+    if exploratory:
+        print(out["exploratory"])
     print("  trades %d, mean net R %s, win rate %s, Sharpe per trade %s" % (
         m["trades"], m["mean_r"], m["win_rate"], m["sharpe_per_trade"]))
+    cs = out["cost_sensitivity"]
+    print("  costs (%s):" % cs["label"])
+    for r in cs["scenarios"]:
+        c = r["costs_per_contract"][a.root_symbol]
+        print("    %-42s round turn $%s/contract, mean net R %s" % (r["scenario"], c["round_turn_usd"],
+                                                                    r["metrics"]["mean_r"]))
+    if cs["breakeven_extra_ticks_per_side"]:
+        print("    the edge is gone with %d extra ticks a side" % cs["breakeven_extra_ticks_per_side"])
+    if cs["fragile"]:
+        print("  COST-FRAGILE: " + cs["fragile_means"])
     o = out["overfitting"]
     print("  variants tried on this data: %d; deflated Sharpe probability %s" % (
         o["variants_tried_on_this_data"], o["deflated_sharpe_probability"]))
@@ -739,7 +781,7 @@ def build():
     p.add_argument("--dry-run", action="store_true", help="check only: write no report, log no incident")
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("calendar", help="build the economic calendar from saved official pages; status")
-    p.add_argument("action", choices=["build", "status"])
+    p.add_argument("action", choices=["build", "status", "verify"])
     p.add_argument("--manifest", help="JSON list of saved pages: file, url, role, retrieved_at")
     p.add_argument("--start", default="2022-01-01")
     p.add_argument("--out", help="calendar file to write (e.g. trader/calendar.json)")
@@ -770,14 +812,16 @@ def build():
     p.add_argument("--firm", help="a firm profile (profiles/firms/*.firm.json) for payouts and replacement cost")
     p.add_argument("--oos-fraction", default=PS.OOS_FRACTION, help="last share of days kept out of sample")
     p.add_argument("--json", action="store_true")
-    p = sub.add_parser("backtest", help="ORB v1 over historical one-minute bars (development, walk-forward, holdout)")
+    p = sub.add_parser("backtest", help="ORB v1 or v2 over historical one-minute bars (development, walk-forward, "
+                                        "holdout)")
     p.add_argument("--bars", action="append", required=True, help="records/1 JSON (data.py import-nt) or CSV")
     p.add_argument("--root-symbol", dest="root_symbol", required=True, choices=["MNQ", "MES", "NQ", "ES"])
-    p.add_argument("--spec", default="orb-v1", help="a strategy spec name or file (default orb-v1)")
+    p.add_argument("--spec", default="orb-v1", help="a strategy spec name or file: orb-v1 (default) or orb-v2")
     p.add_argument("--kind", choices=["historical", "recorded", "synthetic"], help="data label of CSV inputs")
     p.add_argument("--source", help="where CSV inputs come from")
     p.add_argument("--policy", default="block", choices=["block", "cost_model"],
-                   help="signals without bid/ask quotes: block (default) or use the cost model's spread")
+                   help="signals without bid/ask quotes: block (default) or cost_model (EXPLORATORY only: "
+                        "the estimated spread is charged; never with --holdout)")
     p.add_argument("--holdout-fraction", default=BT.HOLDOUT_FRACTION)
     p.add_argument("--folds", type=int, default=BT.FOLDS)
     p.add_argument("--holdout", action="store_true", help="run the FINAL holdout (once per data set)")

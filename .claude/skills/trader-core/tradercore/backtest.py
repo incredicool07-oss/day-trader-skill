@@ -10,6 +10,9 @@
   Registry(path)                            every variant tried, per data set:
                                             trial count, deflated Sharpe, holdout use
   sensitivity(spec, root, bars, grid, ...)  one parameter at a time, flags fragility
+  cost_sensitivity(trades, cost_block)      the same trades under HIGHER costs
+                                            (spread, slippage, fees), and the
+                                            extra ticks per side that erase the edge
 
 No look-ahead: each day is decided bar by bar (see tradercore.strategy). Days
 are kept apart: a day's decisions never see another day's bars.
@@ -266,19 +269,21 @@ class Registry(object):
         seen = {}
         for r in self.rows():
             if r["data_sha256"] == data_sha and r["segment"] == "development":
-                seen[r["spec_sha256"]] = r.get("sharpe_per_trade")
+                pol = r.get("policy", "block")         # an exploratory run is a trial too
+                seen[r["spec_sha256"] if pol == "block" else "%s|%s" % (r["spec_sha256"], pol)] = \
+                    r.get("sharpe_per_trade")
         return seen
 
     def holdout_uses(self, data_sha):
         return [r for r in self.rows() if r["data_sha256"] == data_sha and r["segment"] == "holdout"]
 
-    def record(self, spec, data_sha, segment, m, now_iso, period):
+    def record(self, spec, data_sha, segment, m, now_iso, period, policy="block"):
         if segment not in ("development", "holdout"):
             raise BacktestError("segment must be development or holdout")
         row = {"at": now_iso, "strategy": spec["name"], "version": spec["version"],
                "spec_sha256": STG.spec_hash(spec), "data_sha256": data_sha, "segment": segment,
                "period": period, "trades": m["trades"], "mean_r": m["mean_r"],
-               "sharpe_per_trade": m["sharpe_per_trade"]}
+               "sharpe_per_trade": m["sharpe_per_trade"], "policy": policy}
         self.add(row)
         return row
 
@@ -320,3 +325,61 @@ def sensitivity(spec, root, bars, grid, calendar, cost_block, quotes_by_day=None
         out["parameters"][param] = {"rows": rows, "fragile": fragile}
     out["fragile"] = any(p["fragile"] for p in out["parameters"].values())
     return out
+
+
+# -- cost sensitivity -----------------------------------------------------------
+
+def _scaled(block, spread=0, slippage=0, money=1):
+    out = {}
+    for root, b in (block or {}).items():
+        if not isinstance(b, dict):
+            out[root] = b
+            continue
+        n = dict(b)
+        n["spread_ticks"] = int(b.get("spread_ticks", 0)) + spread
+        n["slippage_ticks"] = int(b.get("slippage_ticks", 0)) + slippage
+        for k in CO.MONEY:
+            if k in b:
+                n[k] = str(C.dec(b[k], k) * Decimal(str(money)))
+        n["verified"] = False
+        out[root] = n
+    return out
+
+
+COST_SCENARIOS = (
+    ("estimated", 0, 0, 1),
+    ("spread +1 tick", 1, 0, 1),
+    ("slippage +1 tick a side", 0, 1, 1),
+    ("slippage +2 ticks a side", 0, 2, 1),
+    ("commissions and fees x1.5", 0, 0, "1.5"),
+    ("combined: spread +1, slippage +2, fees x2", 1, 2, 2),
+)
+
+
+def cost_sensitivity(trades, cost_block, roots=None):
+    """The SAME trades (costs never change a decision) under the estimated costs
+    and under higher ones. Costs are charged once, in net R. -> {"scenarios":
+    [...], "breakeven_extra_ticks_per_side", "fragile"}."""
+    roots = sorted(set(roots or []) | set(t["root"] for t in trades))
+    rows = []
+    for name, sp, sl, mo in COST_SCENARIOS:
+        blk = _scaled(cost_block, sp, sl, mo)
+        per = {}
+        for r in roots:
+            m = CO.model(CO.for_root(blk, C.get_spec(r).root), C.get_spec(r))
+            per[r] = {"round_turn_usd": m["round_turn_usd"], "spread_ticks": m["spread_ticks"],
+                      "slippage_ticks": m["slippage_ticks"], "unverified": m["unverified"]}
+        rows.append({"scenario": name, "costs_per_contract": per, "metrics": metrics(trades, blk)})
+    be = None
+    if trades and rows[0]["metrics"]["mean_r"] is not None and Decimal(rows[0]["metrics"]["mean_r"]) > 0:
+        for extra in range(1, 41):
+            if Decimal(metrics(trades, _scaled(cost_block, 0, extra, 1))["mean_r"]) <= 0:
+                be = extra
+                break
+    base = rows[0]["metrics"]["mean_r"]
+    fragile = base is not None and Decimal(base) > 0 and any(
+        r["metrics"]["mean_r"] is not None and Decimal(r["metrics"]["mean_r"]) <= 0 for r in rows[1:3])
+    return {"label": "ESTIMATED COSTS, NOT VERIFIED: placeholders of the accounts file; the scenarios only add to "
+                     "them", "scenarios": rows,
+            "breakeven_extra_ticks_per_side": be, "fragile": fragile,
+            "fragile_means": "one extra tick of spread or slippage turns the mean net R to zero or below"}

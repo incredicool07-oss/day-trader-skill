@@ -17,7 +17,8 @@ on a COMPLETED bar and filled at the open of the NEXT bar, which is not known
 when the signal is made. The tests feed future bars that differ and check
 that every decision up to a time is unchanged.
 
-Rules (trader-prop/strategies/orb-v1.json, sha256 identifies the version):
+Rules (trader-prop/strategies/orb-v1.json, sha256 identifies the version;
+orb-v2.json is the same plus day_filters: no trade on FOMC decision days):
   * opening range: the bars starting 09:30 .. 09:30 + N - 1 (N minutes); a
     missing minute makes the day "no trade" (never filled in);
   * entry: the first bar that closes beyond the range, closing inside the
@@ -104,6 +105,12 @@ def validate(spec):
             raise StrategyError("invalidation.%s must be a whole number of ticks" % k)
     for r in spec.get("instruments") or []:
         C.get_spec(r)
+    df = spec.get("day_filters")
+    if df is not None:
+        from . import econcal as EC
+        kinds = df.get("skip_days_with_events") if isinstance(df, dict) else None
+        if not kinds or not isinstance(kinds, list) or not set(kinds) <= set(EC.TYPES):
+            raise StrategyError("day_filters.skip_days_with_events must list calendar event types")
     if spec.get("sha256") not in (None, spec_hash(spec)):
         raise StrategyError("the spec was changed: its sha256 does not match (a change is a new version)")
     return spec
@@ -184,6 +191,22 @@ class Engine(object):
         self.result = None
         self.flags = []
         self.log = []                  # (bar ts, event) in order: the decisions so far
+        self._day_filter()
+
+    def _day_filter(self):
+        """ORB v2: no trade on a day with a listed event of the given types. Known
+        before the session (the schedule is published in advance)."""
+        kinds = (self.spec.get("day_filters") or {}).get("skip_days_with_events")
+        if not kinds:
+            return
+        if self.calendar is None:
+            return self._done("no_trade", "day filter: no economic calendar, so it cannot be known whether "
+                              "this is a %s day" % "/".join(kinds))
+        day = self.day.isoformat()
+        hit = [e for e in self.calendar.get("events") or [] if e["type"] in kinds and e["date"] == day]
+        if hit:
+            self._done("no_trade", "day filter: %s day (%s), not traded by %s v%s" % (
+                hit[0]["type"], day, self.spec["name"], self.spec["version"]))
 
     # -- helpers ---------------------------------------------------------
     def _done(self, status, reason):

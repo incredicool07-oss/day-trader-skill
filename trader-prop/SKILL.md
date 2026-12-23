@@ -173,7 +173,13 @@ $88 at the stop: 4.4 % of the drawdown left (0.17 % of the nominal balance).
   from a browser, since bls.gov refuses automated reads).
   `calendar/official-calendar-2022-2026.json` holds FOMC, CPI, NFP, GDP and
   PCE from 2022 with each page's SHA-256 and the 2025-2026 schedule changes;
-  every type is covered from 2022-01-01 to 2026-12-09.
+  every type is covered from 2022-01-01 to 2026-12-09. `prop.py calendar
+  verify` checks the installed file: every release blocks at its own time,
+  dates outside the coverage are blocked, quiet times are allowed.
+- The backtest reads the calendar's as-known view (`econcal.as_known`): every
+  date or time a release was ever scheduled for also blocks, so a later
+  revision (a move, a cancellation) never lets a backtest trade through. An
+  original time the sources do not state blocks the whole day.
 - Signals also need a known spread and enough volume. A signal without bid
   and ask quotes is blocked unless the user sets
   `"futures": {"market_checks_without_quotes": "cost_model"}` in
@@ -182,12 +188,21 @@ $88 at the stop: 4.4 % of the drawdown left (0.17 % of the nominal balance).
 - ORB v1 (`strategies/orb-v1.json`): the reference strategy, versioned by its
   SHA-256. The backtest and the simulated route use the same engine
   (`tradercore.strategy`). Its numbers are not optimised and not evidence.
+- ORB v2 (`strategies/orb-v2.json`): ORB v1 plus one day filter, no trade on
+  an FOMC rate-decision day. For comparison only (`--spec orb-v2`); both
+  versions count as trials on the same data.
 - `prop.py backtest --bars FILE --root-symbol MNQ`: development days with
   walk-forward folds, a final holdout kept apart (`--holdout`, once per data
   set), every variant registered with a deflated Sharpe, `--vary` for a
   sensitivity grid, `--profile` for the profile backtest and the Monte Carlo
   of 10,000 paths. Synthetic bars need `--allow-synthetic` and are labelled
   not evidence. No result is real until it runs on verifiable historical bars.
+- `--policy cost_model` (signals without bid/ask quotes: the cost model's
+  estimated spread is charged) is for EXPLORATORY backtests only: the output
+  says so, and the final holdout refuses it on real data. Every backtest shows
+  the estimated costs per contract (not verified) and the same trades under
+  higher costs (spread +1 tick, slippage +1 and +2 ticks a side, fees x1.5,
+  all combined) with the extra ticks a side that erase the edge.
 - Daily audit (`prop.py audit`, also at every `close-day`): live mode off,
   profile B limits, the hash chains, frozen orders, reconciliation, open
   positions, account limits, guards, open incidents, calendar coverage. It

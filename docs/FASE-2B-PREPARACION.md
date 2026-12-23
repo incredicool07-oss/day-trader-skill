@@ -226,11 +226,8 @@ Cualquier cambio sería una versión nueva, y debe decidirse **antes** de ver re
 - Con más de 2 ticks de spread, el coste real supera lo que se usó para dimensionar la operación. Por eso
   2 ticks es el límite en el que el modelo sigue siendo honrado.
 - En MNQ, 1 tick son 0,25 puntos (0,50 USD); en MES, 0,25 puntos (1,25 USD).
-- **No se ha medido el spread real** porque no hay cotizaciones. Con la conexión de NinjaTrader no habrá
-  bid/ask histórico, así que se necesita una de estas decisiones:
-  - (a) política `cost_model`: aceptar el spread del modelo de costes, y cada operación queda marcada como
-    "spread no comprobado";
-  - (b) conseguir bid/ask de otra fuente, con coste y solo con tu autorización.
+- **No se ha medido el spread real** porque no hay cotizaciones. Decisión del usuario (23-12-2026): la política
+  `cost_model` se permite **solo en backtests exploratorios** cuando falten datos bid/ask (véase el punto 4).
 
 ### Liquidez: 50 contratos por minuto en cada uno de los 5 minutos anteriores a la señal
 
@@ -241,15 +238,114 @@ Cualquier cambio sería una versión nueva, y debe decidirse **antes** de ver re
 - No está calibrado. Se propone fijarlo con los días de desarrollo (por ejemplo, el percentil 1 del volumen de
   09:40–11:00) y congelarlo antes de usar la muestra final.
 
-## 4. Requisitos pendientes para el primer backtest real
+## 4. Preparación del primer backtest (decisiones del 23 de diciembre de 2026)
 
-1. **Instalar el calendario** en `trader/calendar.json`: ya está construido, falta copiarlo. Cubre del 1 de enero
-   de 2022 al 9 de diciembre de 2026.
+Decisiones del usuario:
+
+- conservar ORB v1 sin cambios y crear ORB v2 para compararlas;
+- mantener provisionalmente las ventanas, los 2 ticks y los 50 contratos por minuto;
+- permitir `cost_model` solo en backtests exploratorios;
+- conservar el perfil B y sus límites.
+
+### Calendario instalado y comprobado
+
+- `trader/calendar.json` está instalado. Es local y está fuera de Git.
+- `prop.py calendar verify` sale **OK**:
+  - los seis tipos están cubiertos del 2022-01-01 al 2026-12-09;
+  - fuera de ese rango, toda entrada nueva queda bloqueada;
+  - cada una de las 315 publicaciones dentro de la cobertura bloquea a su hora, tanto en la vista del calendario
+    final como en la del backtest;
+  - 200 días sin publicaciones se permiten a las 10:00.
+
+### Sin información futura por las revisiones del calendario
+
+El calendario final sabe cosas que un operador no sabía en su momento: que el NFP del 3 de octubre de 2025 se
+movería al 20 de noviembre, o que el CPI del 13 de noviembre se cancelaría. Si el backtest usara solo las fechas
+finales, podría operar un día que, en su momento, estaba marcado como día de publicación.
+
+Solución (`econcal.as_known`, la usa siempre `prop.py backtest`):
+
+- **Toda fecha y hora para la que una publicación estuvo programada sigue bloqueando**, aunque después se moviera
+  o se cancelara.
+- **Si la hora original no consta** en las fuentes, se bloquea el día entero. Es el caso de las 7 fechas
+  originales de BLS: la página de fechas revisadas solo da la hora de la fecha nueva.
+- Esta vista solo puede **quitar** operaciones, nunca añadirlas (hay una prueba para ello). La cobertura no
+  cambia.
+
+Las 13 fechas originales que bloquean de más en el backtest:
+
+| Fecha | Tipo | Hora bloqueada |
+|---|---|---|
+| 2025-10-03 | NFP | día entero |
+| 2025-10-30 | GDP | 08:30 |
+| 2025-10-31 | PCE | 08:30 |
+| 2025-11-07 | NFP | día entero |
+| 2025-11-13 | CPI | día entero |
+| 2025-11-26 | GDP | 08:30 |
+| 2025-11-26 | PCE | 10:00 |
+| 2025-12-05 | NFP | día entero |
+| 2025-12-10 | CPI | día entero |
+| 2025-12-19 | GDP | 08:30 |
+| 2025-12-19 | PCE | 10:00 |
+| 2026-02-06 | NFP | día entero |
+| 2026-02-11 | CPI | día entero |
+
+Límites conocidos de esta comprobación:
+
+- Del BEA solo hay calendario original (PDF) de 2024 y 2025. En 2022, 2023 y 2026 todas las publicaciones de PIB
+  y PCE fueron a las 08:30, salvo el PCE del 22-01-2026 a las 10:00, que no tiene PDF original.
+- El CPI de septiembre de 2025 (publicado el 24-10-2025) no figura en la página de fechas revisadas, así que su
+  fecha original no consta.
+- Ninguno de estos casos puede afectar a una entrada de ORB, que empieza a las 09:46: una publicación de las 08:30
+  con ventana de 30 minutos termina a las 09:00.
+
+### ORB v1 y ORB v2
+
+- **ORB v1** no cambia: `strategies/orb-v1.json`, SHA-256 `c9e348314d47a90c…`, igual que en el commit `22e66cf`.
+  Una prueba lo comprueba.
+- **ORB v2** (`strategies/orb-v2.json`) tiene las mismas reglas y los mismos números, más un filtro de día: **no
+  opera en un día con decisión de tipos del FOMC**. En el backtest también cuenta una fecha de FOMC originalmente
+  programada.
+- Motivo: ORB mantiene la posición hasta las 15:55, y el comunicado de las 14:00 cae dentro de ella. Sin
+  calendario, ORB v2 no opera, porque no puede saber si es día de FOMC.
+- Uso: `prop.py backtest --spec orb-v2 ...`.
+- Las dos versiones se registran como **dos variantes sobre los mismos datos**, y el Sharpe deflactado lo tiene en
+  cuenta.
+
+### `cost_model`, solo exploratorio, y costes superiores
+
+- Con `--policy cost_model`, el resultado lleva la marca **EXPLORATORY**: el spread no se comprobó y se cobró el
+  del modelo de costes.
+- **La muestra final rechaza `cost_model` con datos reales.**
+- En el simulador de órdenes (la ruta), tu `trader/config.json` no activa `cost_model`, así que una señal sin
+  bid/ask se bloquea.
+- Cada backtest muestra los costes estimados por contrato (ida y vuelta) y los recalcula con costes superiores
+  sobre **las mismas operaciones**. Los costes no cambian ninguna decisión, solo el R neto.
+
+| Escenario | MNQ | MES |
+|---|---|---|
+| Estimado, perfil B (sin verificar): comisiones 0,50 + 0,50; tasas 0,52 por lado; spread 1 tick y deslizamiento 2 ticks por lado | 5,04 USD | 9,54 USD |
+| Spread +1 tick por lado | 6,04 | 12,04 |
+| Deslizamiento +1 tick por lado | 6,04 | 12,04 |
+| Deslizamiento +2 ticks por lado | 7,04 | 14,54 |
+| Comisiones y tasas ×1,5 | 6,06 | 10,56 |
+| Todo junto: spread +1, deslizamiento +2, comisiones ×2 | 10,08 | 19,08 |
+
+Además se indica cuántos ticks extra por lado borran la ventaja. Si un solo tick extra deja el R neto medio en
+cero o por debajo, el resultado se marca **COST-FRAGILE**.
+
+Guía para principiantes de NinjaTrader 8 en Windows: `docs/GUIA-NINJATRADER-PRINCIPIANTES.md`.
+
+## 5. Requisitos pendientes para el primer backtest real
+
+1. ~~Instalar el calendario~~: hecho y comprobado (punto 4).
 2. **Barras de 1 minuto Last de MNQ y MES** exportadas de NinjaTrader 8, contrato a contrato, desde 2022,
    importadas sin rechazos y contrastadas con el gráfico (`format_verified`).
-3. **Decidir la política de spread** (`block` o `cost_model`), porque probablemente no habrá bid/ask histórico.
-4. **Confirmar los parámetros:** ventanas, 2 ticks, 50 contratos/minuto, y si los días de FOMC se tratan con
-   ORB v1 tal cual o con una ORB v2.
+3. **Bid/ask para el backtest definitivo.** `cost_model` solo vale para explorar, así que el definitivo necesita
+   cotizaciones. Si tu conexión no las da (es lo más probable con la de NinjaTrader), hay que decidir: conseguirlas
+   de otra fuente (con coste, solo con tu autorización) o aceptar otra regla para el definitivo.
+4. **Parámetros:** confirmados provisionalmente (ventanas, 2 ticks, 50 contratos por minuto); ORB v1 y ORB v2
+   preparadas. Fijarlos de forma definitiva antes de la muestra final.
 5. **Verificar los costes reales** (comisión, tasas de CME y NFA) de tu proveedor. Hoy son marcadores de
    posición sin verificar.
 6. Solo entonces, ejecutar en este orden:

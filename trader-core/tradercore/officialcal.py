@@ -496,8 +496,10 @@ def _build_bls(pages, start_d, events, changes, coverage, pending):
             if (r["type"], r["previous_date"]) in seen:
                 raise OfficialPageError("BLS moved %s %s from %s, but the schedule still lists that date" % (
                     r["type"], r["reference"], r["previous_date"]))
-            changes.append({"type": r["type"], "original_date": r["previous_date"], "original_time_et": "08:30"
-                            if r["time_et"] is None else r["time_et"], "title": "%s for %s" % (
+            # the page gives the time of the REVISED date only: the original time is not stated, so it is
+            # left empty (a backtest then blocks that whole day; see econcal.as_known)
+            changes.append({"type": r["type"], "original_date": r["previous_date"], "original_time_et": None,
+                            "title": "%s for %s" % (
                                 {"CPI": "Consumer Price Index", "NFP": "Employment Situation"}[r["type"]],
                                 r["reference"]),
                             "outcome": "cancelled by BLS (lapse in appropriations)" if r["outcome"] == "cancelled"

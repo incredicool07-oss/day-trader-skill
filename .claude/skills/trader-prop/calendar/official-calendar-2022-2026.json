@@ -1,5 +1,5 @@
 {
-  "_read_me": "Built from official pages (Federal Reserve, BEA, BLS) by tradercore.officialcal on 2026-12-23T20:45:54Z. Each event keeps its source page and the page's SHA-256. BLS pages were saved from a browser (bls.gov refuses automated reads).",
+  "_read_me": "Built from official pages (Federal Reserve, BEA, BLS) by tradercore.officialcal on 2026-12-23T21:01:24Z. Each event keeps its source page and the page's SHA-256. BLS pages were saved from a browser (bls.gov refuses automated reads).",
   "coverage": [
     {
       "basis": "Fed FOMC calendar, last updated 2026-12-09, and each release page",
@@ -5488,7 +5488,7 @@
       "why": "notation vote (22 (notation vote)): no meeting statement with a rate decision listed"
     }
   ],
-  "generated_at": "2026-12-23T20:45:54Z",
+  "generated_at": "2026-12-23T21:01:24Z",
   "official_schedules_to_check": {
     "CPI": "bls.gov (release schedule)",
     "FOMC_RATE_DECISION": "federalreserve.gov (FOMC meeting calendar)",
@@ -5554,7 +5554,7 @@
     },
     {
       "original_date": "2026-02-06",
-      "original_time_et": "08:30",
+      "original_time_et": null,
       "outcome": "moved by BLS to 2026-02-11",
       "page_sha256": "899cb4f4128649f241bebb239d6c39b27c27d08d78bb92a0369a502165145924",
       "source_url": "https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
@@ -5563,7 +5563,7 @@
     },
     {
       "original_date": "2026-02-11",
-      "original_time_et": "08:30",
+      "original_time_et": null,
       "outcome": "moved by BLS to 2026-02-13",
       "page_sha256": "899cb4f4128649f241bebb239d6c39b27c27d08d78bb92a0369a502165145924",
       "source_url": "https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
@@ -5572,7 +5572,7 @@
     },
     {
       "original_date": "2025-10-03",
-      "original_time_et": "08:30",
+      "original_time_et": null,
       "outcome": "moved by BLS to 2025-11-20",
       "page_sha256": "899cb4f4128649f241bebb239d6c39b27c27d08d78bb92a0369a502165145924",
       "source_url": "https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
@@ -5581,7 +5581,7 @@
     },
     {
       "original_date": "2025-11-07",
-      "original_time_et": "08:30",
+      "original_time_et": null,
       "outcome": "cancelled by BLS (lapse in appropriations)",
       "page_sha256": "899cb4f4128649f241bebb239d6c39b27c27d08d78bb92a0369a502165145924",
       "source_url": "https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
@@ -5590,7 +5590,7 @@
     },
     {
       "original_date": "2025-12-05",
-      "original_time_et": "08:30",
+      "original_time_et": null,
       "outcome": "moved by BLS to 2025-12-16",
       "page_sha256": "899cb4f4128649f241bebb239d6c39b27c27d08d78bb92a0369a502165145924",
       "source_url": "https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
@@ -5599,7 +5599,7 @@
     },
     {
       "original_date": "2025-11-13",
-      "original_time_et": "08:30",
+      "original_time_et": null,
       "outcome": "cancelled by BLS (lapse in appropriations)",
       "page_sha256": "899cb4f4128649f241bebb239d6c39b27c27d08d78bb92a0369a502165145924",
       "source_url": "https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
@@ -5608,7 +5608,7 @@
     },
     {
       "original_date": "2025-12-10",
-      "original_time_et": "08:30",
+      "original_time_et": null,
       "outcome": "moved by BLS to 2025-12-18",
       "page_sha256": "899cb4f4128649f241bebb239d6c39b27c27d08d78bb92a0369a502165145924",
       "source_url": "https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",

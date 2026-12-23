@@ -39,6 +39,7 @@ allowed. They are the user's policy, set in the file; the template proposes
 values marked as a proposal. Exits are never blocked by the calendar.
 """
 
+import copy
 import datetime
 import json
 import os
@@ -145,6 +146,50 @@ def _event_utc(e):
     return S.eastern_to_utc(local)
 
 
+def as_known(cal):
+    """The calendar a BACKTEST must use: no information from later revisions.
+
+    The final calendar knows that a release moved or was cancelled. A trader on
+    the original date may not have known it, so the backtest also blocks every
+    date and time a release was EVER scheduled for: the original date of a
+    move, a cancelled date, a time that changed. A cancelled event keeps
+    blocking. An original time the sources do not give blocks the whole trade
+    date (it is never guessed). Blocking more than happened can only cost
+    trades; it never lets a trade through that the final calendar would block.
+    Coverage is unchanged."""
+    if cal is None:
+        return None
+    out = copy.deepcopy(cal)
+    events = []
+    for e in out.get("events") or []:
+        ch = e.get("change") or {}
+        if ch.get("kind") == "cancelled":
+            e = dict(e, change=dict(ch, kind="cancelled-but-blocking-in-backtest"))
+        events.append(e)
+        if ch.get("original_date") and ch.get("original_time_et") and \
+                (ch["original_date"], ch["original_time_et"]) != (e["date"], e["time_et"]):
+            events.append(_original(e["type"], ch["original_date"], ch["original_time_et"], e.get("source_url"),
+                                    "time or date before a change: %s" % ch.get("note", "")))
+    for c in out.get("schedule_changes") or []:
+        events.append(_original(c["type"], c["original_date"], c.get("original_time_et"), c.get("source_url"),
+                                c.get("outcome", "")))
+    seen, uniq = set(), []
+    for e in events:
+        k = (e["type"], e["date"], e.get("time_et"))
+        if k not in seen:
+            seen.add(k)
+            uniq.append(e)
+    out["events"] = sorted(uniq, key=lambda e: (e["date"], e.get("time_et") or "", e["type"]))
+    out["view"] = "as_known: original schedules also block (backtest, no look-ahead from revisions)"
+    return out
+
+
+def _original(typ, date, time_et, url, note):
+    return {"type": typ, "date": date, "time_et": time_et, "tz": "America/New_York", "status": "verified",
+            "source_url": url, "as_originally_scheduled": True,
+            "note": "originally scheduled; %s%s" % (note, "" if time_et else " (time not stated: whole day blocked)")}
+
+
 def check(cal, now_utc, trade_date, required=REQUIRED_TYPES):
     """(ok, detail) for a NEW entry at now_utc (naive UTC) on trade_date."""
     if cal is None:
@@ -157,6 +202,11 @@ def check(cal, now_utc, trade_date, required=REQUIRED_TYPES):
     for e in cal.get("events") or []:
         if (e.get("change") or {}).get("kind") == "cancelled":
             continue                    # verified cancelled: no release, nothing to block
+        if e.get("time_et") is None:    # as_known view: an original time nobody stated
+            if e["date"] == td.isoformat():
+                return False, "%s %s originally scheduled, time not stated: no new entries that day" % (
+                    e["type"], e["date"])
+            continue
         at = _event_utc(e)
         w = win[e["type"]]
         if at - datetime.timedelta(minutes=w["before_min"]) <= now_utc <= at + datetime.timedelta(minutes=w["after_min"]):
@@ -186,3 +236,59 @@ def template():
         "coverage": [],
         "events": [],
     }
+
+
+def verify(cal, first="2022-01-03", last=None):
+    """A full check of a calendar: -> report with "ok" and the failures.
+    Every listed release blocks at its own time (live view) and in the
+    backtest view; a time between releases is allowed on a covered day; a day
+    outside the verified coverage is blocked; a cancelled or moved original
+    date only blocks in the backtest view."""
+    from . import session as S
+    validate(cal)
+    fails, n = [], {"events_checked": 0, "originals_checked": 0}
+    known = as_known(cal)
+
+    def at(day, hhmm):
+        return S.eastern_to_utc(datetime.datetime.combine(day, datetime.datetime.strptime(hhmm, "%H:%M").time()))
+    for e in cal.get("events") or []:
+        if e.get("scheduled_only") or (e.get("change") or {}).get("kind") == "cancelled":
+            continue
+        d = _date(e["date"], "date")
+        if not covered_types(cal, d):
+            continue
+        n["events_checked"] += 1
+        for view, c in (("live", cal), ("backtest", known)):
+            ok, why = check(c, at(d, e["time_et"]), d, required=(e["type"],))
+            if ok:
+                fails.append("%s view: %s %s %s not blocked" % (view, e["type"], e["date"], e["time_et"]))
+    for e in known["events"]:
+        if not e.get("as_originally_scheduled"):
+            continue
+        d = _date(e["date"], "date")
+        n["originals_checked"] += 1
+        if check(known, at(d, e["time_et"] or "10:00"), d, required=(e["type"],))[0]:
+            fails.append("backtest view: original %s %s not blocked" % (e["type"], e["date"]))
+    days = sorted(set(_date(e["date"], "date") for e in cal.get("events") or []))
+    ends = [max(_date(c["to"], "to") for c in cal["coverage"] if t in c["types"]) for t in REQUIRED_TYPES
+            if any(t in c["types"] for c in cal.get("coverage") or [])]
+    full_to = min(ends) if len(ends) == len(REQUIRED_TYPES) else None
+    starts = [min(_date(c["from"], "from") for c in cal["coverage"] if t in c["types"]) for t in REQUIRED_TYPES
+              if any(t in c["types"] for c in cal.get("coverage") or [])]
+    full_from = max(starts) if len(starts) == len(REQUIRED_TYPES) else None
+    if full_from is None:
+        fails.append("no date is covered for every required type")
+    else:
+        before, after = full_from - datetime.timedelta(days=1), full_to + datetime.timedelta(days=1)
+        for d in (before, after):
+            if check(cal, at(d, "10:00"), d)[0]:
+                fails.append("%s is outside the full coverage but was not blocked" % d)
+        quiet = [d for d in (full_from + datetime.timedelta(days=i) for i in range((full_to - full_from).days + 1))
+                 if d.weekday() < 5 and d not in days][:200]
+        for d in quiet:
+            if not check(cal, at(d, "10:00"), d)[0]:
+                fails.append("%s 10:00 has no release but was blocked" % d)
+                break
+        n["quiet_days_checked"] = len(quiet)
+    return {"ok": not fails, "failures": fails, "full_coverage": None if full_from is None else
+            [full_from.isoformat(), full_to.isoformat()], "counts": n}
