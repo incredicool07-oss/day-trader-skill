@@ -1,0 +1,36 @@
+{
+  "schema": "tradercore.strategy/1",
+  "name": "orb",
+  "version": "1",
+  "_read_me": "ORB v1, the REFERENCE strategy (Phase 2A.1). Fixed, written rules so the backtest and the simulated route take exactly the same decisions. The numbers are a starting point chosen before seeing any data, NOT optimised and NOT evidence of anything: no result of this strategy has been measured on verifiable data. Changing any value makes a new version (its sha256 changes and the backtest registers it as another variant). Times are New York time; bars are one-minute bars of the CME contract traded (MNQ or MES).",
+  "instruments": ["MNQ", "MES"],
+  "bar_seconds": 60,
+  "session_open_et": "09:30",
+  "opening_range_minutes": 15,
+  "entry": {
+    "_read_me": "The first COMPLETED bar whose close is beyond the opening range, closing between window_from and window_to. Long: close above the range high. Short: close below the range low. The order is a market order filled at the NEXT bar's open; nothing is decided on a bar that has not closed.",
+    "sides": ["buy", "sell"],
+    "window_from_et": "09:46",
+    "window_to_et": "11:00",
+    "max_attempts_per_day": 1
+  },
+  "stop": {"rule": "or-mid", "_read_me": "middle of the opening range, rounded away from the entry"},
+  "target": {"rule": "2R", "_read_me": "2 x the gross risk, rounded toward the entry"},
+  "invalidation": {
+    "_read_me": "No trade that day when: the opening range is incomplete (a missing minute is never filled in); its width is outside min/max ticks; the next bar opens back at or inside the range (the breakout failed before the fill); the next bar is missing (the fill price is unknown); the signal is inside an economic-calendar window; the market checks fail. Only the first signal of the day is taken (max_attempts_per_day 1), even if it is invalidated.",
+    "or_min_ticks": 8,
+    "or_max_ticks": 400,
+    "cancel_if_next_open_inside_range": true
+  },
+  "exit": {
+    "_read_me": "Bracket: stop and target from the fill. A bar that touches both is resolved as the STOP (conservative). A bar that opens through the stop fills at its open. Otherwise flat at the close of the last bar that ends by flat_by_et.",
+    "flat_by_et": "15:55",
+    "ambiguous_bar": "stop_first"
+  },
+  "filters": {
+    "_read_me": "Market checks of the signal's minute, the same as tradercore.signals on the simulated route.",
+    "max_spread_ticks": 2,
+    "min_volume_per_minute": 50,
+    "liquidity_lookback_min": 5
+  }
+}

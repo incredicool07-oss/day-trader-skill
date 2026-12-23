@@ -2,6 +2,31 @@
 
 Cambios de este fork respecto al repositorio original. Solo simulación.
 
+## Fase 2A.1: prioridades P0 (23 de diciembre de 2026)
+
+- `docs/AUDITORIA-2A.1.md`: la auditoría completa. `docs/FASE-2A.1.md`: lo implementado y sus limitaciones.
+- Seguridad:
+  - `tradercore/incidents.py`: registro de incidencias encadenado por hash, conectado al circuit breaker.
+  - Los errores de `simrun`, `ticket.py` y `ledger --expire` quedan registrados.
+  - Corregido: `ticket.py` bloqueaba las salidas con el breaker o el kill switch activos.
+  - `prop.py incidents` y `prop.py breaker reset` (rearme seguro).
+- Datos:
+  - cuarentena en `datastore.py`;
+  - `check_quotes`, `spread_check` y `liquidity_check`;
+  - `tradercore/ninjatrader.py`;
+  - nuevos subcomandos `data.py quotes` e `import-nt`.
+- Calendario: `tradercore/econcal.py` y una plantilla vacía con fuentes Fed, BLS y BEA. `tradercore/signals.py`
+  añade calendario, spread, liquidez y calidad a la validación de señales, que vuelve a mirar el calendario al
+  ejecutar.
+- Estrategia: `trader-prop/strategies/orb-v1.json` y `tradercore/strategy.py`, un único motor para el backtest
+  y la ruta simulada.
+- Backtest: `tradercore/backtest.py` y `prop.py backtest`, con walk-forward, muestra final, registro de
+  variantes, Sharpe deflactado, sensibilidad y Monte Carlo.
+- Monitorización: `tradercore/audit.py`. `prop.py audit` también se ejecuta en `close-day`.
+- Pruebas nuevas: `test_phase2a1_safety` (19), `_data` (10), `_signals` (23), `_strategy` (15), `_backtest`
+  (14) y `_audit` (15). Ninguna prueba existente se ha eliminado ni debilitado. Los auxiliares comunes añaden
+  un calendario de prueba inventado y la política explícita para los gráficos sin bid/ask.
+
 ## Fase 2A: datos, calidad, experimentos, empresas y estadística (22 de diciembre de 2026)
 
 - `tradercore/databento.py`: API oficial de Databento (GLBX.MDP3; ohlcv-1m, trades, mbp-1, mbp-10, mbo,

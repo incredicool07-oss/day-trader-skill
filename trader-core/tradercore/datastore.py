@@ -58,7 +58,7 @@ def _pa():
 
 def _safe(part, what):
     s = str(part)
-    if not s or "/" in s or "\\" in s or s.startswith(".") or ".." in s:
+    if not s or "/" in s or "\\" in s or s.startswith(".") or ".." in s or s in ("_quarantine", "_synthetic"):
         raise StoreError("bad %s %r" % (what, part))
     return s
 
@@ -128,8 +128,54 @@ def write(root, dataset, schema, symbol, day, records, provenance):
     return path
 
 
+QUARANTINE = "_quarantine"
+
+
+def in_quarantine(path):
+    return QUARANTINE in os.path.normpath(os.path.abspath(path)).split(os.sep)
+
+
+def quarantine(root, src_path, reason, report=None, provenance=None, now_iso=None):
+    """Phase 2A.1: put a rejected input file aside, byte for byte, with the
+    reason and the quality report. Nothing is converted, fixed or filled; no
+    tool reads from the quarantine (read() refuses it, days() never lists it).
+    Needs no pyarrow. Returns the quarantined path."""
+    if not (reason or "").strip():
+        raise StoreError("a quarantine needs a reason")
+    sha = _sha(src_path)
+    day = (now_iso or datetime.datetime.now(datetime.timezone.utc).isoformat())[:10]
+    folder = os.path.join(root, QUARANTINE, day)
+    os.makedirs(folder, exist_ok=True)
+    dest = os.path.join(folder, "%s_%s" % (sha[:16], os.path.basename(src_path)))
+    if not os.path.exists(dest):
+        tmp = dest + ".tmp"
+        with open(src_path, "rb") as a, open(tmp, "wb") as b:
+            for chunk in iter(lambda: a.read(1 << 16), b""):
+                b.write(chunk)
+        os.replace(tmp, dest)
+    F.atomic_write_json(dest + ".quarantine.json",
+                        {"schema": "tradercore.quarantine/1", "source_file": os.path.basename(src_path),
+                         "sha256": sha, "reason": reason, "quarantined_at": now_iso, "provenance": provenance,
+                         "report": report})
+    return dest
+
+
+def quarantined(root):
+    base = os.path.join(root, QUARANTINE)
+    out = []
+    if os.path.isdir(base):
+        for day in sorted(os.listdir(base)):
+            for name in sorted(os.listdir(os.path.join(base, day))):
+                if name.endswith(".quarantine.json"):
+                    out.append(os.path.join(base, day, name))
+    return out
+
+
 def read(path):
-    """-> (records, manifest). Refuses a file whose hash or count does not match."""
+    """-> (records, manifest). Refuses a file whose hash or count does not
+    match, and anything in the quarantine."""
+    if in_quarantine(path):
+        raise StoreError("%s is quarantined: rejected data is never read" % path)
     pa, pq = _pa()
     mpath = path[:-len(".parquet")] + ".manifest.json"
     if not os.path.exists(mpath):

@@ -15,6 +15,8 @@ or nothing is left. Deterministic: same inputs, same orders.
 
 import os
 
+from . import econcal as EC
+
 from . import instrument as TI
 from . import portfolio as P
 from . import positions as POS
@@ -41,7 +43,8 @@ def paths(accounts_path):
     return {"config": accounts_path, "state_dir": os.path.join(st, "prop"),
             "kill": os.path.join(st, "killswitch.json"), "breaker": os.path.join(st, "breaker.json"),
             "ledger": os.path.join(st, "orders.ledger.jsonl"),
-            "positions": os.path.join(st, "positions.journal.jsonl")}
+            "positions": os.path.join(st, "positions.journal.jsonl"),
+            "state": st, "incidents": os.path.join(st, "incidents.jsonl")}
 
 
 def load(accounts_path):
@@ -73,14 +76,15 @@ def load(accounts_path):
     if ks["engaged"]:
         guards.append("kill switch on: %s" % ks["reason"])
     if F.CircuitBreaker(p["breaker"]).tripped():
-        guards.append("circuit breaker tripped: reset it by hand after checking")
+        guards.append("circuit breaker tripped: resolve the incidents, then prop.py breaker reset --reason")
     ledger = F.OrderLedger(p["ledger"])
     frozen = {aid: ledger.frozen(aid) for aid in rules}
     limits = dict(DEFAULT_LIMITS)
     limits.update({k: v for k, v in (cfg.get("portfolio_limits") or {}).items() if not str(k).startswith("_")})
     pbook = POS.Book(p["positions"])
     book, marks = pbook.state()                      # a damaged journal is an error, never ignored
-    return {"paths": p, "config": cfg, "rules": rules, "states": states, "guards": guards,
+    calendar = EC.load(os.path.join(os.path.dirname(os.path.abspath(accounts_path)), "calendar.json"))
+    return {"paths": p, "config": cfg, "rules": rules, "states": states, "guards": guards, "calendar": calendar,
             "ledger": ledger, "frozen": frozen, "limits": limits, "positions": pbook, "book": book,
             "marks": marks}
 

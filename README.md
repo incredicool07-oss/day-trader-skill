@@ -179,6 +179,13 @@ budget is 0 USD and every download is refused before anything is sent. The
 Databento key comes from the `DATABENTO_API_KEY` environment variable or the
 environment's credential form, never the chat. See `docs/FASE-2A.md`.
 
+**No new futures entry without a verified calendar.** Since Phase 2A.1 the
+economic calendar (`trader/calendar.json`) must cover the trade date from the
+official Fed, BLS and BEA schedules, and each signal needs a known spread and
+enough volume. Errors are logged as incidents, the circuit breaker stops new
+entries (never exits), and a daily audit says OK or FAIL. ORB v1 is the
+reference strategy for the backtest. See `docs/FASE-2A.1.md`.
+
 **The Time Machine is a simulation, not a prediction.** It is built from the
 stock's own last 60 days of 5-minute bars. The future can do things those 60
 days never did: an earnings report, a halt, a headline. Treat its odds as a

@@ -26,6 +26,7 @@ import datetime
 
 from . import contracts as C
 from . import gate as G
+from . import signals as SG
 from . import instrument as TI
 from . import portfolio as P
 from . import propctx as PC
@@ -275,6 +276,12 @@ def check_orders(orders, ctx, cfg, now_utc):
             for row in gate["criteria"]:
                 if not row["ok"]:
                     reasons.append("%s: %s" % (row["id"], row["detail"]))
+            sig, sig_warns = SG.evaluate(ctx.get("calendar"), now_utc, trade_date, data.get("market"), st)
+            for row in sig:                 # Phase 2A.1: calendar, spread, liquidity, data quality
+                if not row["ok"]:
+                    reasons.append("%s: %s" % (row["id"], row["detail"]))
+            warns.extend(sig_warns)
+            gate = dict(gate, signal_checks=sig)
             if kind_d == "synthetic":
                 reasons.append("data: synthetic data only tests the software; it never makes a signal")
             info.append("%s %s on %s: %d contracts, $%s at the stop, %s mode"

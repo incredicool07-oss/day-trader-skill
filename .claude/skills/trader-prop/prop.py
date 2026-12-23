@@ -38,6 +38,11 @@ from tradercore import session as S    # noqa: E402
 from tradercore import simrun as SR    # noqa: E402
 from tradercore import profilesim as PS  # noqa: E402
 from tradercore import firms as FI       # noqa: E402
+from tradercore import incidents as INC  # noqa: E402
+from tradercore import backtest as BT    # noqa: E402
+from tradercore import audit as AU       # noqa: E402
+from tradercore import econcal as EC     # noqa: E402
+from tradercore import strategy as STG   # noqa: E402
 
 EXAMPLE = os.path.join(HERE, "accounts.example.json")
 
@@ -51,7 +56,8 @@ def paths(root):
     return {"config": os.path.join(root, "accounts.json"), "state_dir": os.path.join(st, "prop"),
             "lock": os.path.join(st, "prop.lock"), "kill": os.path.join(st, "killswitch.json"),
             "breaker": os.path.join(st, "breaker.json"), "ledger": os.path.join(st, "orders.ledger.jsonl"),
-            "positions": os.path.join(st, "positions.journal.jsonl")}
+            "positions": os.path.join(st, "positions.journal.jsonl"), "state": st,
+            "incidents": os.path.join(st, "incidents.jsonl")}
 
 
 def now_utc(a):
@@ -102,7 +108,7 @@ def guards(p):
     if ks["engaged"]:
         out.append("kill switch on: %s" % ks["reason"])
     if F.CircuitBreaker(p["breaker"]).tripped():
-        out.append("circuit breaker tripped after repeated errors: reset it by hand after checking")
+        out.append("circuit breaker tripped after repeated errors: resolve the incidents, then prop.py breaker reset --reason")
     return out
 
 
@@ -223,6 +229,40 @@ def cmd_close_day(a, p):
             b = R.buffer(r, new)
             print("%s: day %s closed, balance $%s, high water $%s, liquidation $%s"
                   % (r["id"], td, new["balance"], new["high_water"], b["liquidation_level"]))
+    if not a.no_audit:                       # Phase 2A.1: the daily audit runs by itself at the close
+        try:
+            rep = AU.run(p["config"], datetime.date.fromisoformat(td), epoch(utc))
+            print("daily audit %s: %s%s" % (td, rep["result"], " (%s)" % ", ".join(rep["failed"])
+                                            if rep["failed"] else ""))
+        except Exception as e:  # noqa: BLE001 - the day is closed; the audit failing must be said, not hidden
+            INC.safe_record(p["state"], "audit", "audit_crashed", "error", "daily audit could not run: %s" % e,
+                            epoch(utc))
+            print("daily audit %s: FAIL (it could not run: %s)" % (td, e))
+    return 0
+
+
+def cmd_audit(a, p):
+    utc = now_utc(a)
+    td = datetime.date.fromisoformat(a.date or S.session_info(utc)["trade_date"])
+    rep = AU.run(p["config"], td, epoch(utc), write=not a.dry_run, record=not a.dry_run)
+    if a.json:
+        print(json.dumps(rep, indent=2))
+    else:
+        print("SIMULATION. Daily audit %s: %s" % (td, rep["result"]))
+        for r in rep["checks"]:
+            print("  %-4s %-16s %s" % ("info" if r["info"] else ("ok" if r["ok"] else "FAIL"), r["id"], r["detail"]))
+        if rep.get("path"):
+            print("written: %s" % rep["path"])
+    return 0 if rep["result"] == "OK" else 1
+
+
+def cmd_breaker(a, p):
+    br = F.CircuitBreaker(p["breaker"])
+    if a.action == "reset":
+        AU.breaker_reset(p["config"], a.reason, epoch(now_utc(a)))
+    s = br.state()
+    print("circuit breaker %s: %d error(s); last: %s" % ("TRIPPED" if s["tripped"] else "not tripped", s["errors"],
+                                                         (s.get("last") or {}).get("what")))
     return 0
 
 
@@ -298,6 +338,8 @@ def cmd_ledger(a, p):
             changed = led.expire_submitted(epoch(utc), a.expire)
         for oid in changed:
             print("%s: no answer within %d s -> unknown. Its account is frozen until reconciled." % (oid, a.expire))
+            INC.safe_record(p["state"], "execution", "order_lost", "error",
+                            "no answer within %d s; the order is unknown" % a.expire, epoch(utc), {"order_id": oid})
     rows = led.states()
     if not rows:
         print("The order ledger is empty.")
@@ -375,6 +417,139 @@ def cmd_review_done(a, p):
         F.atomic_write_json(state_path(p, r["id"]), new)
     print("%s: review recorded (%s). The review stop now measures from $%s." % (r["id"], a.reason, new["best_balance"]))
     return 0
+
+
+def _load_bars(a):
+    """Bars from tradercore.records/1 files (data.py import-nt) or Databento CSV (--kind/--source)."""
+    from tradercore import databento as DB
+    bars, provs = [], []
+    for path in a.bars:
+        if path.endswith(".json"):
+            doc = F.read_json(path)
+            if doc.get("schema") != "tradercore.records/1":
+                raise PropError("%s is not a tradercore.records/1 file" % path)
+            provs.append(doc.get("provenance") or {})
+            for b in doc["bars"]:
+                bars.append(dict(b, ts_event=int(b["ts_event"]),
+                                 **{k: C.dec(str(b[k]), k) for k in ("open", "high", "low", "close")}))
+        else:
+            if not (a.kind and a.source):
+                raise PropError("a CSV needs its data label and source: --kind historical --source '...'")
+            with open(path, encoding="utf-8") as fh:
+                bars.extend(DB.parse_csv(fh.read()))
+            provs.append({"kind": a.kind, "source": "%s (%s)" % (a.source, os.path.basename(path))})
+    kinds = set(x.get("kind") for x in provs)
+    if len(kinds) != 1 or None in kinds:
+        raise PropError("every input needs the same data label (historical, recorded or synthetic), got %s"
+                        % sorted(str(k) for k in kinds))
+    prov = {"kind": kinds.pop(), "source": "; ".join(str(x.get("source")) for x in provs)}
+    if any(x.get("format_verified") is False for x in provs):
+        prov["format_verified"] = False
+    return bars, prov
+
+
+def cmd_backtest(a, p):
+    """ORB v1 (or a spec file) over historical one-minute bars: development days,
+    walk-forward folds, the final holdout (once), the variant registry, a
+    sensitivity grid, and the profile backtest + Monte Carlo on its trades."""
+    spec = STG.load(a.spec)
+    bars, prov = _load_bars(a)
+    if prov["kind"] == "synthetic" and not a.allow_synthetic:
+        raise PropError("synthetic bars only test the software: add --allow-synthetic (never evidence)")
+    cal = EC.load(os.path.join(a.root, "calendar.json"))
+    if cal is None:
+        raise PropError("no economic calendar (trader/calendar.json) covering the backtest dates: every day "
+                        "would be blocked; fill it from the official schedules first")
+    dsha = BT.data_hash(bars)
+    days = sorted(BT.by_day(bars))
+    dev, hold = BT.split(days, a.holdout_fraction)
+    reg = BT.Registry(os.path.join(p["state"], "variants.jsonl"))
+    costs = _costs(a, p)
+    seg_days = hold if a.holdout else dev
+    if a.holdout:
+        used = reg.holdout_uses(dsha)
+        if used and not a.reuse_holdout:
+            raise PropError("the final holdout of this data was already used (%s, %s): it is no longer independent. "
+                            "--reuse-holdout runs it anyway, labelled NOT INDEPENDENT" % (used[0]["at"],
+                                                                                         used[0]["version"]))
+    res = BT.run(spec, a.root_symbol, bars, cal, None, a.policy, seg_days)
+    m = BT.metrics(res["trades"], costs)
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()[:19] + "Z"
+    seg = "holdout" if a.holdout else "development"
+    reg.record(spec, dsha, seg, m, now, "%s..%s" % (seg_days[0], seg_days[-1]))
+    out = {"simulation": True, "evidence": prov["kind"] != "synthetic", "strategy": res["strategy"],
+           "spec_sha256": res["spec_sha256"], "data_sha256": dsha, "segment": seg,
+           "days": len(seg_days), "development_days": len(dev), "holdout_days": len(hold),
+           "metrics": m, "no_trade": res["no_trade"], "overfitting": BT.overfit_report(reg, dsha, m)}
+    if a.holdout and reg.holdout_uses(dsha)[:-1]:
+        out["holdout_note"] = "NOT INDEPENDENT: this holdout was looked at before"
+    if not a.holdout:
+        try:
+            out["walk_forward"] = BT.fold_report(res, BT.walk_forward(dev, a.folds), costs)
+        except BT.BacktestError as e:
+            out["walk_forward"] = {"status": "not run", "why": str(e)}
+    if a.vary:
+        grid = {}
+        for item in a.vary:
+            k, vals = item.split("=", 1)
+            grid[k] = [_value(v) for v in vals.split(",")]
+        sens = BT.sensitivity(spec, a.root_symbol, bars, grid, cal, costs, None, a.policy, dev)
+        for var, vm in sens.pop("variants"):
+            reg.record(var, dsha, "development", vm, now, "%s..%s" % (dev[0], dev[-1]))
+        out["sensitivity"] = sens
+        out["overfitting"] = BT.overfit_report(reg, dsha, m)
+    doc = BT.trades_doc(res, prov)
+    if a.out:
+        F.atomic_write_json(a.out, doc)
+    if a.profile:
+        profiles = dict((os.path.splitext(os.path.basename(x))[0], F.read_json(x)) for x in a.profile)
+        try:
+            out["profiles"] = PS.compare(doc, profiles, paths=a.paths, seed=a.seed,
+                                         allow_synthetic=prov["kind"] == "synthetic")
+        except PS.CompareError as e:
+            raise PropError("profiles not compared: %s" % e)
+    if not out["evidence"]:
+        out["label"] = "SYNTHETIC: software test only, NOT evidence of any result"
+    if a.json:
+        print(json.dumps(out, indent=2, default=str))
+        return 0
+    print("SIMULATION. %s on %s days (%s), %s" % (out["strategy"], out["days"], seg, prov["source"]))
+    if not out["evidence"]:
+        print(out["label"])
+    print("  trades %d, mean net R %s, win rate %s, Sharpe per trade %s" % (
+        m["trades"], m["mean_r"], m["win_rate"], m["sharpe_per_trade"]))
+    o = out["overfitting"]
+    print("  variants tried on this data: %d; deflated Sharpe probability %s" % (
+        o["variants_tried_on_this_data"], o["deflated_sharpe_probability"]))
+    if o.get("warning"):
+        print("  WARNING: " + o["warning"])
+    wf = out.get("walk_forward") or {}
+    if wf.get("folds"):
+        print("  walk-forward: %d of %d folds with trades were positive" % (wf["positive_folds"],
+                                                                         wf["folds_with_trades"]))
+    if out.get("sensitivity", {}).get("fragile"):
+        print("  FRAGILE: a small parameter change flips or halves the result")
+    if out.get("holdout_note"):
+        print("  " + out["holdout_note"])
+    return 0
+
+
+def _value(text):
+    """A --vary value: a whole number or true/false as JSON, anything else (10:30) as text."""
+    try:
+        v = json.loads(text)
+        return v if isinstance(v, (int, bool)) else text
+    except ValueError:
+        return text
+
+
+def _costs(a, p):
+    """The cost model of the active accounts file (the same costs profilesim charges)."""
+    path = a.costs_from or p["config"]
+    if not os.path.exists(path):
+        raise PropError("no accounts file for the cost model (%s): run init or give --costs-from" % path)
+    doc = F.read_json(path)
+    return (doc.get("accounts") or [{}])[0].get("costs") or {}
 
 
 def cmd_compare(a, p):
@@ -456,6 +631,35 @@ def cmd_firms(a, p):
     return 0
 
 
+def cmd_incidents(a, p):
+    """The incident log: open errors and critical faults; --resolve SEQ --reason."""
+    log = INC.IncidentLog(p["incidents"], p["breaker"])
+    utc = now_utc(a)
+    if a.resolve is not None:
+        if not (a.reason or "").strip():
+            raise PropError("say why the incident is resolved (--reason)")
+        with F.FileLock(p["lock"], epoch(utc)):
+            log.resolve(a.resolve, a.reason, epoch(utc))
+        print("incident %d resolved: %s" % (a.resolve, a.reason))
+    rows = log.rows()
+    opened = log.open()
+    br = F.CircuitBreaker(p["breaker"]).state()
+    if a.json:
+        print(json.dumps({"incidents": rows, "open": opened, "breaker": br}, indent=2))
+        return 1 if opened else 0
+    print("circuit breaker: %s (%s errors)%s" % ("TRIPPED: new entries blocked, exits allowed" if br["tripped"]
+                                                 else "ok", br["errors"],
+                                                 "; last: %s" % br["last"]["what"] if br.get("last") else ""))
+    done = log.resolved()
+    for r in rows[-a.last:]:
+        if r["type"] == "incident":
+            at = (datetime.datetime(1970, 1, 1) + datetime.timedelta(seconds=r["at"])).strftime("%Y-%m-%d %H:%M UTC")
+            print("  #%d %s %-8s %s/%s: %s%s" % (r["seq"], at, r["severity"], r["component"], r["code"],
+                                                 r["message"], "  (resolved)" if r["seq"] in done else ""))
+    print("%d open error/critical incident(s)." % len(opened))
+    return 1 if opened else 0
+
+
 def build():
     ap = argparse.ArgumentParser(description="Simulated funded accounts, sized on drawdown (simulation only).")
     ap.add_argument("--root", default="trader", help="state folder (default trader)")
@@ -483,6 +687,14 @@ def build():
     p = sub.add_parser("close-day")
     p.add_argument("--account", default="all")
     p.add_argument("--date")
+    p.add_argument("--no-audit", action="store_true", help="skip the automatic daily audit")
+    p = sub.add_parser("audit", help="the daily audit: OK or FAIL (written to trader/state/audits/)")
+    p.add_argument("--date")
+    p.add_argument("--dry-run", action="store_true", help="check only: write no report, log no incident")
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("breaker", help="the circuit breaker; reset only after the checks pass")
+    p.add_argument("action", choices=["status", "reset"])
+    p.add_argument("--reason", default="")
     p = sub.add_parser("stress", help="extreme moves and gaps against today's futures orders")
     p.add_argument("--orders", help="also count every futures order in this budget file as filled")
     p.add_argument("--trade-date")
@@ -507,12 +719,37 @@ def build():
     p.add_argument("--firm", help="a firm profile (profiles/firms/*.firm.json) for payouts and replacement cost")
     p.add_argument("--oos-fraction", default=PS.OOS_FRACTION, help="last share of days kept out of sample")
     p.add_argument("--json", action="store_true")
+    p = sub.add_parser("backtest", help="ORB v1 over historical one-minute bars (development, walk-forward, holdout)")
+    p.add_argument("--bars", action="append", required=True, help="records/1 JSON (data.py import-nt) or CSV")
+    p.add_argument("--root-symbol", dest="root_symbol", required=True, choices=["MNQ", "MES", "NQ", "ES"])
+    p.add_argument("--spec", default="orb-v1", help="a strategy spec name or file (default orb-v1)")
+    p.add_argument("--kind", choices=["historical", "recorded", "synthetic"], help="data label of CSV inputs")
+    p.add_argument("--source", help="where CSV inputs come from")
+    p.add_argument("--policy", default="block", choices=["block", "cost_model"],
+                   help="signals without bid/ask quotes: block (default) or use the cost model's spread")
+    p.add_argument("--holdout-fraction", default=BT.HOLDOUT_FRACTION)
+    p.add_argument("--folds", type=int, default=BT.FOLDS)
+    p.add_argument("--holdout", action="store_true", help="run the FINAL holdout (once per data set)")
+    p.add_argument("--reuse-holdout", action="store_true")
+    p.add_argument("--vary", action="append", help="sensitivity: param=v1,v2 (e.g. entry.window_to_et=10:30,11:30)")
+    p.add_argument("--costs-from", help="accounts file whose cost model is used (default trader/accounts.json)")
+    p.add_argument("--profile", action="append", help="also run these accounts files: backtest + Monte Carlo")
+    p.add_argument("--paths", type=int, default=PS.PATHS)
+    p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--out", help="write the trades (tradercore.trades/1)")
+    p.add_argument("--allow-synthetic", action="store_true")
+    p.add_argument("--json", action="store_true")
     p = sub.add_parser("firms", help="funded-account firm profiles: what is pending, and the ranking")
     p.add_argument("--dir", default=os.path.join(HERE, "profiles", "firms"))
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("review-done", help="after a review stop: the user reviewed the account")
     p.add_argument("--account", required=True)
     p.add_argument("--reason", required=True)
+    p = sub.add_parser("incidents", help="the incident log and the circuit breaker")
+    p.add_argument("--resolve", type=int, help="mark incident SEQ resolved")
+    p.add_argument("--reason")
+    p.add_argument("--last", type=int, default=20)
+    p.add_argument("--json", action="store_true")
     p = sub.add_parser("kill")
     p.add_argument("action", choices=["on", "off", "status"])
     p.add_argument("--reason", default="")
@@ -528,11 +765,12 @@ def main(argv=None):
     p = paths(a.root)
     fn = {"init": cmd_init, "status": cmd_status, "size": cmd_size, "record": cmd_record,
           "close-day": cmd_close_day, "kill": cmd_kill, "stress": cmd_stress, "ledger": cmd_ledger,
-          "positions": cmd_positions, "mark": cmd_mark, "recover": cmd_recover, "cancel-lost": cmd_cancel_lost, "review-done": cmd_review_done, "compare": cmd_compare, "firms": cmd_firms}[a.cmd]
+          "positions": cmd_positions, "mark": cmd_mark, "recover": cmd_recover, "cancel-lost": cmd_cancel_lost, "review-done": cmd_review_done, "compare": cmd_compare, "firms": cmd_firms, "incidents": cmd_incidents,
+          "backtest": cmd_backtest, "audit": cmd_audit, "breaker": cmd_breaker}[a.cmd]
     try:
         return fn(a, p)
     except (PropError, R.RiskError, C.ContractError, S.SessionError, F.SafetyError, PC.PropContextError,
-            FC.FutCheckError, KeyError, ValueError) as exc:
+            FC.FutCheckError, KeyError, ValueError, BT.BacktestError, STG.StrategyError, EC.CalendarError) as exc:
         print("prop.py: %s" % exc, file=sys.stderr)
         return 1
 

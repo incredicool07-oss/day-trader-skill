@@ -313,3 +313,93 @@ def check_sequence(records, complete_channel=False):
 def condition_map(rows):
     """{date: condition} from metadata.get_dataset_condition rows."""
     return dict((r.get("date"), r.get("condition")) for r in rows or [])
+
+
+# ------------------------------------------------------------------ Phase 2A.1: quotes and liquidity
+
+MAX_SPREAD_TICKS = 2          # default for the signal check; a profile or a call may set its own
+MIN_VOLUME_PER_MINUTE = 50    # default liquidity floor on one-minute bars, contracts
+
+
+def check_quotes(quotes, root, max_spread_ticks=MAX_SPREAD_TICKS):
+    """Top-of-book records (mbp-1 / bbo, or a NinjaTrader tick export) with
+    ts_event, bid_px_00, ask_px_00 and optionally bid_sz_00 / ask_sz_00.
+    A missing side is reported, never filled in. Returns the report plus the
+    spread of every minute: {minute_ns: {"max_ticks", "last_ticks", "quotes",
+    "one_sided"}}."""
+    rep = Report()
+    spec = C.get_spec(root)
+    minutes = {}
+    last = None
+    for i, q in enumerate(quotes):
+        ts = q.get("ts_event")
+        if not isinstance(ts, int):
+            rep.add("error", "bad_time", "quote %d has no integer ts_event" % i)
+            continue
+        at = _iso_ns(ts)
+        if last is not None and ts < last:
+            rep.add("error", "out_of_order", "time goes backwards", at)
+        last = ts if last is None else max(last, ts)
+        k = _min_key(ts)
+        m = minutes.setdefault(k, {"max_ticks": None, "last_ticks": None, "quotes": 0, "one_sided": 0,
+                                   "crossed": 0})
+        m["quotes"] += 1
+        bid, ask = q.get("bid_px_00"), q.get("ask_px_00")
+        if bid is None or ask is None:
+            m["one_sided"] += 1
+            rep.add("warning", "one_sided", "the %s side is missing (not filled in)"
+                    % ("bid" if bid is None else "ask"), at)
+            continue
+        bid, ask = Decimal(bid), Decimal(ask)
+        if bid % spec.tick_size or ask % spec.tick_size:
+            rep.add("error", "off_tick", "bid %s / ask %s off the %s tick" % (bid, ask, spec.tick_size), at)
+            continue
+        if bid > ask:
+            m["crossed"] += 1
+            rep.add("error", "crossed_book", "bid %s above ask %s" % (bid, ask), at)
+            continue
+        if bid == ask:
+            rep.add("warning", "locked_book", "bid equals ask (%s)" % bid, at)
+        for side in ("bid_sz_00", "ask_sz_00"):
+            if side in q and q[side] is not None and int(q[side]) <= 0:
+                rep.add("warning", "zero_size", "%s is %s" % (side, q[side]), at)
+        ticks = int((ask - bid) / spec.tick_size)
+        m["last_ticks"] = ticks
+        m["max_ticks"] = ticks if m["max_ticks"] is None else max(m["max_ticks"], ticks)
+        if ticks > int(max_spread_ticks):
+            rep.add("warning", "wide_spread", "spread %d ticks, limit %d" % (ticks, int(max_spread_ticks)), at)
+    out = rep.as_dict()
+    out["spread_by_minute"] = minutes
+    out["max_spread_ticks_limit"] = int(max_spread_ticks)
+    return out
+
+
+def spread_check(spread_by_minute, minute_ns, max_spread_ticks=MAX_SPREAD_TICKS):
+    """(ok, detail) for a signal at `minute_ns`: needs a two-sided, uncrossed
+    quote in that minute with a spread within the limit. No quote is a fail."""
+    m = (spread_by_minute or {}).get(_min_key(int(minute_ns)))
+    if not m or m["max_ticks"] is None:
+        return False, "no two-sided quote in that minute: the spread is unknown"
+    if m.get("crossed"):
+        return False, "crossed book in that minute"
+    if m["max_ticks"] > int(max_spread_ticks):
+        return False, "spread reached %d ticks, the limit is %d" % (m["max_ticks"], int(max_spread_ticks))
+    return True, "spread %d tick(s) at most, limit %d" % (m["max_ticks"], int(max_spread_ticks))
+
+
+def liquidity_check(bars, upto_ns, lookback_minutes=5, min_volume=MIN_VOLUME_PER_MINUTE):
+    """(ok, detail): the completed one-minute bars in the `lookback_minutes`
+    before `upto_ns` must each trade at least `min_volume` contracts. A minute
+    with no bar has no volume: it fails (absent data is not assumed liquid)."""
+    vol = dict((_min_key(b["ts_event"]), int(b.get("volume") or 0)) for b in bars)
+    end = _min_key(int(upto_ns))
+    thin = []
+    for k in range(1, int(lookback_minutes) + 1):
+        t = end - k * MIN_NS
+        if vol.get(t, 0) < int(min_volume):
+            thin.append((_iso_ns(t), vol.get(t, 0)))
+    if thin:
+        return False, "%d of the last %d minutes under %d contracts (first: %s with %d)" % (
+            len(thin), int(lookback_minutes), int(min_volume), thin[0][0], thin[0][1])
+    return True, "each of the last %d minutes traded %d contracts or more" % (int(lookback_minutes),
+                                                                              int(min_volume))

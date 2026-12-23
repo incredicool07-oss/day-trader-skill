@@ -25,9 +25,12 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "trader-core"))
 
+from tradercore import contracts as C      # noqa: E402
 from tradercore import databento as DB     # noqa: E402
 from tradercore import dataquality as Q    # noqa: E402
 from tradercore import datastore as DS     # noqa: E402
+from tradercore import incidents as INC    # noqa: E402
+from tradercore import ninjatrader as NT   # noqa: E402
 from tradercore import safety as F         # noqa: E402
 
 
@@ -138,6 +141,28 @@ def _read_csv(path):
         return DB.parse_csv(fh.read())
 
 
+def _now_iso():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat()[:19] + "Z"
+
+
+def _now_epoch():
+    return int(datetime.datetime.now(datetime.timezone.utc).timestamp())
+
+
+def _quarantine(a, path, reason, rep, prov=None):
+    """Rejected data goes aside byte for byte, with a warning in the incident log."""
+    dest = DS.quarantine(os.path.join(a.root, "data"), path, reason, rep, prov, _now_iso())
+    INC.safe_record(os.path.join(a.root, "state"), "data", "quarantined", "warning",
+                    "%s: %s" % (os.path.basename(path), reason), _now_epoch(), {"quarantined_as": dest})
+    return dest
+
+
+def _reason(rep):
+    bad = sorted(set([e["code"] for e in rep.get("errors", [])] +
+                     [g["class"] for g in rep.get("gaps", []) if g["class"].startswith("feed_failure")]))
+    return "quality check rejected: %s" % (", ".join(bad) or "see report")
+
+
 def cmd_check(a):
     bars = _read_csv(a.csv)
     ev = {}
@@ -157,14 +182,75 @@ def cmd_check(a):
                 print("  %s %s %s: %s" % (level[:-1], x["code"], x["at"] or "", x["message"]))
         for cls, n in sorted(rep["missing_minutes_by_class"].items()):
             print("  missing minutes, %s: %d" % (cls, n))
+    if rep["verdict"] == "rejected" and a.quarantine:
+        print("quarantined: %s" % _quarantine(a, a.csv, _reason(rep), rep))
     return 0 if rep["verdict"] != "rejected" else 1
+
+
+def cmd_quotes(a):
+    rep = Q.check_quotes(_read_csv(a.csv), a.root_symbol, a.max_spread_ticks)
+    wide = sorted(k for k, m in rep["spread_by_minute"].items()
+                  if m["max_ticks"] is not None and m["max_ticks"] > a.max_spread_ticks)
+    print("verdict: %s; %d minutes quoted, %d with a spread over %d ticks"
+          % (rep["verdict"], len(rep["spread_by_minute"]), len(wide), a.max_spread_ticks))
+    for level in ("errors", "warnings"):
+        for x in rep[level][:10]:
+            print("  %s %s %s: %s" % (level[:-1], x["code"], x["at"] or "", x["message"]))
+    if rep["verdict"] == "rejected" and a.quarantine:
+        print("quarantined: %s" % _quarantine(a, a.csv, _reason(rep), {k: v for k, v in rep.items()
+                                                                       if k != "spread_by_minute"}))
+    return 0 if rep["verdict"] != "rejected" else 1
+
+
+def cmd_import_nt(a):
+    """A NinjaTrader Desktop export, read from the file only."""
+    with open(a.file, encoding="utf-8-sig") as fh:
+        text = fh.read()
+    symbol = (a.symbol or NT.contract_from_name(a.file) or "").upper()
+    if not symbol:
+        raise DataCliError("say the contract (--symbol MNQH27): the file name does not say it")
+    root = _root(symbol)
+    try:
+        kind, recs = NT.parse(text, a.tz, a.stamp)
+        prov = NT.provenance(a.file, a.provider, a.tz, a.stamp if kind == "bars" else None, kind)
+    except NT.NinjaError as e:
+        dest = _quarantine(a, a.file, "unreadable NinjaTrader export: %s" % e, None)
+        raise DataCliError("not imported: %s (quarantined: %s)" % (e, dest))
+    bars = recs if kind == "bars" else NT.ticks_to_bars(recs)
+    for b in bars:
+        b["symbol"] = symbol
+    rep = Q.check_bars(bars, root=root)
+    qrep = Q.check_quotes(NT.ticks_to_quotes(recs), root, a.max_spread_ticks) if kind == "ticks" else None
+    rejected = rep["verdict"] == "rejected" or (qrep is not None and qrep["verdict"] == "rejected")
+    print("%s: %d %s -> %d one-minute bars; bars %s%s" % (os.path.basename(a.file), len(recs), kind, len(bars),
+                                                         rep["verdict"], "; quotes %s" % qrep["verdict"]
+                                                         if qrep else ""))
+    if rejected:
+        dest = _quarantine(a, a.file, _reason(rep if rep["verdict"] == "rejected" else qrep), rep, prov)
+        raise DataCliError("not imported: rejected by the quality check (quarantined: %s)" % dest)
+    if a.out:
+        F.atomic_write_json(a.out, {"schema": "tradercore.records/1", "symbol": symbol, "root": root,
+                                    "provenance": dict(prov, quality=rep["verdict"]),
+                                    "bars": [dict(b, **{k: str(b[k]) for k in ("open", "high", "low", "close")})
+                                             for b in bars]})
+        print("written: %s" % a.out)
+    return 0
+
+
+def _root(symbol):
+    try:
+        return C.get_spec(symbol).root
+    except C.ContractError as e:
+        raise DataCliError(str(e))
 
 
 def cmd_store(a):
     bars = _read_csv(a.csv)
     rep = Q.check_bars(bars, root=a.root_symbol, continuous=a.continuous) if a.schema == "ohlcv-1m" else None
     if rep is not None and rep["verdict"] == "rejected":
-        raise DataCliError("not stored: the quality check rejected the data (%s)" % ", ".join(sorted(rep["counts"])))
+        dest = _quarantine(a, a.csv, _reason(rep), rep, {"kind": a.kind, "source": a.source})
+        raise DataCliError("not stored: the quality check rejected the data (%s); quarantined: %s"
+                           % (", ".join(sorted(rep["counts"])), dest))
     prov = {"kind": a.kind, "source": a.source, "vendor": "databento", "dataset": DB.DATASET, "schema": a.schema,
             "quality": rep["verdict"] if rep else "not checked"}
     try:
@@ -202,6 +288,7 @@ def build():
                        help="contract root, for the tick grid")
         p.add_argument("--continuous", action="store_true", help="a continuous series: report the rolls")
         if name == "check":
+            p.add_argument("--quarantine", action="store_true", help="put a rejected file in the quarantine")
             p.add_argument("--quotes", help="mbp-1 / bbo CSV over the same time: proves quiet minutes")
             p.add_argument("--peers", help="bars of the other instruments: shows a feed-wide silence")
             p.add_argument("--condition", help="metadata.get_dataset_condition answer (JSON)")
@@ -212,6 +299,19 @@ def build():
             p.add_argument("--day", required=True)
             p.add_argument("--source", required=True, help="where the file came from (request, date)")
             p.add_argument("--kind", default="historical", choices=["historical", "recorded", "synthetic"])
+    p = sub.add_parser("quotes", help="spread and bid/ask checks on a top-of-book CSV (mbp-1 / bbo)")
+    p.add_argument("--csv", required=True)
+    p.add_argument("--root-symbol", dest="root_symbol", required=True, choices=DB.ROOTS)
+    p.add_argument("--max-spread-ticks", type=int, default=Q.MAX_SPREAD_TICKS)
+    p.add_argument("--quarantine", action="store_true")
+    p = sub.add_parser("import-nt", help="read a NinjaTrader Desktop export file (no connection)")
+    p.add_argument("--file", required=True)
+    p.add_argument("--tz", required=True, choices=NT.TZS, help="time zone of the export's timestamps")
+    p.add_argument("--stamp", choices=NT.STAMPS, help="bar files: the time is the bar's end or start")
+    p.add_argument("--provider", required=True, help="the data connection that recorded the export")
+    p.add_argument("--symbol", help="the contract, e.g. MNQH27 (else read from the file name)")
+    p.add_argument("--max-spread-ticks", type=int, default=Q.MAX_SPREAD_TICKS)
+    p.add_argument("--out", help="write the checked bars here (tradercore.records/1)")
     return ap
 
 
@@ -221,10 +321,11 @@ def main(argv=None):
         build().print_help()
         return 2
     fn = {"init": cmd_init, "plan": cmd_plan, "estimate": cmd_estimate, "condition": cmd_condition,
-          "download": cmd_download, "check": cmd_check, "store": cmd_store}[a.cmd]
+          "download": cmd_download, "check": cmd_check, "store": cmd_store, "quotes": cmd_quotes,
+          "import-nt": cmd_import_nt}[a.cmd]
     try:
         return fn(a)
-    except (DataCliError, DB.DatabentoError, DS.StoreError) as e:
+    except (DataCliError, DB.DatabentoError, DS.StoreError, NT.NinjaError) as e:
         print("error: %s" % e, file=sys.stderr)
         return 1
 

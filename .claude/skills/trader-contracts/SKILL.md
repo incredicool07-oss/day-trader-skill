@@ -116,6 +116,22 @@ python3 "${CLAUDE_SKILL_DIR}/data.py" store --csv bars.csv --schema ohlcv-1m --s
 - Storage is Parquet (optional `pyarrow`), one file per day, with a manifest
   holding the source and a SHA-256; a changed file is refused.
 
+## Phase 2A.1: quarantine, quotes and NinjaTrader files
+
+- Rejected data goes to quarantine: `store` and `check --quarantine` copy the
+  file byte for byte to `trader/data/_quarantine/` with the reason and a
+  warning incident. Quarantined files are never read as data.
+- `quotes --csv mbp1.csv --root-symbol MNQ`: crossed or locked books, one
+  sided quotes (never filled in), zero sizes, prices off the tick grid and
+  the spread per minute against `--max-spread-ticks` (default 2, an internal
+  choice, not a market fact).
+- `import-nt --file "MNQ 03-27.Last.txt" --tz America/New_York --stamp end
+  --provider "..."`: reads a NinjaTrader Desktop export file (bars or ticks)
+  without connecting to anything. The time zone and the bar stamp must be
+  said; a bad line rejects the whole file. Minutes without trades are never
+  invented. The format is as declared by the user: `format_verified` is
+  false until checked on the platform.
+
 ## Verification status
 
 `contracts.py verify` lists every fact these tools use (the four specs, the

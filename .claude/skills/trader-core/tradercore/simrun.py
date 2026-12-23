@@ -16,12 +16,15 @@ are closed in the ledger.
 """
 
 import copy
+import datetime
 import os
 
 from . import contracts as C
 from . import costs as CO
 from . import execsim as X
+from . import econcal as EC
 from . import futcheck as FC
+from . import incidents as INC
 from . import portfolio as P
 from . import positions as POS
 from . import propctx as PC
@@ -41,8 +44,31 @@ def _state_path(ctx, aid):
     return os.path.join(ctx["paths"]["state_dir"], "%s.json" % aid)
 
 
+def _incident(accounts_path, code, severity, message, now_epoch, context=None):
+    return INC.safe_record(PC.paths(accounts_path)["state"], "execution", code, severity, message, now_epoch,
+                           context)
+
+
 def simulate(accounts_path, order_id, reference, scenario, now_epoch, effect):
-    """Fill an approved ledger order in simulation. Returns a report dict."""
+    """Fill an approved ledger order in simulation. Returns a report dict.
+    Operational faults go to the incident log and feed the circuit breaker:
+    a rejection or a lost answer is an error, a damaged state is critical."""
+    try:
+        rep = _simulate(accounts_path, order_id, reference, scenario, now_epoch, effect)
+    except (F.StateError, OSError) as exc:
+        _incident(accounts_path, "state_damaged", "critical", "%s: %s" % (type(exc).__name__, exc), now_epoch,
+                  {"order_id": order_id})
+        raise
+    if rep["status"] == "no_answer":
+        _incident(accounts_path, "no_answer", "error", "no answer from the simulated venue; the account is "
+                  "frozen until reconciled", now_epoch, {"order_id": order_id, "account": rep["account"]})
+    elif rep["status"] == "rejected":
+        _incident(accounts_path, "rejected", "error", rep.get("note") or "rejected", now_epoch,
+                  {"order_id": order_id, "account": rep["account"]})
+    return rep
+
+
+def _simulate(accounts_path, order_id, reference, scenario, now_epoch, effect):
     if effect not in POS.EFFECTS:
         raise SimError("effect must be open or close")
     ctx = PC.load(accounts_path)
@@ -62,10 +88,11 @@ def simulate(accounts_path, order_id, reference, scenario, now_epoch, effect):
     qty = int(key["qty"])
     side = C.side_of(key["side"])
     if effect == "open":
-        why = entry_recheck(ctx, order_id, row)
+        why = entry_recheck(ctx, order_id, row, now_epoch)
         if why:
             with F.FileLock(_lock(ctx), int(now_epoch)):
                 ctx["ledger"].transition(order_id, "cancelled", int(now_epoch), note="re-check at execution: " + why)
+            _incident(accounts_path, "recheck_cancelled", "info", why, now_epoch, {"order_id": order_id})
             raise SimError("cancelled before sending, the limits changed since the approval: %s" % why)
     probe = copy.deepcopy(ctx["book"])
     try:                                      # reduce-only BEFORE anything is sent
@@ -116,7 +143,7 @@ def simulate(accounts_path, order_id, reference, scenario, now_epoch, effect):
         return report
 
 
-def entry_recheck(ctx, order_id, row):
+def entry_recheck(ctx, order_id, row, now_epoch=None):
     """The limits again, at execution time, on the state as it is NOW: the
     account's size (daily, weekly, review stop, drawdown, contracts, costs),
     the account and joint guards, trades per day, and the limits across the
@@ -140,6 +167,11 @@ def entry_recheck(ctx, order_id, row):
     viol = viol + PC.joint_room_violations(ctx, td, positions)
     if viol:
         return "; ".join(viol)
+    if now_epoch is not None:                         # Phase 2A.1: a release may have come closer since
+        now_utc = datetime.datetime(1970, 1, 1) + datetime.timedelta(seconds=int(now_epoch))
+        ok, why = EC.check(ctx.get("calendar"), now_utc, td)
+        if not ok:
+            return "economic calendar: " + why
     return None
 
 
@@ -174,6 +206,9 @@ def recover(accounts_path, now_epoch):
         for aid in sorted({d["account"] for d in done}):
             F.atomic_write_json(_state_path(ctx, aid), states[aid])
         settled = reconcile_ledger(ctx, events, t)
+    if done:
+        _incident(accounts_path, "state_behind_journal", "warning", "re-applied %d fill(s) from the journal"
+                  % len(done), t)
     return {"reapplied": done, "ledger_settled": settled,
             "still_frozen": {a: ctx["ledger"].frozen(a) for a in ctx["rules"] if ctx["ledger"].frozen(a)}}
 

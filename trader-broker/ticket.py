@@ -51,6 +51,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "trader-core"))
 from tradercore import futcheck as FC  # noqa: E402
+from tradercore import incidents as INC  # noqa: E402
 from tradercore import propctx as PC  # noqa: E402
 from tradercore import safety as SF  # noqa: E402
 from tradercore import execsim as XS  # noqa: E402
@@ -588,8 +589,15 @@ def ledger_propose(a, order, rv, now):
     try:
         ctx = PC.load(a.accounts)
     except Exception as e:  # damaged or missing state: refuse, never guess
+        if os.path.exists(a.accounts) and not isinstance(e, PC.PropContextError):
+            INC.safe_record(PC.paths(a.accounts)["state"], "broker", "state_unreadable", "critical",
+                            "%s: %s" % (type(e).__name__, e), int((now - datetime.datetime(1970, 1, 1))
+                                                                  .total_seconds()))
         raise TicketError("cannot load the simulated accounts (%s: %s)" % (type(e).__name__, e))
-    if ctx["guards"]:
+    is_exit = str(order.get("kind", "")).lower() == "exit"
+    if ctx["guards"] and not is_exit:
+        # Phase 2A.1: the kill switch and a tripped breaker block NEW entries only; an exit can only
+        # reduce a position (futcheck.reduce_only) and must stay possible.
         raise TicketError("not recorded: %s" % "; ".join(ctx["guards"]))
     cfg = read_json(a.config, "config", required=False) or {}
     try:                       # Phase 1.1: the risk manager decides again NOW; a file saying PASS is not enough

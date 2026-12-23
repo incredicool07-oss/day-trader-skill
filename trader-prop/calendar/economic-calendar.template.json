@@ -1,0 +1,40 @@
+{
+  "schema": "tradercore.econcal/1",
+  "_read_me": "Economic calendar for the blackout windows. EMPTY ON PURPOSE: fill events and coverage only from the official schedules (Federal Reserve: FOMC; BLS: CPI, Employment Situation; BEA: Personal Income and Outlays, GDP). A verified event or coverage needs the agency's own page in source_url / source_urls and the date you checked it. An unverified event still blocks. Without verified coverage of a trade date, no new futures entry is allowed that day.",
+  "windows_read_me": "PROPOSAL, the user's policy to confirm: minutes with no new entries before and after each release. Exits are never blocked.",
+  "windows": {
+    "FOMC_RATE_DECISION": {
+      "before_min": 60,
+      "after_min": 90
+    },
+    "FOMC_MINUTES": {
+      "before_min": 15,
+      "after_min": 30
+    },
+    "CPI": {
+      "before_min": 30,
+      "after_min": 30
+    },
+    "NFP": {
+      "before_min": 30,
+      "after_min": 30
+    },
+    "PCE": {
+      "before_min": 30,
+      "after_min": 30
+    },
+    "GDP": {
+      "before_min": 30,
+      "after_min": 30
+    }
+  },
+  "official_schedules_to_check": {
+    "FOMC_RATE_DECISION": "federalreserve.gov (FOMC meeting calendar)",
+    "CPI": "bls.gov (release schedule)",
+    "NFP": "bls.gov (release schedule)",
+    "PCE": "bea.gov (release schedule)",
+    "GDP": "bea.gov (release schedule)"
+  },
+  "coverage": [],
+  "events": []
+}

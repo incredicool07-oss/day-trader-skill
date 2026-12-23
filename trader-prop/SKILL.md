@@ -155,6 +155,39 @@ $88 at the stop: 4.4 % of the drawdown left (0.17 % of the nominal balance).
   independent strategies. Losing one means losing all three.
 - No profitability figure is ever shown without verifiable historical trades.
 
+## Phase 2A.1: incidents, calendar, ORB v1, backtest and daily audit
+
+- Incidents (`prop.py incidents`): every operational error is logged in a
+  hash-chained file. Three errors, or one critical (a damaged ledger or
+  state), trip the circuit breaker: new entries stop, exits stay allowed.
+  `prop.py breaker reset --reason "..."` works only when the chains are
+  intact, nothing is frozen and every error is resolved with a reason.
+- Economic calendar (`trader/calendar.json`, template in
+  `calendar/economic-calendar.template.json`): FOMC, CPI, NFP, PCE, GDP. It
+  ships EMPTY. Fill it only from the official schedules (federalreserve.gov,
+  bls.gov, bea.gov), with the page and the date checked. Without verified
+  coverage of a trade date, no new futures entry is allowed that day; an
+  unverified event still blocks. Never type a release date from memory.
+- Signals also need a known spread and enough volume. A signal without bid
+  and ask quotes is blocked unless the user sets
+  `"futures": {"market_checks_without_quotes": "cost_model"}` in
+  `trader/config.json`; then every order warns that the spread was not
+  checked.
+- ORB v1 (`strategies/orb-v1.json`): the reference strategy, versioned by its
+  SHA-256. The backtest and the simulated route use the same engine
+  (`tradercore.strategy`). Its numbers are not optimised and not evidence.
+- `prop.py backtest --bars FILE --root-symbol MNQ`: development days with
+  walk-forward folds, a final holdout kept apart (`--holdout`, once per data
+  set), every variant registered with a deflated Sharpe, `--vary` for a
+  sensitivity grid, `--profile` for the profile backtest and the Monte Carlo
+  of 10,000 paths. Synthetic bars need `--allow-synthetic` and are labelled
+  not evidence. No result is real until it runs on verifiable historical bars.
+- Daily audit (`prop.py audit`, also at every `close-day`): live mode off,
+  profile B limits, the hash chains, frozen orders, reconciliation, open
+  positions, account limits, guards, open incidents, calendar coverage. It
+  says OK or FAIL and writes `trader/state/audits/<date>.json`; a FAIL is an
+  incident. It never fixes anything by itself.
+
 ## Safety
 
 - Simulation only. This skill never talks to a broker and never places an

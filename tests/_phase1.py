@@ -34,10 +34,23 @@ def run(mod, *argv):
     return code, out.getvalue(), err.getvalue()
 
 
+def test_calendar(events=None, start="2026-01-01", end="2027-12-31"):
+    """A MADE-UP economic calendar for the tests: 'coverage' with no events, so the
+    Phase 1 routes see no release. It is a fixture, never a real schedule."""
+    from tradercore import econcal as EC
+    cal = EC.template()
+    cal["_read_me"] = "TEST FIXTURE, made up: not a real release schedule"
+    urls = dict((t, "https://www.%s/test-fixture" % EC.AGENCY[t]) for t in EC.TYPES)
+    cal["coverage"] = [{"from": start, "to": end, "types": list(EC.TYPES), "source_urls": urls,
+                        "verified_on": "test fixture"}]
+    cal["events"] = list(events or [])
+    return cal
+
+
 class Root(object):
     """A temporary trader/ folder with the three simulated accounts initialised."""
 
-    def __init__(self, limits=None, cfg=None, template_policy=False):
+    def __init__(self, limits=None, cfg=None, template_policy=False, calendar=True):
         self.dir = tempfile.mkdtemp()
         self.trader = os.path.join(self.dir, "trader")
         os.makedirs(self.trader)
@@ -53,7 +66,14 @@ class Root(object):
         self.write("accounts.json", acc)
         self.write("config.json", dict({"paper": True, "budget": 5000, "min_reward_risk": 1,
                                         "max_trades_per_day": 3, "no_entries_before": "09:45",
-                                        "no_entries_after": "15:30", "flat_by": "15:55"}, **(cfg or {})))
+                                        "no_entries_after": "15:30", "flat_by": "15:55",
+                                        # Phase 2A.1: these Phase 1 charts (like Yahoo's) carry no bid/ask,
+                                        # so the routes run under the explicit cost-model policy; the strict
+                                        # default is tested in test_phase2a1_signals.
+                                        "futures": {"market_checks_without_quotes": "cost_model"}},
+                                       **(cfg or {})))
+        if calendar:
+            self.write("calendar.json", test_calendar())
         code, out, err = run(prop, "--root", self.trader, "--now", NOW, "init")
         assert code == 0, out + err
 
@@ -76,9 +96,13 @@ class Root(object):
         shutil.rmtree(self.dir, ignore_errors=True)
 
 
-def data_block(kind="historical", ok=True, as_of="2026-12-08T15:05:00Z", errors=None):
-    return {"kind": kind, "symbol": "MNQ=F", "as_of": as_of,
-            "check": {"ok": ok, "errors": errors or [], "warnings": [], "stats": {"bars": 8}}}
+def data_block(kind="historical", ok=True, as_of="2026-12-08T15:05:00Z", errors=None, market=True):
+    out = {"kind": kind, "symbol": "MNQ=F", "as_of": as_of,
+           "check": {"ok": ok, "errors": errors or [], "warnings": [], "stats": {"bars": 8}}}
+    if market:      # Phase 2A.1: a checked signal also carries its market facts (made up here)
+        out["market"] = {"spread_ticks": 1, "spread_ok": True, "spread_detail": "test fixture: 1 tick",
+                         "liquidity_ok": True, "liquidity_detail": "test fixture", "quality": "usable"}
+    return out
 
 
 def plan(side="buy", symbol="MNQZ26", entry="21000.00", stop=None, target=None, date="2026-12-08",

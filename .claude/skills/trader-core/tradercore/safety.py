@@ -302,6 +302,16 @@ class CircuitBreaker(object):
         atomic_write_json(self.path, s)
         return s
 
+    def trip(self, what, now_epoch):
+        """Trip at once (a critical fault): new entries are blocked until a
+        person resets it with a reason."""
+        s = self.state()
+        s["errors"] = max(int(s.get("errors") or 0), self.max_errors)
+        s["tripped"] = True
+        s["last"] = {"what": what, "at": int(now_epoch)}
+        atomic_write_json(self.path, s)
+        return s
+
     def record_success(self):
         s = self.state()
         if not s["tripped"]:
