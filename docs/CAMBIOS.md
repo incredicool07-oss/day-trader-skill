@@ -2,6 +2,17 @@
 
 Cambios de este fork respecto al repositorio original. Solo simulación.
 
+## Calendario: CPI y NFP desde BLS (23 de diciembre de 2026)
+
+- `officialcal.bls_schedule` y `bls_revised` leen las páginas de BLS que el usuario guardó desde el navegador:
+  el calendario anual de 2022 a 2026 y la página de fechas revisadas por los cierres de 2025 y 2026.
+- Se exige que el día de la semana coincida con la fecha y que la página indique hora del Este.
+- Las dos fuentes se contrastan: si se contradicen, la construcción da error.
+- El calendario ya tiene CPI (59) y NFP (59), los 7 cambios de BLS y cobertura de los seis tipos del 1 de enero
+  de 2022 al 9 de diciembre de 2026.
+- Pruebas: 7 nuevas en `test_phase2b_prep_calendar`. Las del archivo construido se han actualizado a los nuevos
+  datos.
+
 ## Preparación de la fase 2B (23 de diciembre de 2026)
 
 - `docs/FASE-2B-PREPARACION.md`: calendario, guía de NinjaTrader para Windows, parámetros justificados y

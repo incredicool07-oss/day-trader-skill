@@ -3,7 +3,7 @@
 The parser tests use SHORT MADE-UP fragments shaped like the official pages
 (the real pages are not stored in the repository); the last class checks the
 calendar file built from the real pages: coverage only where every source was
-read, no BLS event, evidence on every event."""
+read, evidence on every event, the BLS changes of 2025-2026 applied."""
 
 import datetime
 import json
@@ -120,6 +120,89 @@ class Parsers(unittest.TestCase):
             OC.bls_schedule("<html></html>")
 
 
+BLS_SCHED = """<html><head><title>Schedule of Selected Releases 2030</title></head><body>
+<tr class="release-list-odd-row">
+<td class="date-cell"><p>Friday, January 4, 2030</p></td>
+<td class="time-cell"><p>08:30 AM</p></td>
+<td class="desc-cell"><p><strong>Employment Situation</strong> for December 2029</p></td></tr>
+<tr class="release-list-even-row">
+<td class="date-cell"><p>Thursday, January 10, 2030</p></td>
+<td class="time-cell"><p>10:00 AM</p></td>
+<td class="desc-cell"><p><strong>Employment Situation of Veterans</strong> for Annual 2029</p></td></tr>
+<tr class="release-list-odd-row">
+<td class="date-cell"><p>Tuesday, January 15, 2030</p></td>
+<td class="time-cell"><p>08:30 AM</p></td>
+<td class="desc-cell"><p><strong>Consumer Price Index</strong> for December 2029</p></td></tr>
+<tr class="release-list-even-row">
+<td class="date-cell"><p>Friday, February 8, 2030</p></td>
+<td class="time-cell"><p>08:30 AM</p></td>
+<td class="desc-cell"><p><strong>Employment Situation</strong> for January 2030</p></td></tr>
+<p>NOTE: All times on calendar are Eastern Time.</p></body></html>"""
+
+BLS_REVISED = """<html><body><p>Revised news release dates following the 2030 lapse in appropriations</p>
+<table class="regular"><tbody>
+<tr><th>Release</th><th>Reference period</th><th>Previously scheduled release date</th><th>Revised release date</th>
+<th>Time</th></tr>
+<tr><td>Employment Situation</td><td>January 2030</td><td>Friday, February 1, 2030</td>
+<td>Friday, February 8, 2030</td><td>8:30 AM ET</td></tr>
+<tr><td>Consumer Price Index</td><td>January 2030</td><td>Wednesday, February 13, 2030</td>
+<td>Canceled<br />(see <a href="#cpi">CPI note</a>)</td><td>&nbsp;</td></tr>
+<tr><td>Real Earnings</td><td>January 2030</td><td>Wednesday, February 13, 2030</td>
+<td>Canceled</td><td>&nbsp;</td></tr>
+</tbody></table></body></html>"""
+
+
+class Bls(unittest.TestCase):
+    def pages(self, sched=BLS_SCHED, revised=BLS_REVISED):
+        out = [{"role": "bls_schedule", "url": "https://www.bls.gov/schedule/2030/home.htm", "text": sched,
+                "sha256": OC.sha256(sched), "retrieved_at": "2030-01-20T12:00:00Z"}]
+        if revised:
+            out.append({"role": "bls_revised", "url": "https://www.bls.gov/bls/revised.htm", "text": revised,
+                        "sha256": OC.sha256(revised), "retrieved_at": "2030-01-20T12:00:00Z"})
+        return out
+
+    def test_schedule_rows_and_kinds(self):
+        year, rows = OC.bls_schedule(BLS_SCHED)
+        self.assertEqual(year, 2030)
+        self.assertEqual([(r["date"], r["time_et"], OC.bls_kind(r["title"])) for r in rows],
+                         [("2030-01-04", "08:30", "NFP"), ("2030-01-10", "10:00", None),   # veterans: not NFP
+                          ("2030-01-15", "08:30", "CPI"), ("2030-02-08", "08:30", "NFP")])
+
+    def test_a_wrong_weekday_or_a_missing_eastern_note_is_refused(self):
+        with self.assertRaises(OC.OfficialPageError):
+            OC.bls_schedule(BLS_SCHED.replace("Friday, January 4", "Monday, January 4"))
+        with self.assertRaises(OC.OfficialPageError):
+            OC.bls_schedule(BLS_SCHED.replace("All times on calendar are Eastern Time", ""))
+
+    def test_revised_page(self):
+        r = OC.bls_revised(BLS_REVISED)
+        self.assertEqual([(x["type"], x["outcome"], x["previous_date"], x["revised_date"]) for x in r],
+                         [("NFP", "rescheduled", "2030-02-01", "2030-02-08"),
+                          ("CPI", "cancelled", "2030-02-13", None)])              # Real Earnings ignored
+
+    def test_build_applies_the_changes_and_covers(self):
+        ev, ch, cov, pend = [], [], [], []
+        OC._build_bls(self.pages(), datetime.date(2030, 1, 1), ev, ch, cov, pend)
+        nfp = [e for e in ev if e["type"] == "NFP"]
+        self.assertEqual(nfp[1]["change"]["original_date"], "2030-02-01")
+        self.assertTrue(nfp[1]["scheduled_only"])                        # after the page was saved
+        self.assertEqual(sorted((c["type"], c["original_date"]) for c in ch),
+                         [("CPI", "2030-02-13"), ("NFP", "2030-02-01")])
+        self.assertEqual([(c["types"], c["to"]) for c in cov], [(["CPI"], "2030-01-20"), (["NFP"], "2030-01-20")])
+        self.assertEqual(pend, [])
+
+    def test_no_coverage_without_the_revised_page(self):
+        ev, ch, cov, pend = [], [], [], []
+        OC._build_bls(self.pages(revised=None), datetime.date(2030, 1, 1), ev, ch, cov, pend)
+        self.assertEqual(cov, [])
+        self.assertTrue(pend)
+
+    def test_a_contradiction_between_the_pages_is_an_error(self):
+        moved_but_listed = BLS_SCHED.replace("Friday, February 8, 2030", "Friday, February 1, 2030")
+        with self.assertRaises(OC.OfficialPageError):
+            OC._build_bls(self.pages(sched=moved_but_listed), datetime.date(2030, 1, 1), [], [], [], [])
+
+
 class Build(unittest.TestCase):
     def setUp(self):
         self.b = OC.build(PAGES, start="2030-01-01")
@@ -194,7 +277,7 @@ class BuiltFile(unittest.TestCase):
             self.assertEqual(len(e["evidence"]["page_sha256"]), 64)
             host = e["source_url"].split("/")[2]
             self.assertTrue(host.endswith(EC.AGENCY[e["type"]]), e)
-        self.assertEqual(len(self.d["sources"]), 96)
+        self.assertEqual(len(self.d["sources"]), 102)
 
     def test_counts_and_coverage(self):
         n = {}
@@ -203,10 +286,11 @@ class BuiltFile(unittest.TestCase):
                 n[e["type"]] = n.get(e["type"], 0) + 1
         self.assertEqual(n["FOMC_RATE_DECISION"], 40)           # 8 a year, 2022-2026
         self.assertEqual(n["FOMC_MINUTES"], 40)
+        self.assertEqual((n["CPI"], n["NFP"]), (59, 59))               # 12 a year, October 2025 cancelled
         cov = dict((c["types"][0], (c["from"], c["to"])) for c in self.d["coverage"])
-        self.assertEqual(sorted(cov), ["FOMC_MINUTES", "FOMC_RATE_DECISION", "GDP", "PCE"])
-        self.assertEqual(cov["GDP"][0], "2022-01-01")
-        self.assertFalse([e for e in self.d["events"] if e["type"] in ("CPI", "NFP")])
+        self.assertEqual(sorted(cov), ["CPI", "FOMC_MINUTES", "FOMC_RATE_DECISION", "GDP", "NFP", "PCE"])
+        self.assertTrue(all(v[0] == "2022-01-01" for v in cov.values()))
+        self.assertEqual(self.d["pending"], [])
 
     def test_the_2025_shutdown_changes_are_recorded(self):
         orig = sorted(c["original_date"] for c in self.d["schedule_changes"])
@@ -216,10 +300,30 @@ class BuiltFile(unittest.TestCase):
         self.assertIn("2025-12-05", pce)
         self.assertNotIn("2025-10-31", pce)
 
-    def test_it_still_blocks_without_bls(self):
-        ok, why = EC.check(self.d, datetime.datetime(2024, 3, 5, 15, 0), datetime.date(2024, 3, 5))
+    def test_the_bls_lapse_changes_are_applied(self):
+        got = sorted((c["type"], c["original_date"], c["outcome"].split(" ")[0]) for c in self.d["schedule_changes"]
+                     if c["type"] in ("CPI", "NFP"))
+        self.assertEqual(got, [("CPI", "2025-11-13", "cancelled"), ("CPI", "2025-12-10", "moved"),
+                               ("CPI", "2026-02-11", "moved"), ("NFP", "2025-10-03", "moved"),
+                               ("NFP", "2025-11-07", "cancelled"), ("NFP", "2025-12-05", "moved"),
+                               ("NFP", "2026-02-06", "moved")])
+
+    def test_it_blocks_the_releases_and_only_inside_its_coverage(self):
+        def at(day, h, m):
+            d = datetime.date.fromisoformat(day)
+            return EC.check(self.d, H_utc(d, h, m), d)
+        self.assertFalse(at("2024-01-11", 8, 45)[0])                     # CPI 08:30
+        self.assertTrue(at("2024-01-11", 10, 0)[0])
+        self.assertTrue(at("2025-10-03", 8, 45)[0])                      # NFP moved away from that day
+        self.assertFalse(at("2025-11-20", 8, 45)[0])                     # ... to this one
+        ok, why = at("2026-12-15", 10, 0)                                # after the Fed page's last update
         self.assertFalse(ok)
-        self.assertIn("CPI", why)
+        self.assertIn("FOMC", why)
+
+
+def H_utc(d, h, m):
+    from tradercore import session as S
+    return S.eastern_to_utc(datetime.datetime(d.year, d.month, d.day, h, m))
 
 
 if __name__ == "__main__":

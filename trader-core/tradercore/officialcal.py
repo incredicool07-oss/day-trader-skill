@@ -15,9 +15,14 @@ Parsers (each refuses a page it does not recognise, never guesses):
                              (<time datetime="2024-11-27T10:00:00-05:00">)
   bea_schedule(html)         bea.gov/news/schedule/full (and next-year)
                              -> scheduled releases: date, time, title
-  bls_schedule(html)         NOT IMPLEMENTED: bls.gov refuses automated
-                             reads, so no page has been seen; a parser is only
-                             written against a real saved page
+  bls_schedule(html)         bls.gov/schedule/<year>/home.htm ("Schedule of
+                             Selected Releases <year>", saved from a browser:
+                             bls.gov refuses automated reads) -> rows: date,
+                             time, release title. The weekday printed on each
+                             row must match its date
+  bls_revised(html)          bls.gov/bls/2025-lapse-revised-release-dates.htm
+                             -> release, reference period, previous date,
+                             revised date or "Canceled", time
 
 Times are converted to New York wall time and checked against the offset the
 page states (EST = -05:00, EDT = -04:00): a mismatch is an error.
@@ -190,9 +195,90 @@ def bea_pdf_schedule(text, year):
     return out
 
 
+_BLS_ROW = re.compile(r'<td class="date-cell">(.*?)</td>\s*<td class="time-cell">(.*?)</td>\s*'
+                      r'<td class="desc-cell">(.*?)</td>', re.S)
+_WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
+
+def _cell(s):
+    return re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
+
+
+def _bls_date(text):
+    """'Friday, March 4, 2022' -> '2022-03-04'; the weekday must be right."""
+    m = re.match(r"^([A-Z][a-z]+), ([A-Z][a-z]+) (\d{1,2}), (\d{4})$", text.strip())
+    if not m or m.group(2) not in MONTHS:
+        raise OfficialPageError("not a BLS date: %r" % text)
+    d = datetime.date(int(m.group(4)), MONTHS[m.group(2)], int(m.group(3)))
+    if _WEEKDAYS[d.weekday()] != m.group(1):
+        raise OfficialPageError("BLS date %r: %s is a %s" % (text, d, _WEEKDAYS[d.weekday()]))
+    return d.isoformat()
+
+
+def _bls_time(text):
+    m = re.match(r"^(\d{1,2}):(\d{2}) (AM|PM)(?: ET)?$", text.strip())
+    if not m:
+        return None
+    h = int(m.group(1)) % 12 + (12 if m.group(3) == "PM" else 0)
+    return "%02d:%s" % (h, m.group(2))
+
+
 def bls_schedule(h):
-    raise OfficialPageError("the BLS parser is not written yet: no BLS page has been read (bls.gov refuses "
-                            "automated reads). Save the schedule page from a browser and build it against that.")
+    """-> (year, [{"date", "time_et" or None, "title"}]) from a saved 'Schedule
+    of Selected Releases <year>' page."""
+    m = re.search(r"<title>\s*Schedule of Selected Releases (\d{4})\s*</title>", h)
+    if not m:
+        raise OfficialPageError("not a BLS 'Schedule of Selected Releases <year>' page")
+    if "All times on calendar are Eastern Time" not in _text(h):
+        raise OfficialPageError("the BLS schedule page does not say its times are Eastern Time")
+    year, out = int(m.group(1)), []
+    for d, t, x in _BLS_ROW.findall(h):
+        date = _bls_date(_cell(d))
+        if int(date[:4]) != year:
+            raise OfficialPageError("a %s row on the %d BLS schedule" % (date, year))
+        out.append({"date": date, "time_et": _bls_time(_cell(t)), "title": _cell(x)})
+    if not out:
+        raise OfficialPageError("no release rows on the BLS schedule page")
+    return year, out
+
+
+def bls_kind(title):
+    if re.match(r"^Consumer Price Index for ", title):
+        return "CPI"
+    if re.match(r"^Employment Situation for ", title):      # not "Employment Situation of Veterans"
+        return "NFP"
+    return None
+
+
+_REVISED_NAMES = {"Consumer Price Index": "CPI", "Employment Situation": "NFP"}
+
+
+def bls_revised(h):
+    """-> [{"type", "reference", "previous_date", "revised_date" or None,
+    "outcome": "rescheduled" | "cancelled" | "no change", "time_et"}] for CPI
+    and the Employment Situation."""
+    if "Revised news release dates following the" not in _text(h):
+        raise OfficialPageError("not the BLS revised release dates page")
+    out = []
+    for tr in re.findall(r"<tr>(.*?)</tr>", h, re.S):
+        tds = [_cell(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+        if len(tds) != 5:
+            continue
+        name = re.sub(r"\s*\((CPI|PPI)\)$", "", tds[0])
+        if name not in _REVISED_NAMES:
+            continue
+        rev = tds[3]
+        if rev.startswith("Canceled"):
+            outcome, rdate = "cancelled", None
+        elif rev == "NO CHANGE":
+            outcome, rdate = "no change", _bls_date(tds[2])
+        else:
+            outcome, rdate = "rescheduled", _bls_date(rev)
+        out.append({"type": _REVISED_NAMES[name], "reference": tds[1], "previous_date": _bls_date(tds[2]),
+                    "revised_date": rdate, "outcome": outcome, "time_et": _bls_time(tds[4])})
+    if not out:
+        raise OfficialPageError("no CPI or Employment Situation rows on the BLS revised dates page")
+    return out
 
 
 # -- events ------------------------------------------------------------------
@@ -216,7 +302,8 @@ def event(typ, date, time_et, url, page_sha, retrieved, note=None, change=None, 
 
 # -- the builder ---------------------------------------------------------------
 
-ROLES = ("fomc_calendar", "fed_release", "bea_archive", "bea_schedule", "bea_pdf_text")
+ROLES = ("fomc_calendar", "fed_release", "bea_archive", "bea_schedule", "bea_pdf_text", "bls_schedule",
+         "bls_revised")
 MINUTES_TITLE = "Minutes of the Federal Open Market Committee"
 
 
@@ -359,17 +446,96 @@ def build(pages, start="2022-01-01", today=None):
                                  want[0], want[-1])})
     else:
         pending.append("BEA: archive pages for every year %s are needed for coverage (have %s)" % (want, years))
-    pending.append("CPI and NFP (BLS): bls.gov refuses automated reads; no event and no coverage yet")
+    _build_bls(pages, start_d, events, changes, coverage, pending)
     events.sort(key=lambda e: (e["date"], e["time_et"], e["type"]))
     return {"events": events, "coverage": coverage, "schedule_changes": changes, "excluded": excluded,
             "pending": pending}
 
 
+def _build_bls(pages, start_d, events, changes, coverage, pending):
+    """CPI and NFP from the yearly BLS schedules (which BLS updates when a
+    date moves) cross-checked against the revised release dates page."""
+    scheds = [p for p in pages if p["role"] == "bls_schedule"]
+    revs = [p for p in pages if p["role"] == "bls_revised"]
+    if not scheds:
+        pending.append("CPI and NFP (BLS): no saved BLS schedule page; no event and no coverage yet")
+        return
+    years, mine = {}, {}
+    for p in scheds:
+        y, rows = bls_schedule(p["text"])
+        if y in years:
+            raise OfficialPageError("two BLS schedule pages for %d" % y)
+        years[y] = p
+        for r in rows:
+            k = bls_kind(r["title"])
+            if not k or datetime.date.fromisoformat(r["date"]) < start_d:
+                continue
+            if r["time_et"] is None:
+                raise OfficialPageError("BLS %s on %s has no time" % (k, r["date"]))
+            if (k, r["date"]) in mine:
+                raise OfficialPageError("two BLS %s rows on %s" % (k, r["date"]))
+            mine[(k, r["date"])] = (r, p)
+    seen = {}
+    for (k, d), (r, p) in sorted(mine.items()):
+        e = event(k, d, r["time_et"], p["url"], p["sha256"], p["retrieved_at"], note=r["title"],
+                  scheduled=d > p["retrieved_at"][:10], page_url=p["url"])
+        e["evidence"]["basis"] = "BLS schedule of selected releases %s (as updated by BLS)" % d[:4]
+        events.append(e)
+        seen[(k, d)] = e
+    covered_rev = True
+    if not revs:
+        pending.append("BLS: the revised release dates page is needed to confirm the 2025-2026 changes")
+        covered_rev = False
+    for p in revs:
+        for r in bls_revised(p["text"]):
+            if r["outcome"] == "no change":
+                if (r["type"], r["previous_date"]) not in seen:
+                    raise OfficialPageError("BLS says %s %s is unchanged on %s, but the schedule lacks it" % (
+                        r["type"], r["reference"], r["previous_date"]))
+                continue
+            if (r["type"], r["previous_date"]) in seen:
+                raise OfficialPageError("BLS moved %s %s from %s, but the schedule still lists that date" % (
+                    r["type"], r["reference"], r["previous_date"]))
+            changes.append({"type": r["type"], "original_date": r["previous_date"], "original_time_et": "08:30"
+                            if r["time_et"] is None else r["time_et"], "title": "%s for %s" % (
+                                {"CPI": "Consumer Price Index", "NFP": "Employment Situation"}[r["type"]],
+                                r["reference"]),
+                            "outcome": "cancelled by BLS (lapse in appropriations)" if r["outcome"] == "cancelled"
+                            else "moved by BLS to %s" % r["revised_date"], "source_url": p["url"],
+                            "page_sha256": p["sha256"]})
+            if r["outcome"] == "rescheduled":
+                e = seen.get((r["type"], r["revised_date"]))
+                if e is None:
+                    raise OfficialPageError("BLS moved %s %s to %s, but the schedule does not list it" % (
+                        r["type"], r["reference"], r["revised_date"]))
+                if r["time_et"] and r["time_et"] != e["time_et"]:
+                    raise OfficialPageError("BLS %s on %s: %s on the schedule, %s on the revised page" % (
+                        r["type"], r["revised_date"], e["time_et"], r["time_et"]))
+                e["change"] = {"kind": "rescheduled", "original_date": r["previous_date"],
+                               "note": "BLS revised release date (lapse in appropriations); %s" % p["url"]}
+    want = list(range(start_d.year, max(int(p["retrieved_at"][:4]) for p in scheds) + 1))
+    if sorted(years) != want:
+        pending.append("BLS: schedule pages for every year %s are needed for coverage (have %s)" % (
+            want, sorted(years)))
+        return
+    if covered_rev:
+        to = min(max(p["retrieved_at"][:10] for p in scheds), "%d-12-31" % want[-1])
+        for k in ("CPI", "NFP"):
+            coverage.append({"from": start_d.isoformat(), "to": to, "types": [k],
+                             "source_urls": {k: years[want[-1]]["url"]}, "verified_on": to,
+                             "basis": "BLS schedules of selected releases %d-%d (saved from a browser) and the "
+                                      "revised release dates page" % (want[0], want[-1])})
+
+
 def calendar_doc(body, generated_at, windows=None):
     doc = EC.template()
-    doc["_read_me"] = ("Built from official pages (Federal Reserve, BEA) by tradercore.officialcal on %s. Each "
-                       "event keeps its source page and the page's SHA-256. CPI and NFP (BLS) are still missing, "
-                       "so this calendar does not yet cover any trade date for every required type." % generated_at)
+    have_bls = any(e["type"] in ("CPI", "NFP") for e in body.get("events", []))
+    doc["_read_me"] = ("Built from official pages (Federal Reserve, BEA%s) by tradercore.officialcal on %s. Each "
+                       "event keeps its source page and the page's SHA-256.%s" % (
+                           ", BLS" if have_bls else "", generated_at,
+                           " BLS pages were saved from a browser (bls.gov refuses automated reads)." if have_bls
+                           else " CPI and NFP (BLS) are still missing, so this calendar does not yet cover any "
+                                "trade date for every required type."))
     if windows:
         doc["windows"] = windows
     doc.update(body)

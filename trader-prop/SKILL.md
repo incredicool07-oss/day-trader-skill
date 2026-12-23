@@ -169,10 +169,11 @@ $88 at the stop: 4.4 % of the drawdown left (0.17 % of the nominal balance).
   coverage of a trade date, no new futures entry is allowed that day; an
   unverified event still blocks. Never type a release date from memory.
 - `prop.py calendar build --manifest M --out trader/calendar.json` builds the
-  calendar from official pages saved to disk (Fed and BEA parsers; BLS not
-  yet, bls.gov refuses automated reads). `calendar/official-calendar-2022-2026.json`
-  holds FOMC, GDP and PCE from 2022 with each page's SHA-256; CPI and NFP are
-  still missing, so it covers no trade date for every type yet.
+  calendar from official pages saved to disk (Fed, BEA, and BLS pages saved
+  from a browser, since bls.gov refuses automated reads).
+  `calendar/official-calendar-2022-2026.json` holds FOMC, CPI, NFP, GDP and
+  PCE from 2022 with each page's SHA-256 and the 2025-2026 schedule changes;
+  every type is covered from 2022-01-01 to 2026-12-09.
 - Signals also need a known spread and enough volume. A signal without bid
   and ask quotes is blocked unless the user sets
   `"futures": {"market_checks_without_quotes": "cost_model"}` in

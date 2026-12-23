@@ -1,5 +1,5 @@
 {
-  "_read_me": "Built from official pages (Federal Reserve, BEA) by tradercore.officialcal on 2026-12-23T15:48:05Z. Each event keeps its source page and the page's SHA-256. CPI and NFP (BLS) are still missing, so this calendar does not yet cover any trade date for every required type.",
+  "_read_me": "Built from official pages (Federal Reserve, BEA, BLS) by tradercore.officialcal on 2026-12-23T20:45:54Z. Each event keeps its source page and the page's SHA-256. BLS pages were saved from a browser (bls.gov refuses automated reads).",
   "coverage": [
     {
       "basis": "Fed FOMC calendar, last updated 2026-12-09, and each release page",
@@ -48,6 +48,30 @@
         "PCE"
       ],
       "verified_on": "2026-12-23"
+    },
+    {
+      "basis": "BLS schedules of selected releases 2022-2026 (saved from a browser) and the revised release dates page",
+      "from": "2022-01-01",
+      "source_urls": {
+        "CPI": "https://www.bls.gov/schedule/2026/home.htm"
+      },
+      "to": "2026-12-23",
+      "types": [
+        "CPI"
+      ],
+      "verified_on": "2026-12-23"
+    },
+    {
+      "basis": "BLS schedules of selected releases 2022-2026 (saved from a browser) and the revised release dates page",
+      "from": "2022-01-01",
+      "source_urls": {
+        "NFP": "https://www.bls.gov/schedule/2026/home.htm"
+      },
+      "to": "2026-12-23",
+      "types": [
+        "NFP"
+      ],
+      "verified_on": "2026-12-23"
     }
   ],
   "events": [
@@ -63,6 +87,38 @@
       "status": "verified",
       "time_et": "14:00",
       "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-01-07",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for December 2021",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-01-12",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for December 2021",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -112,6 +168,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2022-02-04",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for January 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-02-10",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for January 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2022-02-16",
       "evidence": {
         "page_sha256": "8ce97997cec401a1a3e03e7bbfbc3de3089cfc74b1190f2808792b85b1f29791",
@@ -153,6 +241,38 @@
       "status": "verified",
       "time_et": "08:30",
       "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-03-04",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for February 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-03-10",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for February 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -202,6 +322,22 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2022-04-01",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for March 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2022-04-06",
       "evidence": {
         "page_sha256": "07943fe0b72f59d86dcff40c0be5e8e2ec1832f389e6e96b6cef9c28d311c94b",
@@ -213,6 +349,22 @@
       "status": "verified",
       "time_et": "14:00",
       "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-04-12",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for March 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -262,6 +414,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2022-05-06",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for April 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-05-11",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for April 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2022-05-25",
       "evidence": {
         "page_sha256": "ab164a23c0b67d27efffeca6a9d68c7f384e33beeec186dcb6879b74245cda4a",
@@ -303,6 +487,38 @@
       "status": "verified",
       "time_et": "08:30",
       "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-06-03",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for May 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-06-10",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for May 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -367,6 +583,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2022-07-08",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for June 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-07-13",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for June 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2022-07-27",
       "evidence": {
         "page_sha256": "ac7c0b3b2b01d5c3645b45b4aaf5650233deb2d3162a59d4c47541dae118db2d",
@@ -408,6 +656,38 @@
       "status": "verified",
       "time_et": "08:30",
       "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-08-05",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for July 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-08-10",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for July 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -457,6 +737,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2022-09-02",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for August 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-09-13",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for August 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2022-09-21",
       "evidence": {
         "page_sha256": "7bea4bdd92688872bd5fe91a9f94f1ecfd077891c0836f2ddb568eea14add77f",
@@ -502,6 +814,22 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2022-10-07",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for September 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2022-10-12",
       "evidence": {
         "page_sha256": "b10734baae5a80eaca91f075b0794715698062304c35a2d49aa188af24cd384c",
@@ -513,6 +841,22 @@
       "status": "verified",
       "time_et": "14:00",
       "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-10-13",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for September 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -562,6 +906,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2022-11-04",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for October 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-11-10",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for October 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2022-11-23",
       "evidence": {
         "page_sha256": "6f77f47285ea9f5232f919aa3106de23edb7534684cd55a58aa1fd9644ce1a73",
@@ -603,6 +979,38 @@
       "status": "verified",
       "time_et": "08:30",
       "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-12-02",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for November 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2022-12-13",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2022 (as updated by BLS)",
+        "page_sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+        "page_url": "https://www.bls.gov/schedule/2022/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for November 2022",
+      "source_url": "https://www.bls.gov/schedule/2022/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -667,6 +1075,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2023-01-06",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for December 2022",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-01-12",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for December 2022",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2023-01-26",
       "evidence": {
         "page_sha256": "27bc3eaa9f5347c6c6c852a40e642676d12e6dc51a5a58a7520aaaf972b4f5e3",
@@ -708,6 +1148,38 @@
       "status": "verified",
       "time_et": "14:00",
       "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-02-03",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for January 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-02-14",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for January 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -757,6 +1229,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2023-03-10",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for February 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-03-14",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for February 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2023-03-22",
       "evidence": {
         "page_sha256": "26b448651a9d308817ff92c6944fe317c4128902ddcbcf33cc6cefc8681e90df",
@@ -798,6 +1302,38 @@
       "status": "verified",
       "time_et": "08:30",
       "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-04-07",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for March 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-04-12",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for March 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -862,6 +1398,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2023-05-05",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for April 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-05-10",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for April 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2023-05-24",
       "evidence": {
         "page_sha256": "bc8aa9834c383f630c8f3e9682ee8161638689a5b08b64dc62d7e55eae6aafe3",
@@ -903,6 +1471,38 @@
       "status": "verified",
       "time_et": "08:30",
       "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-06-02",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for May 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-06-13",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for May 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -967,6 +1567,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2023-07-07",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for June 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-07-12",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for June 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2023-07-26",
       "evidence": {
         "page_sha256": "d36df86d17f608eb35df2ce5510698929e5da57e59779ea97a0ef6fe994237a6",
@@ -1008,6 +1640,38 @@
       "status": "verified",
       "time_et": "08:30",
       "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-08-04",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for July 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-08-10",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for July 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -1057,6 +1721,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2023-09-01",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for August 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-09-13",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for August 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2023-09-20",
       "evidence": {
         "page_sha256": "5a43ec651bfb83c14cf603d84ab9a06e15d7bfc016fcf77ad755e8802cf4a81d",
@@ -1102,6 +1798,22 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2023-10-06",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for September 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2023-10-11",
       "evidence": {
         "page_sha256": "e4078f31ff0e0060da197aef2546f52484c5b4e56b0571d1bd32efe28c00fcbf",
@@ -1113,6 +1825,22 @@
       "status": "verified",
       "time_et": "14:00",
       "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-10-12",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for September 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -1162,6 +1890,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2023-11-03",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for October 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-11-14",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for October 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2023-11-21",
       "evidence": {
         "page_sha256": "4fcf43a2030b0101ec767ea0ae475c3887166e43796ee6396fa4111ac4eb4270",
@@ -1203,6 +1963,38 @@
       "status": "verified",
       "time_et": "08:30",
       "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-12-08",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for November 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2023-12-12",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2023 (as updated by BLS)",
+        "page_sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+        "page_url": "https://www.bls.gov/schedule/2023/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for November 2023",
+      "source_url": "https://www.bls.gov/schedule/2023/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -1267,6 +2059,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2024-01-05",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for December 2023",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-01-11",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for December 2023",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2024-01-25",
       "evidence": {
         "page_sha256": "71182047a5d9a1fbe93a8607398f3ee6027cfcadb529b54eb2ae196a35b21b33",
@@ -1308,6 +2132,38 @@
       "status": "verified",
       "time_et": "14:00",
       "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-02-02",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for January 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-02-13",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for January 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -1357,6 +2213,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2024-03-08",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for February 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-03-12",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for February 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2024-03-20",
       "evidence": {
         "page_sha256": "656d2d2720885becb464e51326a99f579964dc11db8e1d8c09cf98d2178f4b1e",
@@ -1398,6 +2286,38 @@
       "status": "verified",
       "time_et": "08:30",
       "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-04-05",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for March 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-04-10",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for March 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -1462,6 +2382,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2024-05-03",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for April 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-05-15",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for April 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2024-05-22",
       "evidence": {
         "page_sha256": "cfd716552bb764e67235afe8179dd4afcd0fbd3b7f063cf5d1c5c8e362f6eaf5",
@@ -1503,6 +2455,38 @@
       "status": "verified",
       "time_et": "08:30",
       "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-06-07",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for May 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-06-12",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for May 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -1567,6 +2551,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2024-07-05",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for June 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-07-11",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for June 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2024-07-25",
       "evidence": {
         "page_sha256": "71182047a5d9a1fbe93a8607398f3ee6027cfcadb529b54eb2ae196a35b21b33",
@@ -1608,6 +2624,38 @@
       "status": "verified",
       "time_et": "14:00",
       "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-08-02",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for July 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-08-14",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for July 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -1657,6 +2705,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2024-09-06",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for August 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-09-11",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for August 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2024-09-18",
       "evidence": {
         "page_sha256": "7450730c804d2af0b4a02d906e66f76be515ec2e10873f792a0ba8f11ab66b8f",
@@ -1702,6 +2782,22 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2024-10-04",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for September 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2024-10-09",
       "evidence": {
         "page_sha256": "28adb048f890b0593fd19ae1ead0095f2c1e190e26c78c74b2e509d839bab2a6",
@@ -1713,6 +2809,22 @@
       "status": "verified",
       "time_et": "14:00",
       "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-10-10",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for September 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -1747,6 +2859,22 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2024-11-01",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for October 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2024-11-07",
       "evidence": {
         "page_sha256": "cefba4e9308996f0a857f3cedce3c199ea985b2f56f8aed15be664cee695ce37",
@@ -1758,6 +2886,22 @@
       "status": "verified",
       "time_et": "14:00",
       "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-11-13",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for October 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -1803,6 +2947,38 @@
       "status": "verified",
       "time_et": "10:00",
       "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-12-06",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for November 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2024-12-11",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2024 (as updated by BLS)",
+        "page_sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+        "page_url": "https://www.bls.gov/schedule/2024/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for November 2024",
+      "source_url": "https://www.bls.gov/schedule/2024/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -1867,6 +3043,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2025-01-10",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for December 2024",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-01-15",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for December 2024",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2025-01-29",
       "evidence": {
         "page_sha256": "ad0edbf0a81382a473749ccb0421075991e25435b139088045891f57f1e6960f",
@@ -1908,6 +3116,38 @@
       "status": "verified",
       "time_et": "08:30",
       "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-02-07",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for January 2025",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-02-12",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for January 2025",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -1957,6 +3197,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2025-03-07",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for February 2025",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-03-12",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for February 2025",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2025-03-19",
       "evidence": {
         "page_sha256": "b17d72f92e1c77c45c52606498c141fb3edb84478adc53ef22a4ca79dde89072",
@@ -2002,6 +3274,22 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2025-04-04",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for March 2025",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2025-04-09",
       "evidence": {
         "page_sha256": "1c619a4b93f6f299a7bc2620ebecd9cdbd6c46d5e0dc7d456379eb511977a320",
@@ -2013,6 +3301,22 @@
       "status": "verified",
       "time_et": "14:00",
       "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-04-10",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for March 2025",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -2047,6 +3351,22 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2025-05-02",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for April 2025",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2025-05-07",
       "evidence": {
         "page_sha256": "67c81742baf97890b1c8a35dd87057d75eaecd2844a96534e49f32fd7b1db394",
@@ -2058,6 +3378,22 @@
       "status": "verified",
       "time_et": "14:00",
       "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-05-13",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for April 2025",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -2107,6 +3443,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2025-06-06",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for May 2025",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-06-11",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for May 2025",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2025-06-18",
       "evidence": {
         "page_sha256": "d5441d1e4f64d9981952cd2abaf625d510bd51371b02e9acdefc3b32b8053f43",
@@ -2152,6 +3520,22 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2025-07-03",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for June 2025",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2025-07-09",
       "evidence": {
         "page_sha256": "9f18337ad9c0fc33d6b7bf358dbd60b9d8c890de48cb842d2b552c83d3fdd879",
@@ -2163,6 +3547,22 @@
       "status": "verified",
       "time_et": "14:00",
       "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-07-15",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for June 2025",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -2212,6 +3612,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2025-08-01",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for July 2025",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-08-12",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for July 2025",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2025-08-20",
       "evidence": {
         "page_sha256": "1e700d67abc92af3b741b73cbef5019fef9960160081fa5dc6dbaee808f26703",
@@ -2253,6 +3685,38 @@
       "status": "verified",
       "time_et": "08:30",
       "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-09-05",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for August 2025",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2025-09-11",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for August 2025",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -2317,6 +3781,22 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2025-10-24",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for September 2025",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2025-10-29",
       "evidence": {
         "page_sha256": "6a16996d020abd9de57b38879f250e62e955a86a3d332d4609a6f66d6fb822fe",
@@ -2347,6 +3827,27 @@
       "verified_on": "2026-12-23"
     },
     {
+      "change": {
+        "kind": "rescheduled",
+        "note": "BLS revised release date (lapse in appropriations); https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
+        "original_date": "2025-10-03"
+      },
+      "date": "2025-11-20",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for September 2025",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2025-12-05",
       "evidence": {
         "page_sha256": "aa770b815a55a43066a4eec9aa505a6b2f5f47d8cb0be7d4931213cf583a9478",
@@ -2373,6 +3874,48 @@
       "status": "verified",
       "time_et": "14:00",
       "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "change": {
+        "kind": "rescheduled",
+        "note": "BLS revised release date (lapse in appropriations); https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
+        "original_date": "2025-12-05"
+      },
+      "date": "2025-12-16",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for November 2025",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "change": {
+        "kind": "rescheduled",
+        "note": "BLS revised release date (lapse in appropriations); https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
+        "original_date": "2025-12-10"
+      },
+      "date": "2025-12-18",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2025 (as updated by BLS)",
+        "page_sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+        "page_url": "https://www.bls.gov/schedule/2025/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for November 2025",
+      "source_url": "https://www.bls.gov/schedule/2025/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -2422,6 +3965,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2026-01-09",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for December 2025",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-01-13",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for December 2025",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2026-01-22",
       "evidence": {
         "page_sha256": "a76ec0ef029b421a149f2612115fb7a348e80d3fc6c00193699bc401a1e0dd58",
@@ -2463,6 +4038,48 @@
       "status": "verified",
       "time_et": "14:00",
       "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "change": {
+        "kind": "rescheduled",
+        "note": "BLS revised release date (lapse in appropriations); https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
+        "original_date": "2026-02-06"
+      },
+      "date": "2026-02-11",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for January 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "change": {
+        "kind": "rescheduled",
+        "note": "BLS revised release date (lapse in appropriations); https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
+        "original_date": "2026-02-11"
+      },
+      "date": "2026-02-13",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for January 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -2512,6 +4129,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2026-03-06",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for February 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-03-11",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for February 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2026-03-13",
       "evidence": {
         "page_sha256": "a76ec0ef029b421a149f2612115fb7a348e80d3fc6c00193699bc401a1e0dd58",
@@ -2553,6 +4202,22 @@
       "status": "verified",
       "time_et": "14:00",
       "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-04-03",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for March 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -2602,6 +4267,22 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2026-04-10",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for March 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2026-04-29",
       "evidence": {
         "page_sha256": "b1cf2bc8ea4897ee47c629840a227a36e249d83fd6c0cd781c40d33cbdd5a305",
@@ -2643,6 +4324,38 @@
       "status": "verified",
       "time_et": "08:30",
       "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-05-08",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for April 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-05-12",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for April 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -2692,6 +4405,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2026-06-05",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for May 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-06-10",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for May 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2026-06-17",
       "evidence": {
         "page_sha256": "6b9d45c2748225a01020b0a8eed3faedf037e32d98469761658503a567ed844f",
@@ -2737,6 +4482,22 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2026-07-02",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for June 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2026-07-08",
       "evidence": {
         "page_sha256": "2a455c2d961a498be781f80a733b70e30a0f34bc9f4e6ebcd5ab00e47b95c89f",
@@ -2748,6 +4509,22 @@
       "status": "verified",
       "time_et": "14:00",
       "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-07-14",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for June 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -2797,6 +4574,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2026-08-07",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for July 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-08-12",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for July 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2026-08-19",
       "evidence": {
         "page_sha256": "7307c4f86aeb9f6fefc7a4a3479e1114ba3a51a23629b05aadf48704209852de",
@@ -2838,6 +4647,38 @@
       "status": "verified",
       "time_et": "08:30",
       "type": "PCE",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-09-04",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for August 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-09-11",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for August 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -2887,6 +4728,22 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2026-10-02",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for September 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2026-10-07",
       "evidence": {
         "page_sha256": "ee51388ecbf77a2767c742f0280216a852d7c40130cdc7f78606b05c30d07b5b",
@@ -2898,6 +4755,22 @@
       "status": "verified",
       "time_et": "14:00",
       "type": "FOMC_MINUTES",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-10-14",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for September 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -2947,6 +4820,38 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2026-11-06",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for October 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-11-10",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for October 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2026-11-18",
       "evidence": {
         "page_sha256": "eca73683552d0fe1a3a25bffaa968f9fc317eaec957c7ca4650c5fdac4cb0f10",
@@ -2992,6 +4897,22 @@
       "verified_on": "2026-12-23"
     },
     {
+      "date": "2026-12-04",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Employment Situation for November 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "NFP",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
       "date": "2026-12-09",
       "evidence": {
         "page_sha256": "23aaca18b3019840d91276416735eeaad2194d8659e332203e84830f799e51db",
@@ -3003,6 +4924,22 @@
       "status": "verified",
       "time_et": "14:00",
       "type": "FOMC_RATE_DECISION",
+      "tz": "America/New_York",
+      "verified_on": "2026-12-23"
+    },
+    {
+      "date": "2026-12-10",
+      "evidence": {
+        "basis": "BLS schedule of selected releases 2026 (as updated by BLS)",
+        "page_sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+        "page_url": "https://www.bls.gov/schedule/2026/home.htm",
+        "retrieved_at": "2026-12-23T20:43:41Z"
+      },
+      "note": "Consumer Price Index for November 2026",
+      "source_url": "https://www.bls.gov/schedule/2026/home.htm",
+      "status": "verified",
+      "time_et": "08:30",
+      "type": "CPI",
       "tz": "America/New_York",
       "verified_on": "2026-12-23"
     },
@@ -3551,7 +5488,7 @@
       "why": "notation vote (22 (notation vote)): no meeting statement with a rate decision listed"
     }
   ],
-  "generated_at": "2026-12-23T15:48:05Z",
+  "generated_at": "2026-12-23T20:45:54Z",
   "official_schedules_to_check": {
     "CPI": "bls.gov (release schedule)",
     "FOMC_RATE_DECISION": "federalreserve.gov (FOMC meeting calendar)",
@@ -3559,9 +5496,7 @@
     "NFP": "bls.gov (release schedule)",
     "PCE": "bea.gov (release schedule)"
   },
-  "pending": [
-    "CPI and NFP (BLS): bls.gov refuses automated reads; no event and no coverage yet"
-  ],
+  "pending": [],
   "schedule_changes": [
     {
       "original_date": "2025-10-30",
@@ -3616,6 +5551,69 @@
       "source_url": "https://www.bea.gov/sites/default/files/2024-09/2025-News-Release-Schedule.pdf",
       "title": "Personal Income and Outlays,",
       "type": "PCE"
+    },
+    {
+      "original_date": "2026-02-06",
+      "original_time_et": "08:30",
+      "outcome": "moved by BLS to 2026-02-11",
+      "page_sha256": "899cb4f4128649f241bebb239d6c39b27c27d08d78bb92a0369a502165145924",
+      "source_url": "https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
+      "title": "Employment Situation for January 2026",
+      "type": "NFP"
+    },
+    {
+      "original_date": "2026-02-11",
+      "original_time_et": "08:30",
+      "outcome": "moved by BLS to 2026-02-13",
+      "page_sha256": "899cb4f4128649f241bebb239d6c39b27c27d08d78bb92a0369a502165145924",
+      "source_url": "https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
+      "title": "Consumer Price Index for January 2026",
+      "type": "CPI"
+    },
+    {
+      "original_date": "2025-10-03",
+      "original_time_et": "08:30",
+      "outcome": "moved by BLS to 2025-11-20",
+      "page_sha256": "899cb4f4128649f241bebb239d6c39b27c27d08d78bb92a0369a502165145924",
+      "source_url": "https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
+      "title": "Employment Situation for September 2025",
+      "type": "NFP"
+    },
+    {
+      "original_date": "2025-11-07",
+      "original_time_et": "08:30",
+      "outcome": "cancelled by BLS (lapse in appropriations)",
+      "page_sha256": "899cb4f4128649f241bebb239d6c39b27c27d08d78bb92a0369a502165145924",
+      "source_url": "https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
+      "title": "Employment Situation for October 2025",
+      "type": "NFP"
+    },
+    {
+      "original_date": "2025-12-05",
+      "original_time_et": "08:30",
+      "outcome": "moved by BLS to 2025-12-16",
+      "page_sha256": "899cb4f4128649f241bebb239d6c39b27c27d08d78bb92a0369a502165145924",
+      "source_url": "https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
+      "title": "Employment Situation for November 2025",
+      "type": "NFP"
+    },
+    {
+      "original_date": "2025-11-13",
+      "original_time_et": "08:30",
+      "outcome": "cancelled by BLS (lapse in appropriations)",
+      "page_sha256": "899cb4f4128649f241bebb239d6c39b27c27d08d78bb92a0369a502165145924",
+      "source_url": "https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
+      "title": "Consumer Price Index for October 2025",
+      "type": "CPI"
+    },
+    {
+      "original_date": "2025-12-10",
+      "original_time_et": "08:30",
+      "outcome": "moved by BLS to 2025-12-18",
+      "page_sha256": "899cb4f4128649f241bebb239d6c39b27c27d08d78bb92a0369a502165145924",
+      "source_url": "https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm",
+      "title": "Consumer Price Index for November 2025",
+      "type": "CPI"
     }
   ],
   "schema": "tradercore.econcal/1",
@@ -4195,6 +6193,42 @@
       "role": "fed_release",
       "sha256": "9f800d6c3b040cb2abd6b9a6c09cee5b38710c5dcd3d5304c3b6cf71dc09f5f5",
       "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220105a.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T20:43:41Z",
+      "role": "bls_schedule",
+      "sha256": "b925782c7504acec4735038ea7d07e7ed2b29294f0519d9c567b3d7dd91d02eb",
+      "url": "https://www.bls.gov/schedule/2022/home.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T20:43:41Z",
+      "role": "bls_schedule",
+      "sha256": "2d270d7a69254aa6884a48f3fc92d5da5c4ead0bc34899f50657194790c648aa",
+      "url": "https://www.bls.gov/schedule/2023/home.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T20:43:41Z",
+      "role": "bls_schedule",
+      "sha256": "12cc7630f721914af33fff1650f2d98bd4b2d8b0b4651c6068a20d99602ce869",
+      "url": "https://www.bls.gov/schedule/2024/home.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T20:43:41Z",
+      "role": "bls_schedule",
+      "sha256": "06d24544c67e6e244455e47995672022201f515e77cdc55b85fdb1e2ca395be1",
+      "url": "https://www.bls.gov/schedule/2025/home.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T20:43:41Z",
+      "role": "bls_schedule",
+      "sha256": "1e1c700ec73ff073c990663942763dc8a3fd220eaf8f62f33a5d1ac00ccdf26c",
+      "url": "https://www.bls.gov/schedule/2026/home.htm"
+    },
+    {
+      "retrieved_at": "2026-12-23T20:43:41Z",
+      "role": "bls_revised",
+      "sha256": "899cb4f4128649f241bebb239d6c39b27c27d08d78bb92a0369a502165145924",
+      "url": "https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm"
     }
   ],
   "windows": {

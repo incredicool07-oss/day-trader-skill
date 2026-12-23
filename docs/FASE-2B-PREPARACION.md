@@ -13,8 +13,12 @@ del repositorio sigue sin conectarse a la red: lee páginas ya guardadas.
 ### Qué se ha construido
 
 Archivo: `trader-prop/calendar/official-calendar-2022-2026.json`. Lo genera `prop.py calendar build` (módulo
-`tradercore/officialcal.py`) a partir de 96 páginas oficiales leídas el 23 de diciembre de 2026. Cada evento
-registra:
+`tradercore/officialcal.py`) a partir de 102 páginas oficiales:
+
+- 96 de la Fed y el BEA, leídas el 23 de diciembre de 2026;
+- 6 de BLS, guardadas por el usuario desde el navegador y subidas el mismo día.
+
+Cada evento registra:
 
 - fecha y hora;
 - zona horaria (`America/New_York`);
@@ -28,8 +32,12 @@ registra:
 | Actas del FOMC | federalreserve.gov: fecha "Released" y el comunicado de cada acta | 40, a las 14:00 ET | 2022-01-01 → 2026-12-09 |
 | PIB | bea.gov: archivo de noticias por año (fecha y hora publicadas) | 58 publicadas, más las programadas | 2022-01-01 → 2026-12-23 |
 | PCE (Personal Income and Outlays) | bea.gov: archivo de noticias por año | 59 publicadas, más las programadas | 2022-01-01 → 2026-12-23 |
-| CPI | bls.gov | **0** | **ninguna** |
-| NFP (Employment Situation) | bls.gov | **0** | **ninguna** |
+| CPI | bls.gov: "Schedule of Selected Releases" de cada año y la página de fechas revisadas | 59 (12 al año; el de octubre de 2025 se canceló), todos a las 08:30 ET | 2022-01-01 → 2026-12-23 |
+| NFP (Employment Situation) | bls.gov: las mismas páginas | 59 (el de octubre de 2025 se canceló), todos a las 08:30 ET | 2022-01-01 → 2026-12-23 |
+
+Con las seis páginas de BLS, el calendario **cubre ya los seis tipos obligatorios del 1 de enero de 2022 al 9 de
+diciembre de 2026**. A partir del 10 de diciembre de 2026 sigue bloqueando todo, porque la página de la Fed no
+está actualizada más allá de esa fecha.
 
 Reglas aplicadas:
 
@@ -50,26 +58,45 @@ Reglas aplicadas:
 - **Diferencias de hora.** Un único caso: el archivo del BEA marca 08:31 el PIB del 30 de julio de 2026 y el
   calendario marca 08:30. Se conserva la hora más temprana (08:30), que es la más conservadora.
 
-### BLS: pendiente
+### BLS (CPI y NFP)
 
-bls.gov responde 403 a la lectura automatizada. La propia web exige que los programas se identifiquen con datos
-de contacto. **No se ha eludido ese bloqueo**: hacerse pasar por un navegador fue rechazado y no se insistió.
-Tampoco se ha enviado ningún dato personal. Hay dos opciones; las dos las decide el usuario:
+bls.gov responde 403 a la lectura automatizada, así que **no se eludió**: el usuario guardó las páginas desde su
+navegador.
 
-1. **Guardar las páginas desde el navegador** (recomendado). Las páginas de calendario de CPI y de Employment
-   Situation de bls.gov, para 2022–2026, más los avisos oficiales de aplazamiento o cancelación de 2025. Se
-   guardan con "Guardar como, página web, solo HTML" y se suben al repositorio de trabajo, no a GitHub.
-   - Con ellas se escribirá el analizador `officialcal.bls_schedule`. Hoy se niega a funcionar a propósito:
-     nunca se escribe un analizador sin haber visto la página real.
-   - Direcciones probadas, que respondieron 403 y por tanto **no se ha confirmado su contenido**:
-     `https://www.bls.gov/schedule/news_release/cpi.htm`, `https://www.bls.gov/schedule/news_release/empsit.htm`
-     y `https://www.bls.gov/schedule/<año>/home.htm`.
-2. **Que el usuario autorice que el programa se identifique ante BLS** con un contacto suyo. Solo si lo pide
-   expresamente; por defecto nunca se envía.
+- **Las seis páginas:** el calendario anual "Schedule of Selected Releases" de 2022 a 2026, y "Revised news
+  release dates following the 2025 and 2026 lapses in appropriations" (última modificación: 12 de febrero
+  de 2026).
+- **Sus direcciones:** las confirman los enlaces de imprimir y de comentarios que lleva cada página
+  (`/schedule/<año>/home.htm`).
+- **El contenido está en inglés.** Solo los nombres de archivo estaban traducidos.
+- **Qué se exige de cada página:**
+  - el título "Schedule of Selected Releases <año>";
+  - la nota "All times on calendar are Eastern Time";
+  - que el día de la semana de cada fila coincida con su fecha;
+  - que cada fila sea del año de su página.
 
-Mientras tanto, el calendario **no cubre ninguna fecha para todos los tipos obligatorios**. El backtest y la
-ruta simulada siguen bloqueados, que es el comportamiento correcto. No se ha copiado el archivo a
-`trader/calendar.json`.
+  Solo cuentan "Consumer Price Index for …" y "Employment Situation for …". "Employment Situation of Veterans"
+  no cuenta.
+- **Comprobación cruzada.** Las páginas anuales ya incluyen las fechas corregidas, y el constructor las contrasta
+  con la página de fechas revisadas. Si una fecha aparece movida en esa página pero sigue en el calendario, o al
+  revés, el constructor da error. En este caso las dos coinciden:
+
+| Publicación | Fecha prevista | Resultado |
+|---|---|---|
+| NFP septiembre 2025 | 03-10-2025 | Movido al 20-11-2025 |
+| NFP octubre 2025 | 07-11-2025 | **Cancelado** |
+| CPI octubre 2025 | 13-11-2025 | **Cancelado** |
+| NFP noviembre 2025 | 05-12-2025 | Movido al 16-12-2025 |
+| CPI noviembre 2025 | 10-12-2025 | Movido al 18-12-2025 |
+| NFP enero 2026 | 06-02-2026 | Movido al 11-02-2026 (cierre de 2026) |
+| CPI enero 2026 | 11-02-2026 | Movido al 13-02-2026 |
+
+Las fechas previstas que no se celebraron están en `schedule_changes` y no bloquean. El CPI de septiembre de
+2025 figura el 24 de octubre de 2025. La página de fechas revisadas no lo menciona, así que su fecha original no
+se registra (no se inventa).
+
+Límite de esta evidencia: para BLS la fecha procede del **calendario oficial actualizado por BLS**, no de cada
+comunicado publicado, como sí ocurre con la Fed y el BEA. Cada evento lo indica en `evidence.basis`.
 
 ### Cómo se reconstruye
 
@@ -79,7 +106,7 @@ python3 trader-prop/prop.py calendar status
 ```
 
 `manifest.json` enumera cada página guardada con su `file`, `url`, `role` (`fomc_calendar`, `fed_release`,
-`bea_archive`, `bea_schedule` o `bea_pdf_text`) y `retrieved_at`. Para los PDF del BEA se usa su texto
+`bea_archive`, `bea_schedule`, `bea_pdf_text`, `bls_schedule` o `bls_revised`) y `retrieved_at`. Para los PDF del BEA se usa su texto
 (`pdftotext -layout`), junto con el SHA-256 del PDF original.
 
 ## 2. NinjaTrader Desktop
@@ -159,7 +186,7 @@ Solo exportación de datos: no se conecta ningún bróker a este proyecto y no s
 | Ticks **Last** | Opcional | Permiten construir y contrastar las barras; no cambian las reglas |
 | Ticks **Bid/Ask** o Tick Replay con bid/ask | **Opcional, pero sin ellos el spread es desconocido** | Por defecto, una señal sin cotizaciones se bloquea; véase el punto 3 |
 | Barras diarias | No | ORB v1 no las usa |
-| Calendario CPI y NFP (BLS) | **Imprescindible** | Sin cobertura completa no hay entradas |
+| Calendario económico de los seis tipos | **Imprescindible** (ya construido) | Sin cobertura completa no hay entradas; cubre del 1-1-2022 al 9-12-2026 |
 
 ## 3. Parámetros propuestos y su justificación
 
@@ -172,8 +199,8 @@ confirmarlos **antes** de mirar los resultados.
 |---|---|---|---|---|
 | Decisión del FOMC | 60 | 90 | 14:00 ET (verificada en las 40 de 2022–2026) | No bloquea entradas, pero **una operación abierta a las 10:00 sigue abierta a las 14:00** |
 | Actas del FOMC | 15 | 30 | 14:00 ET (verificada en las 40) | Igual que la decisión: afecta a posiciones abiertas, no a entradas |
-| CPI | 30 | 30 | Pendiente de BLS | Si es a las 08:30, la ventana termina a las 09:00, antes de la apertura. Su efecto llega a través del rango de apertura (filtro de 8 a 400 ticks) |
-| NFP | 30 | 30 | Pendiente de BLS | Igual que el CPI |
+| CPI | 30 | 30 | 08:30 ET (las 59 de 2022–2026) | A las 08:30, la ventana termina a las 09:00, antes de la apertura. Su efecto llega a través del rango de apertura (filtro de 8 a 400 ticks) |
+| NFP | 30 | 30 | 08:30 ET (las 59 de 2022–2026) | Igual que el CPI |
 | PIB | 30 | 30 | 08:30 ET en todas las publicadas | Igual |
 | PCE | 30 | 30 | 08:30 ET, salvo **4 a las 10:00** (27-11-2024, 30-04-2025, 05-12-2025, 22-01-2026) | Esos 4 días se bloquean las señales de 09:30 a 10:30 |
 
@@ -216,8 +243,8 @@ Cualquier cambio sería una versión nueva, y debe decidirse **antes** de ver re
 
 ## 4. Requisitos pendientes para el primer backtest real
 
-1. **CPI y NFP desde BLS**: páginas guardadas por el usuario (u otra vía que el usuario autorice), su analizador
-   y la cobertura 2022–hoy. Después, instalar el calendario en `trader/calendar.json`.
+1. **Instalar el calendario** en `trader/calendar.json`: ya está construido, falta copiarlo. Cubre del 1 de enero
+   de 2022 al 9 de diciembre de 2026.
 2. **Barras de 1 minuto Last de MNQ y MES** exportadas de NinjaTrader 8, contrato a contrato, desde 2022,
    importadas sin rechazos y contrastadas con el gráfico (`format_verified`).
 3. **Decidir la política de spread** (`block` o `cost_model`), porque probablemente no habrá bid/ask histórico.
